@@ -208,6 +208,8 @@ async function chooseOrder(next: ListOrder | null) {
   await router.replace({ query: { ...route.query, sort: next ?? undefined } })
   sortNotice.value = `Sorted by ${orderLabel.value}.`
 }
+// Emptied as the order changes, before `chooseOrder` goes on, so choosing the same order again later is announced again.
+watch(orderLabel, () => (sortNotice.value = ''), { flush: 'sync' })
 const clearFilters = () => router.replace({ query: { ...route.query, ...buildFilterQuery(noFilters) } })
 
 const isChosenTag = (label: string) => address.value.tags.some((tag) => buildTagKey(tag) === buildTagKey(label))

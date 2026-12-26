@@ -103,6 +103,19 @@ describe('sorting the recipe list on a wide window', () => {
     await vi.waitFor(() => expect(readNotice()).toBe('Sorted by Name A–Z.'))
   })
 
+  it('empties what it told a screen reader when the order is dropped another way, so choosing it again is told again', async () => {
+    const app = await open('/recipes')
+    const readNotice = () => app.root.querySelector('[data-sort-notice]')!.textContent
+    await chooseOrder(app.root, 'newest')
+    await vi.waitFor(() => expect(readNotice()).toBe('Sorted by Newest added.'))
+
+    await app.router.push('/recipes')
+    await vi.waitFor(() => expect(readNotice()).toBe(''))
+
+    await chooseOrder(app.root, 'newest')
+    await vi.waitFor(() => expect(readNotice()).toBe('Sorted by Newest added.'))
+  })
+
   it('greys the two pantry orders when the pantry cannot answer', async () => {
     stocked = false
     const app = await open('/recipes')
@@ -178,6 +191,7 @@ describe('sorting the recipe list on a phone', () => {
 
     await vi.waitFor(() => expect(app.where().query.sort).toBeUndefined())
     expect(readChipNames(app.root)).toEqual([])
+    await vi.waitFor(() => expect(document.activeElement).toBe(app.root.querySelector('[data-filter-open]')))
   })
 })
 
