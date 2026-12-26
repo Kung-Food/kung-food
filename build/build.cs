@@ -97,7 +97,7 @@ void InstallMobile()
     Fvm("flutter pub get");
     if (System.IO.File.ReadAllText(lockFile) != locked)
         throw new CakeException(
-            "pubspec.lock did not match pubspec.yaml. It does now: commit it and run this again."
+            "pub get changed pubspec.lock. Read its messages above and check the change before you commit it."
         );
 }
 
@@ -869,7 +869,7 @@ Task("Test-Acceptance")
         Test("KungFood.Acceptance", "acceptance");
     });
 
-var fast = Task("Test-Fast").Description("Every test tier that needs no Docker.");
+var fast = Task("Test-Fast").Description("Every .NET test tier that needs no Docker.");
 foreach (var tier in plainTiers)
     fast.IsDependentOn(tier.Target);
 fast.IsDependentOn("Test-Models").IsDependentOn("Test-Web");

@@ -30,7 +30,7 @@ Every check is a target in `build/build.cs`, run through `build.ps1`. CI runs th
 |---|---|
 | `./build.ps1` | Build, every test tier that doesn't need Docker, web app checks |
 | `./build.ps1 Build` | Build with warnings as errors; formats C# with CSharpier |
-| `./build.ps1 Test-Fast` | Every test tier that doesn't need Docker |
+| `./build.ps1 Test-Fast` | Every .NET test tier that doesn't need Docker |
 | `./build.ps1 Web-Checks` | Lint, typecheck, build and Vitest for the web app |
 | `./build.ps1 Test-Docker` | Integration and acceptance tiers (Docker required; stop any running AppHost first) |
 | `./build.ps1 Docs-Build` | This site; fails on broken links |
