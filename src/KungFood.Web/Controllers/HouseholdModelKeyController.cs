@@ -12,7 +12,7 @@ using Wolverine;
 
 namespace KungFood.Web.Controllers;
 
-/// <summary>A household's own key for a model provider: an owner saves, reads about and removes it. The key is never given back.</summary>
+/// <summary>A household's own key for a model provider: an owner saves, reads about, tests and removes it. The key is never given back.</summary>
 [ApiController]
 [Route("/api/households/{householdId:guid}/model-key")]
 [Authorize(Policy = HouseholdMemberPolicy.Name)]
@@ -106,6 +106,36 @@ public sealed class HouseholdModelKeyController(IMessageBus bus) : ControllerBas
         return removed.IsSuccess ? NoContent() : ToRefusal(removed);
     }
 
+    /// <summary>Asks a model one short question with the saved key. Only an owner may.</summary>
+    /// <remarks>The call is made with the household's key, never the server's, and its provider may charge for it.</remarks>
+    /// <param name="householdId">The household's id.</param>
+    /// <response code="204">The key works.</response>
+    /// <response code="400">The request header is missing.</response>
+    /// <response code="401">Nobody is signed in.</response>
+    /// <response code="403">The signed-in account is a member but not an owner.</response>
+    /// <response code="404">The household keeps no model key (`no-model-key`), or there is no such household, or the signed-in account is not a member of it.</response>
+    /// <response code="502">The model answered, but not in the form asked for (`model-answer-not-usable`).</response>
+    /// <response code="503">The key cannot be used (`household-model-key-not-usable`), or the provider did not answer (`model-unavailable`).</response>
+    [HttpPost("test", Name = "TestHouseholdModelKey")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status502BadGateway, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(
+        StatusCodes.Status503ServiceUnavailable,
+        Problems.ContentType
+    )]
+    public async Task<ActionResult> Test(Guid householdId, CancellationToken cancellationToken)
+    {
+        var tested = await bus.InvokeAsync<Result>(
+            new TestHouseholdModelKey(HttpContext.GetCaller()),
+            cancellationToken
+        );
+        return tested.IsSuccess ? NoContent() : ToRefusal(tested);
+    }
+
     private ActionResult ToRefusal(ResultBase result)
     {
         switch (result.Errors[0])
@@ -129,8 +159,31 @@ public sealed class HouseholdModelKeyController(IMessageBus bus) : ControllerBas
                 problem.Extensions["field"] = GetFieldCode(invalid.Field);
                 problem.Extensions["reason"] = GetReasonCode(invalid.Reason);
                 return StatusCode(Problems.ModelKeyInvalid.Status, problem);
+            case NoHouseholdModelKey:
+                return StatusCode(
+                    Problems.NoModelKey.Status,
+                    Problems.NoModelKey.CreateProblemDetails(
+                        "This household has no AI key of its own to test."
+                    )
+                );
+            case ModelUnavailable:
+                return StatusCode(
+                    Problems.ModelUnavailable.Status,
+                    Problems.ModelUnavailable.CreateProblemDetails(
+                        "The provider did not answer. Try again in a few minutes."
+                    )
+                );
+            case ModelAnswerNotUsable:
+                return StatusCode(
+                    Problems.ModelAnswerNotUsable.Status,
+                    Problems.ModelAnswerNotUsable.CreateProblemDetails(
+                        "The model answered, but not in the form Kung Food needs."
+                    )
+                );
             default:
-                return StatusCode(StatusCodes.Status500InternalServerError);
+                return ModelRefusals.ToProblem(result.Errors[0]) is { Status: { } status } refusal
+                    ? StatusCode(status, refusal)
+                    : StatusCode(StatusCodes.Status500InternalServerError);
         }
     }
 

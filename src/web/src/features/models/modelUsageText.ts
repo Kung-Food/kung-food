@@ -13,10 +13,15 @@ export const formatMoney = (usd: number | string) => {
 
 const formatResetDay = (at: string) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
 
-export const formatUsageSentence = (usage: ModelUsageDetail) => {
+const keyNeedsSaving = 'The household’s AI key needs saving again.'
+const addOwnKey = 'Add a key of your own below.'
+
+/** An owner is told where to add a key when the household has no AI at all. */
+export const formatUsageSentence = (usage: ModelUsageDetail, owner = false) => {
+  if (usage.householdKeyNeedsSaving) return keyNeedsSaving
   if (usage.usesHouseholdKey) return 'AI runs on this household’s own key.'
-  if (!usage.modelConfigured) return notConfigured
-  if (Number(usage.capUsd) === 0) return notIncluded
+  const none = !usage.modelConfigured ? notConfigured : Number(usage.capUsd) === 0 ? notIncluded : null
+  if (none) return owner ? `${none} ${addOwnKey}` : none
   if (usage.serverPaused) return `AI is paused on this server until ${formatResetDay(usage.resetsAt)} (UTC).`
   if (usage.budgetSpent) return `The budget is spent. It starts again on ${formatResetDay(usage.resetsAt)} (UTC).`
   return `${formatMoney(usage.spentUsd)} of ${formatMoney(usage.capUsd)}`

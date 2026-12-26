@@ -18,6 +18,8 @@ const props = withDefaults(
     /** Classes for the input itself, such as `font-semibold`. */
     inputClass?: string
     hint?: string
+    /** A line under the input, for words too long to stand beside the label. */
+    help?: string
     error?: string
     required?: boolean
     type?: 'text' | 'email' | 'password' | 'number' | 'search' | 'tel' | 'url' | 'date' | 'time'
@@ -31,6 +33,8 @@ const props = withDefaults(
     step?: number
     inputmode?: 'numeric' | 'decimal'
     inputAttrs?: Record<string, string>
+    /** What the button that shows a password calls it, as in “Show key”. */
+    revealName?: string
     /** A unit shown inside the input at its end, such as `g`. */
     suffix?: string
     /** A unit shown inside the input at its start, such as `$`; not with `icon`. */
@@ -38,7 +42,7 @@ const props = withDefaults(
     /** Only a line under the value, with a small label: for a field written on a page. */
     underline?: boolean
   }>(),
-  { type: 'text' },
+  { type: 'text', revealName: 'password' },
 )
 
 const revealed = ref(false)
@@ -46,7 +50,7 @@ const inputType = computed(() => (props.type === 'password' && revealed.value ? 
 </script>
 
 <template>
-  <UFormField :label="label" :hint="hint" :error="error" :required="required" :ui="{ label: hideLabel ? 'sr-only' : underline ? 'block flex-1 text-sm font-normal text-ink-muted' : 'block flex-1 pb-1', container: 'mt-0' }">
+  <UFormField :label="label" :hint="hint" :help="help" :error="error" :required="required" :ui="{ label: hideLabel ? 'sr-only' : underline ? 'block flex-1 text-sm font-normal text-ink-muted' : 'block flex-1 pb-1', container: 'mt-0' }">
     <UInput
       v-model="model"
       :type="inputType"
@@ -75,7 +79,7 @@ const inputType = computed(() => (props.type === 'password' && revealed.value ? 
         <button
           type="button"
           class="flex size-[max(2.25rem,var(--kf-hit))] cursor-pointer items-center justify-center rounded-md text-ink-muted"
-          :aria-label="revealed ? 'Hide password' : 'Show password'"
+          :aria-label="`${revealed ? 'Hide' : 'Show'} ${revealName}`"
           @mousedown.prevent
           @click="revealed = !revealed"
         >

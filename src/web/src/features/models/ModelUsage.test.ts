@@ -19,7 +19,7 @@ async function open(answer: () => Response = () => Response.json(usage)) {
       'GET /api/auth/me': () => Response.json(cook),
       'GET /api/auth/providers': () => Response.json({ google: false }),
       'GET /api/auth/sign-in-methods': () => Response.json({ passkeys: 1, externalLogins: [] }),
-      'GET /api/households': () => Response.json([household]),
+      'GET /api/households': () => Response.json([{ ...household, role: 'Member' }]),
       [`GET /api/households/${householdId}/eaters`]: () => Response.json([]),
       [`GET ${usagePath}`]: answer,
     },
@@ -36,7 +36,7 @@ const row = (app: Mounted) => readText(section(app))
 const sentence = (app: Mounted) => readText(section(app).querySelector('[data-model-usage-sentence]'))
 
 beforeEach(() => {
-  usage = { modelConfigured: true, budgetSpent: false, serverPaused: false, usesHouseholdKey: false, spentUsd: 0.37, capUsd: 1, calls: 12, resetsAt: '2027-01-01T00:00:00Z' }
+  usage = { modelConfigured: true, budgetSpent: false, serverPaused: false, usesHouseholdKey: false, householdKeyNeedsSaving: false, spentUsd: 0.37, capUsd: 1, calls: 12, resetsAt: '2027-01-01T00:00:00Z' }
   localStorage.clear()
   stubViewport(1280)
   browser = stubPasskeyBrowser()
@@ -109,6 +109,16 @@ describe('model usage on the account page', () => {
       'Some features use an AI model, such as reading a recipe from a photo or a receipt. They run on the key an owner added, and its provider bills your household.',
     )
     expect(document.body.textContent).not.toContain('At the limit those features stop')
+  })
+
+  it('does not say a key that needs saving is working', async () => {
+    usage = { ...usage, usesHouseholdKey: true, householdKeyNeedsSaving: true }
+    const app = await open()
+
+    section(app).querySelector<HTMLButtonElement>('[aria-label="About AI this month"]')!.click()
+
+    await vi.waitFor(() => expect(document.body.textContent).toContain('They stop until an owner saves the household’s AI key again.'))
+    expect(document.body.textContent).not.toContain('They run on the key an owner added')
   })
 
   it('says that no model is set up and shows no figures', async () => {

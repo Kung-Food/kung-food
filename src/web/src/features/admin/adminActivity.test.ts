@@ -52,8 +52,8 @@ describe('the sentence of each action', () => {
     'household-budget-set': [[{ ...household, details: '$10.00' }, 'set the AI limit to $10 for Alder']],
     'household-budget-cleared': [[household, 'set the AI limit to the default for Alder']],
     'model-budget-default-set': [[{ ...server, details: '$5.00' }, 'set the AI limit per household to $5 on this server']],
-    'model-ceiling-set': [[{ ...server, details: '$20.50' }, 'set the AI limit for everyone to $20.50 on this server']],
-    'model-ceiling-cleared': [[server, 'removed the AI limit for everyone on this server']],
+    'model-ceiling-set': [[{ ...server, details: '$20.50' }, 'set the total AI limit to $20.50 on this server']],
+    'model-ceiling-cleared': [[server, 'removed the total AI limit on this server']],
     'storage-quota-default-set': [
       [{ ...server, details: '512 MB' }, 'set the storage per household to 512 MB on this server'],
       [{ ...server, details: 'No limit' }, 'removed the storage limit per household on this server'],

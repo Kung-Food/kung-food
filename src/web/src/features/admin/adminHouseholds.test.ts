@@ -98,7 +98,7 @@ describe('the Households list', () => {
     expect(readText(first!.querySelector('[data-household-storage-use]'))).toBe('4.7 GB of 5 GB')
     expect([...first!.querySelectorAll('[data-meter]')].map((m) => m.getAttribute('data-use'))).toEqual(['close', 'close'])
     expect(readText(second)).toContain('No owner, 1 member')
-    expect(readText(second!.querySelector('[data-household-ai-use]'))).toBe('AI off')
+    expect(readText(second!.querySelector('[data-household-ai-use]'))).toBe('$0 AI limit')
     expect(readText(second!.querySelector('[data-household-storage-use]'))).toBe('860 MB, no limit')
     expect(second!.querySelector('[data-household-storage-use] [data-meter]')).toBeNull()
   })
@@ -204,7 +204,7 @@ describe('the household panel', () => {
 
     choose('AI a month', 'own')
     await app.settle()
-    expect(readText(findPanel())).toContain('$0 turns AI off.')
+    expect(readText(findPanel())).toContain('$0 turns AI off, unless the household has its own key.')
     app.type(findField('own-amount'), '10')
     await app.settle()
     press('Save')
