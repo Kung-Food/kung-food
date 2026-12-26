@@ -10,6 +10,7 @@ namespace KungFood.Domain.Recipes;
 /// <param name="TotalMinutes">The stored total time; <see cref="ShownMinutes"/> is what a list shows.</param>
 /// <param name="Verdicts">Each eater's newest verdict, in the household's order; null when there is none.</param>
 /// <param name="CookbookIds">The household's cookbooks that hold the recipe; null when there is none.</param>
+/// <param name="UpdatedAt">When the recipe was last saved; null in a cookbook's list.</param>
 public sealed record RecipeListing(
     Guid Id,
     string Title,
@@ -23,7 +24,8 @@ public sealed record RecipeListing(
     int? CookMinutes = null,
     IReadOnlyList<ListedVerdict>? Verdicts = null,
     IReadOnlyList<Guid>? CookbookIds = null,
-    RecipeYield? Yield = null
+    RecipeYield? Yield = null,
+    DateTimeOffset? UpdatedAt = null
 )
 {
     /// <summary>The total time, or when there is none but both parts are given, their sum. The sum is never stored.</summary>

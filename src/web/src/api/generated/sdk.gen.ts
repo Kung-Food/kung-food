@@ -1560,7 +1560,7 @@ export const getRecipePhotoImage = <ThrowOnError extends boolean = true>(options
 /**
  * Lists the household's recipes, or searches them.
  *
- * With a non-blank `q` (trimmed, at most 200 characters) only the recipes that match it are listed, best first and at most 200.
+ * With a non-blank `q` (trimmed, at most 200 characters) only the recipes that match it are listed, at most 200: the first by `sort`, best first without it.
  * A recipe matches when its title, ingredient lines, notes or steps hold the words of `q` in any form ("tomatoes" finds "tomato"),
  * or when its title or ingredient lines hold a word that nearly spells one, ignoring accents and case. A result whose match is not in
  * the title says where in `match`. Quotes and a leading minus in `q` work as in a web search; nothing typed is a syntax error.

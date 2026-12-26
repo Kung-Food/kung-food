@@ -9,6 +9,8 @@ internal sealed class RecipeSearchHit
 
     public DateTimeOffset CreatedAt { get; set; }
 
+    public DateTimeOffset UpdatedAt { get; set; }
+
     public string[] Tags { get; set; } = [];
 
     public string? MatchKind { get; set; }

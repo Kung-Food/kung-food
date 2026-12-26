@@ -4370,6 +4370,10 @@ export type RecipeListItem = {
      */
     cookbookIds?: null | Array<string>;
     shared?: null | SharedRecipeMarksDetail;
+    /**
+     * When it was last saved; the same as `createdAt` until the first update. Absent in a cookbook's list.
+     */
+    updatedAt?: null | string;
 };
 
 /**
@@ -12519,6 +12523,10 @@ export type ListRecipesData = {
          * A cookbook's id; only the recipes in it are listed, together with `q` and `tag`.
          */
         cookbook?: string;
+        /**
+         * The order of a search, ignoring case: `name`, `name-desc`, `newest` (added last first) or `edited` (saved last first). It decides which matches are returned and in what order. Anything else is best match. Without `q` it does nothing.
+         */
+        sort?: string;
     };
     url: '/api/households/{householdId}/recipes';
 };
@@ -12542,7 +12550,7 @@ export type ListRecipesError = ListRecipesErrors[keyof ListRecipesErrors];
 
 export type ListRecipesResponses = {
     /**
-     * The recipes by title, or the matches best first.
+     * The recipes by title, or the matches in the order of `sort`, best first without it.
      */
     200: Array<RecipeListItem>;
 };

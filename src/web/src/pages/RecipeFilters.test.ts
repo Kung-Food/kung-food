@@ -77,19 +77,19 @@ describe('the Filters panel', () => {
     await vi.waitFor(() => expect(app.where().query.tag).toBeUndefined())
   })
 
-  it('shows every filter of the address as on, and Clear all takes them all out', async () => {
+  it('shows every filter of the address as on, and Clear all takes them all out and keeps the order', async () => {
     const app = await open(`/recipes?${everyFilter}`)
     await openPanel(app.root)
 
     await vi.waitFor(() =>
-      expect(chipNames(app.root)).toEqual(['Can make now', '30 min or less', 'Spicy', 'Never cooked', 'Liked by Robin', 'Weeknights', 'Fewest to buy']),
+      expect(chipNames(app.root)).toEqual(['Can make now', '30 min or less', 'Spicy', 'Never cooked', 'Liked by Robin', 'Weeknights']),
     )
     expect(toggles('liked')[0]!.getAttribute('aria-pressed')).toBe('true')
     expect(document.body.querySelectorAll('[role="checkbox"][aria-checked="true"]')).toHaveLength(2)
 
     document.body.querySelector<HTMLButtonElement>('[data-filter-clear]')!.click()
 
-    await vi.waitFor(() => expect(app.where().fullPath).toBe('/recipes'))
+    await vi.waitFor(() => expect(app.where().fullPath).toBe('/recipes?sort=pantry'))
     expect(titles(app.root)).toEqual(['Curry', 'Dal', 'Cake'])
   })
 

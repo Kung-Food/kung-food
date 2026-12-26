@@ -8,7 +8,7 @@ import { useHouseholdStore } from '@/features/household/useHouseholdStore'
 import CookLogDialog from '@/features/cookLog/CookLogDialog.vue'
 import { formatScaleText } from '@/features/cookLog/cookLog'
 import { getFailureMessage, loadCookLog, refreshSummary } from '@/features/cookLog/cookLogSource'
-import { sortByFewestToBuy, formatFitStatus, formatFitWords, sortBySoonestExpiry, formatUseSoonStatus, formatUseSoonWords } from '@/features/pantry/pantryFit'
+import { formatFitStatus, formatFitWords, formatUseSoonStatus, formatUseSoonWords } from '@/features/pantry/pantryFit'
 import { useRecipeFits } from '@/features/pantry/useRecipeFits'
 import { formatListStatus, formatRecipeCount } from '@/features/recipe/listStatus'
 import { formatPhoneLine } from '@/features/cookbookActivity/cookbookActivityText'
@@ -24,10 +24,9 @@ import {
   hasEverything,
   noFilters,
   parseFiltersFromAddress,
-  parseOrderFromAddress,
-  type ListOrder,
   type RecipeFilters,
 } from '@/features/recipe/recipeFilters'
+import { bestMatchLabel, findServerSort, orderGroups, orderLabels, parseOrderFromAddress, sortRecipes, type ListOrder } from '@/features/recipe/recipeOrder'
 import { TAG_FILTER_MAX, countTags, renameTagIn, buildTagKey, type TagCount } from '@/features/recipe/tags'
 import { useCookbooksAndTagsStore } from '@/features/recipe/useCookbooksAndTagsStore'
 import { useRecipeList } from '@/features/recipe/useRecipes'
@@ -95,7 +94,17 @@ onBeforeUnmount(() => clearTimeout(timer))
 const ready = computed(() => status.value === 'ready' && (recipes.value?.length ?? 0) > 0)
 const total = computed(() => recipes.value?.length ?? 0)
 const term = computed(() => (ready.value ? readSearchFromAddress() : ''))
-const search = useRecipeSearch(term)
+/** The order in force; null is the default, which with no search is also what `sort=name` asks for. */
+const order = computed(() => {
+  const asked = ready.value ? parseOrderFromAddress(route.query.sort) : null
+  return asked === 'name' && !term.value ? null : asked
+})
+const orderLabel = computed(() => (order.value ? orderLabels[order.value] : term.value ? bestMatchLabel : orderLabels.name))
+const pantryOrder = computed(() => (order.value === 'pantry' || order.value === 'expiring' ? order.value : null))
+const search = useRecipeSearch(
+  term,
+  computed(() => findServerSort(order.value)),
+)
 
 const groups = useCookbooksAndTagsStore()
 onMounted(() => void groups.refresh(true))
@@ -105,7 +114,6 @@ const roomy = useMediaQuery('(min-width: 40rem)')
 const filterOpen = ref(false)
 
 const address = computed(() => (ready.value ? parseFiltersFromAddress(route.query) : noFilters))
-const order = computed(() => (ready.value ? parseOrderFromAddress(route.query.sort) : null))
 const people = computed(() => listPeople(recipes.value ?? []))
 
 const pantry = useRecipeFits(ready)
@@ -115,7 +123,7 @@ const pantryProblem = computed(() => {
   return state === 'empty' || state === 'offline' || state === 'failed' ? state : null
 })
 const fits = computed(() => (pantryProblem.value ? null : pantry.fits.value))
-const wantsPantry = computed(() => address.value.makeNow || !!order.value)
+const wantsPantry = computed(() => address.value.makeNow || !!pantryOrder.value)
 const waiting = computed(() => address.value.makeNow && !pantryProblem.value && !fits.value)
 
 /** The filters in force: people the list does not know are left out, and "can make now" when the pantry cannot answer. */
@@ -151,12 +159,9 @@ const found = computed<RecipeListItem[] | null>(() => {
   return search.results.value ?? (listShown.value ? recipes.value : null)
 })
 const shown = computed(() => (found.value && !cookbookProblem.value && !waiting.value ? filterRecipes(found.value, applied.value, fits.value) : null))
-const rows = computed(() => {
-  if (!shown.value || !order.value || !fits.value) return shown.value
-  return (order.value === 'expiring' ? sortBySoonestExpiry : sortByFewestToBuy)(shown.value, (recipe) => fits.value?.get(recipe.id))
-})
+const rows = computed(() => shown.value && sortRecipes(shown.value, order.value, fits.value))
 
-const fitWordsShown = computed(() => (applied.value.makeNow || !!order.value) && !!fits.value)
+const fitWordsShown = computed(() => (applied.value.makeNow || !!pantryOrder.value) && !!fits.value)
 const getWords = (recipe: RecipeListItem) => {
   const fit = fitWordsShown.value ? fits.value?.get(recipe.id) : undefined
   return fit ? formatFitWords(fit) : undefined
@@ -172,9 +177,9 @@ const noMatch = computed(() => answered.value && shown.value?.length === 0 && (!
 const pantryText = computed(() => {
   if (!wantsPantry.value) return ''
   if (pantryProblem.value === 'empty' || pantryProblem.value === 'offline') return pantryReasons[pantryProblem.value]
-  if (!order.value || !fits.value || !shown.value) return ''
+  if (!pantryOrder.value || !fits.value || !shown.value) return ''
   const shownFits = shown.value.map((recipe) => fits.value?.get(recipe.id))
-  return order.value === 'expiring' ? formatUseSoonStatus(shownFits) : formatFitStatus(shownFits)
+  return pantryOrder.value === 'expiring' ? formatUseSoonStatus(shownFits) : formatFitStatus(shownFits)
 })
 
 const statusText = computed(() => {
@@ -198,8 +203,14 @@ const cookbookCounts = computed(() => countByCookbook(counted.value, applied.val
 const tagCounts = computed(() => countByTag(counted.value, applied.value, fits.value, householdTags.value.map((tag) => tag.label)))
 
 const change = (over: Partial<RecipeFilters>) => router.replace({ query: { ...route.query, ...buildFilterQuery({ ...address.value, ...over }) } })
-const chooseOrder = (next: ListOrder | null) => router.replace({ query: { ...route.query, sort: next ?? undefined } })
-const clearFilters = () => router.replace({ query: { ...route.query, ...buildFilterQuery(noFilters), sort: undefined } })
+const sortNotice = ref('')
+async function chooseOrder(next: ListOrder | null) {
+  await router.replace({ query: { ...route.query, sort: next ?? undefined } })
+  sortNotice.value = `Sorted by ${orderLabel.value}.`
+}
+// Emptied as the order changes, before `chooseOrder` goes on, so choosing the same order again later is announced again.
+watch(orderLabel, () => (sortNotice.value = ''), { flush: 'sync' })
+const clearFilters = () => router.replace({ query: { ...route.query, ...buildFilterQuery(noFilters) } })
 
 const isChosenTag = (label: string) => address.value.tags.some((tag) => buildTagKey(tag) === buildTagKey(label))
 const toggleTag = (label: string) =>
@@ -246,7 +257,7 @@ const chips = computed<Chip[]>(() => {
       .map((tag) =>
         makeExtra(`tag:${buildTagKey(tag)}`, householdTags.value.find((known) => buildTagKey(known.label) === buildTagKey(tag))?.label ?? tag, () => toggleTag(tag)),
       ),
-    ...(order.value ? [makeExtra('order', order.value === 'expiring' ? 'Use soon' : 'Fewest to buy', () => chooseOrder(null))] : []),
+    ...(order.value && !desktop.value ? [makeExtra('order', orderLabels[order.value], () => chooseOrder(null))] : []),
   ]
   if (!fullRow.value) return [...quick.filter((chip) => chip.pressed), ...extras]
   const all: Chip = { key: 'all', label: `All ${total.value}`, pressed: filtersOn.value === 0, removable: false, press: clearFilters }
@@ -277,6 +288,28 @@ const addItems: MenuItem[] = [
   { label: 'Pasted text', icon: 'lucide:clipboard-paste', to: '/recipes/import?source=text' },
 ]
 
+const sortName = computed(() => `Sort, ${orderLabel.value}`)
+
+function buildSortItem(value: ListOrder | null): MenuItem {
+  return {
+    label: value ? orderLabels[value] : bestMatchLabel,
+    checked: order.value === value,
+    disabled: (value === 'pantry' || value === 'expiring') && !!pantryProblem.value,
+    data: { 'data-sort-choice': value ?? 'best' },
+    onSelect: () => void chooseOrder(value),
+  }
+}
+
+const sortItems = computed<MenuItem[]>(() => {
+  const [byFields, byCooking, byPantry] = orderGroups.map((group, at) =>
+    group.map((value, index) => ({ ...buildSortItem(value), startsGroup: at > 0 && index === 0 })),
+  )
+  const [byName, ...rest] = byFields!
+  // With no search, Name A–Z is the default and takes `sort` out of the address.
+  const first = term.value ? [buildSortItem(null), byName!] : [{ ...byName!, checked: order.value === null, onSelect: () => void chooseOrder(null) }]
+  return [...first, ...rest, ...byCooking!, ...byPantry!]
+})
+
 const renameNotice = ref('')
 
 async function applyTagRename(from: string, now: TagCount) {
@@ -292,7 +325,7 @@ function clearAll() {
   draft.value = ''
   clearTimeout(timer)
   committed = ''
-  void router.replace({ query: { ...route.query, ...buildFilterQuery(noFilters), q: undefined, sort: undefined } })
+  void router.replace({ query: { ...route.query, ...buildFilterQuery(noFilters), q: undefined } })
 }
 
 const asked = ref<{ recipeId: string; title: string; entry: CookLogEntryDetail } | null>(null)
@@ -357,6 +390,11 @@ async function showSavedVerdicts() {
               @clear="clear"
               @submit="commit"
             />
+            <AppMenu v-if="!desktop" label="Sort" :items="sortItems">
+              <template #trigger>
+                <AppIconButton icon="lucide:arrow-up-down" :label="sortName" variant="secondary" full class="shrink-0" data-sort-open />
+              </template>
+            </AppMenu>
             <AppButton
               v-if="!desktop"
               variant="secondary"
@@ -412,6 +450,11 @@ async function showSavedVerdicts() {
             @toggle="pressChip(chip)"
           />
         </div>
+        <AppMenu v-if="desktop" label="Sort" :items="sortItems">
+          <template #trigger>
+            <AppButton variant="secondary" icon="lucide:arrow-up-down" class="shrink-0" :label="orderLabel" :aria-label="sortName" data-sort-open />
+          </template>
+        </AppMenu>
         <AppButton
           v-if="desktop"
           variant="secondary"
@@ -425,6 +468,7 @@ async function showSavedVerdicts() {
           <span v-if="filtersOn" aria-hidden="true" class="min-w-5 rounded-full bg-primary px-1 text-center text-xs leading-5 text-(--kf-on-primary)" data-filter-badge>{{ filtersOn }}</span>
         </AppButton>
       </div>
+      <p role="status" class="sr-only" data-sort-notice>{{ sortNotice }}</p>
       <div class="mt-3 space-y-3 lg:mt-4">
         <AppAlert v-if="term && search.fromDevice.value" tone="caution" data-search-on-device>
           Searching the recipes kept on this device.
@@ -468,8 +512,6 @@ async function showSavedVerdicts() {
     <RecipeFilterSheet
       v-model:open="filterOpen"
       :filters="applied"
-      :order="order"
-      :searching="!!term"
       :shown="shown?.length ?? null"
       :description="panelDescription"
       :people="people"
@@ -482,7 +524,6 @@ async function showSavedVerdicts() {
       :pantry-empty="pantryProblem === 'empty'"
       :rename-notice="renameNotice"
       @change="change"
-      @order="chooseOrder"
       @toggle-liked="toggleLiked"
       @toggle-tag="toggleTag"
       @clear-all="clearFilters"

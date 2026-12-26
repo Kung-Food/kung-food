@@ -6,7 +6,7 @@ namespace KungFood.Interactors.Cookbooks;
 
 internal static class CookbookRecipes
 {
-    /// <summary>The cookbook's recipes in its order, each with its photo, as a recipe list shows them.</summary>
+    /// <summary>The cookbook's recipes in its order, each with its photo, as a recipe list shows them but without when it was last saved.</summary>
     public static async Task<IReadOnlyList<RecipeListing>> ListAsync(
         Guid householdId,
         Cookbook cookbook,
@@ -26,12 +26,11 @@ internal static class CookbookRecipes
             .. cookbook
                 .RecipeIds.Where(byId.ContainsKey)
                 .Select(id =>
-                    photoOf.TryGetValue(id, out var photo)
-                        ? byId[id] with
-                        {
-                            Photo = photo,
-                        }
-                        : byId[id]
+                    byId[id] with
+                    {
+                        Photo = photoOf.GetValueOrDefault(id),
+                        UpdatedAt = null,
+                    }
                 ),
         ];
     }

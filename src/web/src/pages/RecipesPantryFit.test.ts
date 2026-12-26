@@ -5,6 +5,7 @@ import { clearOffline } from '@/features/offline/offlineStore'
 import { cook } from '@/test/authFakes'
 import { mountRoutedApp } from '@/test/mountRoutedApp'
 import { household, householdId } from '@/test/recipeFakes'
+import { chooseOrder } from '@/test/sortMenu'
 import { stubViewport } from '@/test/viewport'
 
 const base = `/api/households/${householdId}`
@@ -32,9 +33,6 @@ const soon = (root: HTMLElement) => [...root.querySelectorAll('[data-use-soon]')
 const status = (root: HTMLElement) => root.querySelector('[data-search-status]')!.textContent
 const everythingMarks = (root: HTMLElement) => [...root.querySelectorAll('[data-recipe-title]')].filter((title) => title.closest('li')!.querySelector('[data-have-everything]')).map((title) => title.textContent)
 const readChips = (root: HTMLElement) => [...root.querySelectorAll<HTMLButtonElement>('[data-chip-row] button')].map((chip) => chip.textContent?.trim())
-const findChip = (root: HTMLElement, name: string) => [...root.querySelectorAll<HTMLButtonElement>('[data-chip-row] button')].find((chip) => chip.textContent?.trim() === name)!
-const findChoice = (name: string) =>
-  [...document.body.querySelectorAll<HTMLButtonElement>('[data-order-filter] button')].find((choice) => choice.textContent?.trim() === name)
 async function openPanel(root: HTMLElement) {
   root.querySelector<HTMLButtonElement>('[data-filter-open]')!.click()
   await vi.waitFor(() => expect(document.body.querySelector('[data-time-filter]')).not.toBeNull())
@@ -123,7 +121,6 @@ describe('the pantry on the recipe list on a wide window', () => {
     expect(document.body.querySelector('[data-pantry-reason]')!.textContent).toContain('Your pantry is empty.')
     expect(document.body.querySelector('[data-pantry-reason] a')!.getAttribute('href')).toBe('/pantry')
     expect(document.body.querySelector('[data-everything-filter] [role="checkbox"]')!.hasAttribute('disabled')).toBe(true)
-    expect(document.body.querySelector('[data-order-filter]')).toBeNull()
   })
 
   it('says it needs a connection when offline and asks nothing', async () => {
@@ -167,52 +164,28 @@ describe('ordering by food due soon', () => {
     expect(new URL(read.url, 'http://localhost').searchParams.get('today')).toBe('2026-12-16')
   })
 
-  it('offers the order once the fits are read, with fewest to buy chosen for sort=pantry', async () => {
-    const app = await open('/recipes?sort=pantry')
-    await vi.waitFor(() => expect(titles(app.root)[0]).toBe('Toast'))
-
-    await openPanel(app.root)
-
-    expect(['By name', 'Fewest to buy', 'Use soon'].map((name) => findChoice(name)!.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false'])
-    expect(soon(app.root)).toEqual(['Use milk by tomorrow', 'Use yogurt by Friday'])
-  })
-
   it('is chosen in the address, orders by the soonest date and says how many recipes use food due, without reading the fits again', async () => {
     const app = await open('/recipes?sort=pantry&tag=dinner')
     await vi.waitFor(() => expect(titles(app.root)).toEqual(['Toast', 'Stew']))
     const reads = () => app.requests.filter((request) => request.url.includes('/pantry/recipes')).length
     const before = reads()
-    await openPanel(app.root)
 
-    findChoice('Use soon')!.click()
+    await chooseOrder(app.root, 'expiring')
 
     await vi.waitFor(() => expect(app.where().query.sort).toBe('expiring'))
     expect(app.where().query.tag).toBe('dinner')
     await vi.waitFor(() => expect(titles(app.root)).toEqual(['Stew', 'Toast']))
+    expect(soon(app.root)).toEqual(['Use yogurt by Friday'])
     expect(status(app.root)).toBe('2 of 4 recipes. 1 recipe uses food due in the next 7 days.')
     expect(app.root.querySelector('[data-search-status]')!.getAttribute('role')).toBe('status')
     expect(reads()).toBe(before)
   })
 
-  it('is still the order when the address is followed, and its chip turns it off', async () => {
+  it('is still the order when the address is followed, and Sort says so', async () => {
     const app = await open('/recipes?sort=expiring')
 
     await vi.waitFor(() => expect(titles(app.root)).toEqual(['Leek rice', 'Stew', 'Toast', 'Water']))
     expect(status(app.root)).toBe('2 recipes use food due in the next 7 days.')
-    expect(findChip(app.root, 'Use soon').getAttribute('aria-pressed')).toBe('true')
-    expect(app.root.querySelector('[data-filter-open]')!.getAttribute('aria-label')).toBe('Filters')
-
-    findChip(app.root, 'Use soon').click()
-    await vi.waitFor(() => expect(app.where().query.sort).toBeUndefined())
-    expect(titles(app.root)).toEqual(['Stew', 'Leek rice', 'Toast', 'Water'])
-  })
-
-  it('is reset by Clear all', async () => {
-    const app = await open('/recipes?sort=expiring')
-    await openPanel(app.root)
-
-    document.body.querySelector<HTMLButtonElement>('[data-filter-clear]')!.click()
-
-    await vi.waitFor(() => expect(app.where().query.sort).toBeUndefined())
+    expect(app.root.querySelector('[data-sort-open]')!.getAttribute('aria-label')).toBe('Sort, Use soon')
   })
 })

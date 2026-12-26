@@ -17,8 +17,8 @@ public interface IRecipeRepository
     );
 
     /// <summary>
-    /// The household's recipes that match <paramref name="text"/> in their title, lines, notes, steps or tags, best first, among those with
-    /// all of <paramref name="tagKeys"/> and in the cookbook.
+    /// The household's recipes that match <paramref name="text"/> in their title, lines, notes, steps or tags, among those with all of
+    /// <paramref name="tagKeys"/> and in the cookbook: the first <paramref name="limit"/> by <paramref name="order"/>, in that order.
     /// </summary>
     Task<IReadOnlyList<RecipeListing>> SearchAsync(
         Guid householdId,
@@ -26,6 +26,7 @@ public interface IRecipeRepository
         int limit,
         IReadOnlyList<string>? tagKeys = null,
         Guid? cookbookId = null,
+        RecipeSearchOrder order = RecipeSearchOrder.BestMatch,
         CancellationToken cancellationToken = default
     );
 

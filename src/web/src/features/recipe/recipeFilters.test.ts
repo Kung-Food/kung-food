@@ -10,7 +10,6 @@ import {
   hasEverything,
   noFilters,
   parseFiltersFromAddress,
-  parseOrderFromAddress,
   type RecipeFilters,
 } from './recipeFilters'
 
@@ -36,15 +35,6 @@ describe('reading the filters from the address', () => {
     expect(parseFiltersFromAddress({ liked: ['nobody', robin, robin], time: '45', make: 'later', cooked: 'once', cookbook: 'nope' })).toEqual(
       filter({ liked: [robin] }),
     )
-  })
-
-  it('reads the order apart from the filters', () => {
-    expect([parseOrderFromAddress('pantry'), parseOrderFromAddress('expiring'), parseOrderFromAddress('name'), parseOrderFromAddress(undefined)]).toEqual([
-      'pantry',
-      'expiring',
-      null,
-      null,
-    ])
   })
 
   it('writes the filters back as it reads them, leaving out what is off', () => {
