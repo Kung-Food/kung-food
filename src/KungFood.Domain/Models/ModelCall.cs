@@ -9,5 +9,6 @@ public sealed record ModelCall(
     long OutputTokens,
     decimal CostUsd,
     DateTimeOffset At,
-    Guid CalledBy
+    Guid CalledBy,
+    bool WithHouseholdKey
 );

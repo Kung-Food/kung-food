@@ -14,6 +14,7 @@ export const formatMoney = (usd: number | string) => {
 const formatResetDay = (at: string) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
 
 export const formatUsageSentence = (usage: ModelUsageDetail) => {
+  if (usage.usesHouseholdKey) return 'AI runs on this household’s own key.'
   if (!usage.modelConfigured) return notConfigured
   if (Number(usage.capUsd) === 0) return notIncluded
   if (usage.serverPaused) return `AI is paused on this server until ${formatResetDay(usage.resetsAt)} (UTC).`

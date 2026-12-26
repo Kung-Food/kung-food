@@ -1,7 +1,7 @@
 namespace KungFood.Domain.Admin;
 
 /// <summary>What a household has used against the budget and storage quota it has, never what is in it.</summary>
-/// <param name="SpentUsd">What its model calls came to this calendar month (UTC).</param>
+/// <param name="SpentUsd">What its calls on the server's model key came to this calendar month (UTC).</param>
 /// <param name="BudgetUsd">The budget it has: its own, else the server's default.</param>
 /// <param name="StorageQuotaBytes">The storage quota it has: its own, else the server's default; null is no limit.</param>
 public sealed record HouseholdUse(

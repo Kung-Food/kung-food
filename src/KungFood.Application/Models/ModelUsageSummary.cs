@@ -8,5 +8,6 @@ public sealed record ModelUsageSummary(
     DateTimeOffset MonthEnd,
     bool ModelConfigured,
     bool BudgetSpent,
-    bool ServerPaused
+    bool ServerPaused,
+    bool UsesHouseholdKey
 );

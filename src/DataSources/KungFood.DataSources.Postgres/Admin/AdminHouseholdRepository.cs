@@ -105,7 +105,9 @@ internal sealed class AdminHouseholdRepository(
             Suspended = h.SuspendedAt != null,
             Deleting = h.DeletingAt != null,
             Spent = db.ModelCalls.IgnoreQueryFilters()
-                .Where(c => c.HouseholdId == h.Id && c.At >= start && c.At < end)
+                .Where(c =>
+                    c.HouseholdId == h.Id && c.At >= start && c.At < end && !c.WithHouseholdKey
+                )
                 .Sum(c => (decimal?)c.CostUsd)
                 ?? 0m,
             Stored = db.StoredBlobs.IgnoreQueryFilters()

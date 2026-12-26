@@ -117,13 +117,13 @@ describe('one item of the shopping list', () => {
 
     await vi.waitFor(() => expect(readText(findDialog()!.querySelector('[data-shopping-needed]'))).toBe('Needed: ½ lb'))
     expect(rowAmount(app)).toBe('1 lb')
-    expect(sent).toEqual([{ quantity: makeFraction(1), unit: 'lb' }])
+    await vi.waitFor(() => expect(sent).toEqual([{ quantity: makeFraction(1), unit: 'lb' }]))
 
     typeAmount('')
     amountField().dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
 
     await vi.waitFor(() => expect(amountField().value).toBe('½ lb'))
-    expect(sent[1]).toEqual({})
+    await vi.waitFor(() => expect(sent[1]).toEqual({}))
     expect(findDialog()!.querySelector('[data-shopping-needed]')).toBeNull()
   })
 

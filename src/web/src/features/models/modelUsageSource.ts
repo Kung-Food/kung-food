@@ -6,7 +6,7 @@ export async function loadModelUsage(): Promise<ModelUsageDetail> {
   return (await getModelUsage({ path: { householdId } })).data
 }
 
-/** Whether the server has a model and the household has budget left; false when that cannot be read. */
+/** Whether a model can be asked for the household now; false when that cannot be read. */
 export async function checkModelAvailable(): Promise<boolean> {
   try {
     const usage = await loadModelUsage()

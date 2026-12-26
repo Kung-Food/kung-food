@@ -3,7 +3,7 @@ using KungFood.Domain.Storage;
 namespace KungFood.Domain.Admin;
 
 /// <summary>A household's spend and stored bytes with its own limits, before the server's defaults are applied.</summary>
-/// <param name="SpentUsd">What its model calls came to in the month asked for.</param>
+/// <param name="SpentUsd">What its calls on the server's model key came to in the month asked for.</param>
 /// <param name="OwnBudgetUsd">Its own monthly model budget; null when it has the server's default.</param>
 /// <param name="OwnStorageQuotaMb">Its own quota as saved, 0 being no limit; null when it has the server's default.</param>
 public sealed record HouseholdMonthUse(

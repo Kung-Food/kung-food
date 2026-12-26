@@ -7,7 +7,7 @@ public interface IModelUsageRepository
 {
     Task AddAsync(Guid householdId, ModelCall call, CancellationToken cancellationToken = default);
 
-    /// <summary>What the household's calls came to from the start of the month up to, not including, its end.</summary>
+    /// <summary>What the household's calls on the server's key came to from the start of the month up to, not including, its end.</summary>
     Task<ModelSpend> GetSpendAsync(
         Guid householdId,
         UsageMonth month,

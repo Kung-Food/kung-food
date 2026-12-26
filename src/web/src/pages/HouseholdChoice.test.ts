@@ -43,7 +43,7 @@ async function open(households: object[] = [own, joined], path = '/account', ext
           [`GET /api/households/${id}/storage`, () => Response.json({ bytes: id === ownId ? 1_048_576 : 2_097_152, quotaBytes: null })],
           [
             `GET /api/households/${id}/model-usage`,
-            () => Response.json({ modelConfigured: true, budgetSpent: false, serverPaused: false, spentUsd: id === ownId ? 1 : 2, capUsd: 5, calls: 1, resetsAt: '2027-01-01T00:00:00Z' }),
+            () => Response.json({ modelConfigured: true, budgetSpent: false, serverPaused: false, usesHouseholdKey: false, spentUsd: id === ownId ? 1 : 2, capUsd: 5, calls: 1, resetsAt: '2027-01-01T00:00:00Z' }),
           ],
           [`GET /api/households/${id}/invitations`, () => Response.json([])],
         ]),

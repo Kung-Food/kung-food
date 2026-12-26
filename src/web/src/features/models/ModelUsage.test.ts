@@ -36,7 +36,7 @@ const row = (app: Mounted) => readText(section(app))
 const sentence = (app: Mounted) => readText(section(app).querySelector('[data-model-usage-sentence]'))
 
 beforeEach(() => {
-  usage = { modelConfigured: true, budgetSpent: false, serverPaused: false, spentUsd: 0.37, capUsd: 1, calls: 12, resetsAt: '2027-01-01T00:00:00Z' }
+  usage = { modelConfigured: true, budgetSpent: false, serverPaused: false, usesHouseholdKey: false, spentUsd: 0.37, capUsd: 1, calls: 12, resetsAt: '2027-01-01T00:00:00Z' }
   localStorage.clear()
   stubViewport(1280)
   browser = stubPasskeyBrowser()
@@ -88,6 +88,27 @@ describe('model usage on the account page', () => {
 
     expect(sentence(app)).toBe('AI is not included for this household.')
     expect(section(app).textContent).not.toContain('$0.00')
+  })
+
+  it('says AI runs on the household’s own key, with a budget of zero and a paused server too', async () => {
+    usage = { ...usage, usesHouseholdKey: true, capUsd: 0, serverPaused: true, spentUsd: 0, calls: 0 }
+
+    const app = await open()
+
+    expect(sentence(app)).toBe('AI runs on this household’s own key.')
+  })
+
+  it('explains who pays for a household on its own key, and names no limit of the server', async () => {
+    usage = { ...usage, usesHouseholdKey: true }
+    const app = await open()
+
+    section(app).querySelector<HTMLButtonElement>('[aria-label="About AI this month"]')!.click()
+
+    await vi.waitFor(() => expect(document.body.textContent).toContain('This server’s monthly limit does not apply.'))
+    expect(document.body.textContent).toContain(
+      'Some features use an AI model, such as reading a recipe from a photo or a receipt. They run on the key an owner added, and its provider bills your household.',
+    )
+    expect(document.body.textContent).not.toContain('At the limit those features stop')
   })
 
   it('says that no model is set up and shows no figures', async () => {

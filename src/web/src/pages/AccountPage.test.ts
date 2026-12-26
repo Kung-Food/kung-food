@@ -29,7 +29,7 @@ const buildRoutes = (extra: Record<string, Answer> = {}): Record<string, Answer>
   'GET /api/households': () => Response.json([{ ...household, name: 'Maple Street', role: 'Owner' }]),
   [`GET ${base}/eaters`]: () => Response.json([makeEater(sam, 'Sam'), makeEater(casey, 'Casey', [sesame]), makeEater(robin, 'Robin', [cilantro, sesame])]),
   [`GET ${base}/storage`]: () => Response.json({ bytes: 222_298_112, quotaBytes: 1_073_741_824 }),
-  [`GET ${base}/model-usage`]: () => Response.json({ modelConfigured: true, budgetSpent: false, serverPaused: false, spentUsd: 0.7, capUsd: 5, calls: 3, resetsAt: '2027-01-01T00:00:00Z' }),
+  [`GET ${base}/model-usage`]: () => Response.json({ modelConfigured: true, budgetSpent: false, serverPaused: false, usesHouseholdKey: false, spentUsd: 0.7, capUsd: 5, calls: 3, resetsAt: '2027-01-01T00:00:00Z' }),
   [`GET ${base}/access-tokens`]: () => Response.json([]),
   'GET /api/oauth/connections': () => Response.json([]),
   [`GET ${base}/invitations`]: () => Response.json([]),

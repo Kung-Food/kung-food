@@ -8,7 +8,7 @@ namespace KungFood.Contracts;
 /// <param name="EaterCount">How many eaters it has.</param>
 /// <param name="RecipeCount">How many recipes it has.</param>
 /// <param name="RecipePhotoCount">How many recipe photos it has.</param>
-/// <param name="SpentUsd">What its model calls came to this calendar month (UTC), in US dollars.</param>
+/// <param name="SpentUsd">What its calls on the server's model key came to this calendar month (UTC), in US dollars.</param>
 /// <param name="BudgetUsd">The monthly model budget it has: its own, else the server's default.</param>
 /// <param name="HasOwnBudget">Whether <c>budgetUsd</c> is its own.</param>
 /// <param name="CreatedAt">When it was made; null when that was not kept, for a household made before it was.</param>

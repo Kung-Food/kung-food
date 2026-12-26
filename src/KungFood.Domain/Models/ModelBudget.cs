@@ -1,6 +1,6 @@
 namespace KungFood.Domain.Models;
 
-/// <summary>What a household may spend on model calls in a calendar month, in US dollars.</summary>
+/// <summary>What a household may spend on calls on the server's key in a calendar month, in US dollars.</summary>
 public sealed record ModelBudget
 {
     public const decimal DefaultMonthlyCapUsd = 1.00m;

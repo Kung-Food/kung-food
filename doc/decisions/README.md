@@ -207,3 +207,4 @@ A test fails when a file has no row or a row has no file.
 | [0200](0200-yt-dlp-in-the-api-image.md) | yt-dlp is in the API image, at a version and hash the repository names, last on the PATH so a mounted file wins | import, platform | accepted |
 | [0201](0201-a-github-release-for-each-release-run.md) | Each Release run from main ends with a GitHub release named by the image tag, with the images, the chart version and the merged pull requests | platform | accepted |
 | [0202](0202-a-flutter-app-beside-the-web-app.md) | A Flutter app for iPhone and Android in `src/mobile`, beside the web app, pinned with FVM, with a licence permission for app stores | mobile | accepted |
+| [0203](0203-own-key-calls-are-outside-the-budget.md) | A call on a household's own key is marked, is held to neither the budget nor the ceiling, and counts towards neither | model | accepted |

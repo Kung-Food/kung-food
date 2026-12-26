@@ -103,6 +103,7 @@ public abstract class ModelUsageRepositoryContract
             200,
             costUsd,
             at,
-            Guid.NewGuid()
+            Guid.NewGuid(),
+            false
         );
 }

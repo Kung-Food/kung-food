@@ -8,7 +8,7 @@ using Wolverine;
 
 namespace KungFood.Web.Controllers;
 
-/// <summary>What a household has spent on model calls this month against its monthly cap.</summary>
+/// <summary>What a household has spent on calls on the server's model key this month against its monthly cap.</summary>
 [ApiController]
 [Route("/api/households/{householdId:guid}/model-usage")]
 [Authorize(Policy = HouseholdMemberPolicy.Name)]
