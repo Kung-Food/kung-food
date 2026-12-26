@@ -18,6 +18,6 @@ Date: 2026-12-26. Status: accepted. Built by issue 605, the second slice of epic
 
 ## Consequences
 
-1. The budget rule is unchanged until slice 3: a household's own calls are held to its budget and the server-wide ceiling, and an Anthropic or Bedrock call counts towards both at the built-in price. Added later: see [ADR 0200](0200-own-key-calls-are-outside-the-budget.md).
+1. The budget rule is unchanged until slice 3: a household's own calls are held to its budget and the server-wide ceiling, and an Anthropic or Bedrock call counts towards both at the built-in price. Added later: see [ADR 0203](0203-own-key-calls-are-outside-the-budget.md).
 2. A key saved before the model was kept for OpenAI, or for an OpenAI-compatible service, reads as needing saving again.
 3. A household cannot use a model service on the server's own network.

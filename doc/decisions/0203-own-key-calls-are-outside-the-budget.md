@@ -1,4 +1,4 @@
-# 0200: A call on a household's own key is outside the budget and the ceiling
+# 0203: A call on a household's own key is outside the budget and the ceiling
 
 Date: 2026-12-26. Status: accepted. Built by issue 607, the third slice of epic 600.
 

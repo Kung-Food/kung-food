@@ -68,7 +68,7 @@ The person who uses it is an **instance admin**: an account with authority over 
 
 1. **An admin sets a household's monthly built-in budget**, overriding the server default (see Server settings; [ADR 0023](../decisions/0023-model-gateway.md)). Clearing the override returns it to the default.
 2. **A budget of $0 turns built-in AI off for the household.** `ModelBudget` already refuses everything at zero; the account page's usage row ([ADR 0075](../decisions/0075-model-usage-on-the-account-page.md)) says "AI is not included for this household." rather than "budget spent".
-3. **A household's own provider key is a separate epic** (epic 600). A household with its own key is not held to the built-in budget ([ADR 0200](../decisions/0200-own-key-calls-are-outside-the-budget.md), built). A $0 budget becoming "bring your own key" comes with its screen.
+3. **A household's own provider key is a separate epic** (epic 600). A household with its own key is not held to the built-in budget ([ADR 0203](../decisions/0203-own-key-calls-are-outside-the-budget.md), built). A $0 budget becoming "bring your own key" comes with its screen.
 4. **The admin's Households list shows each household's spend this month against its budget**, read from the usage already recorded.
 
 ### Storage used and quotas
