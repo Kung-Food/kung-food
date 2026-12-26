@@ -21,7 +21,7 @@ public sealed class RecipesController(IMessageBus bus) : ControllerBase
 {
     /// <summary>Lists the household's recipes, or searches them.</summary>
     /// <remarks>
-    /// With a non-blank `q` (trimmed, at most 200 characters) only the recipes that match it are listed, best first and at most 200.
+    /// With a non-blank `q` (trimmed, at most 200 characters) only the recipes that match it are listed, at most 200: the first by `sort`, best first without it.
     /// A recipe matches when its title, ingredient lines, notes or steps hold the words of `q` in any form ("tomatoes" finds "tomato"),
     /// or when its title or ingredient lines hold a word that nearly spells one, ignoring accents and case. A result whose match is not in
     /// the title says where in `match`. Quotes and a leading minus in `q` work as in a web search; nothing typed is a syntax error.
@@ -30,7 +30,8 @@ public sealed class RecipesController(IMessageBus bus) : ControllerBase
     /// <param name="q">What to search for. Absent or blank lists every recipe.</param>
     /// <param name="tag">A tag the recipes must have; repeat it for several, at most 10. A recipe is listed only when it has all of them. Tags are compared ignoring case and accents. With `q`, the search runs within the recipes that have the tags.</param>
     /// <param name="cookbook">A cookbook's id; only the recipes in it are listed, together with `q` and `tag`.</param>
-    /// <response code="200">The recipes by title, or the matches best first.</response>
+    /// <param name="sort">The order of a search, ignoring case: `name`, `name-desc`, `newest` (added last first) or `edited` (saved last first). It decides which matches are returned and in what order. Anything else is best match. Without `q` it does nothing.</param>
+    /// <response code="200">The recipes by title, or the matches in the order of `sort`, best first without it.</response>
     /// <response code="400">The search is longer than 200 characters once trimmed, or more than 10 tags were given.</response>
     /// <response code="401">Nobody is signed in.</response>
     /// <response code="404">There is no such household, or the signed-in account is not a member of it, or `cookbook` is not a cookbook of the household.</response>
@@ -44,11 +45,20 @@ public sealed class RecipesController(IMessageBus bus) : ControllerBase
         [FromQuery] string? q,
         [FromQuery] string[]? tag,
         [FromQuery] Guid? cookbook,
+        [FromQuery] string? sort,
         CancellationToken cancellationToken
     )
     {
+        var order = sort?.ToLowerInvariant() switch
+        {
+            "name" => RecipeSearchOrder.Title,
+            "name-desc" => RecipeSearchOrder.TitleDescending,
+            "newest" => RecipeSearchOrder.Newest,
+            "edited" => RecipeSearchOrder.RecentlyEdited,
+            _ => RecipeSearchOrder.BestMatch,
+        };
         var listed = await bus.InvokeAsync<Result<IReadOnlyList<RecipeListing>>>(
-            new ListRecipes(HttpContext.GetCaller(), q, tag, cookbook),
+            new ListRecipes(HttpContext.GetCaller(), q, tag, cookbook, order),
             cancellationToken
         );
         return listed.IsSuccess

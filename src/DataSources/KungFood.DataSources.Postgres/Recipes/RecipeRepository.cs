@@ -25,7 +25,7 @@ internal sealed class RecipeRepository(KungFoodDbContext db, IFoodCatalogue food
                         db
                             .Database.SqlQuery<RecipeListRow>(
                                 $"""
-                                SELECT r."Id", r."Title", r."CreatedAt", r."Tags", r."TotalMinutes", r."PrepMinutes", r."CookMinutes",
+                                SELECT r."Id", r."Title", r."CreatedAt", r."UpdatedAt", r."Tags", r."TotalMinutes", r."PrepMinutes", r."CookMinutes",
                                        r."YieldNumerator", r."YieldDenominator", r."YieldNumeratorTo", r."YieldDenominatorTo", r."YieldUnit"
                                 FROM "Recipes" r
                                 WHERE r."HouseholdId" = {householdId}
@@ -54,7 +54,8 @@ internal sealed class RecipeRepository(KungFoodDbContext db, IFoodCatalogue food
                         r.YieldNumeratorTo,
                         r.YieldDenominatorTo,
                         r.YieldUnit
-                    )
+                    ),
+                    UpdatedAt: r.UpdatedAt
                 ))
                 .OrderBy(r => r.Title, StringComparer.InvariantCultureIgnoreCase)
                 .ThenBy(r => r.Id),
@@ -148,7 +149,8 @@ internal sealed class RecipeRepository(KungFoodDbContext db, IFoodCatalogue food
 
     /// <summary>
     /// Finds recipes by full text, or by a word that nearly spells one in the title or lines; a quote or a minus term makes it exact.
-    /// Best first: full-text rank, then similarity with the title above the lines, then newest.
+    /// The order picks which matches the limit keeps and how they come; ties, and best match itself, go by full-text rank, then similarity
+    /// with the title above the lines, then newest.
     /// </summary>
     public async Task<IReadOnlyList<RecipeListing>> SearchAsync(
         Guid householdId,
@@ -156,6 +158,7 @@ internal sealed class RecipeRepository(KungFoodDbContext db, IFoodCatalogue food
         int limit,
         IReadOnlyList<string>? tagKeys = null,
         Guid? cookbookId = null,
+        RecipeSearchOrder order = RecipeSearchOrder.BestMatch,
         CancellationToken cancellationToken = default
     ) =>
         [
@@ -169,6 +172,7 @@ internal sealed class RecipeRepository(KungFoodDbContext db, IFoodCatalogue food
                             $"SELECT set_config('pg_trgm.word_similarity_threshold', {WordSimilarity}, true)",
                             cancellationToken
                         );
+                        var sort = order.ToString();
                         return await db
                             .Database.SqlQuery<RecipeSearchHit>(
                                 $"""
@@ -177,14 +181,14 @@ internal sealed class RecipeRepository(KungFoodDbContext db, IFoodCatalogue food
                                            CASE WHEN {text} ~ '(^|\s)-\S|"' THEN NULL
                                                 ELSE lower(unaccent({text})) END AS plain
                                 ),
-                                hits AS (
+                                matches AS (
                                     SELECT d."HouseholdId", d."RecipeId", d."Title" AS plain_title,
                                            ts_rank_cd(d."Vector" || d."FoodVector", q.ts, 32) AS fts_rank,
                                            greatest(
                                                coalesce(word_similarity(q.plain, d."Title"), 0),
                                                0.8 * coalesce(word_similarity(q.plain, d."Text"), 0),
                                                0.8 * coalesce(word_similarity(q.plain, d."FoodText"), 0)) AS fuzzy,
-                                           r."CreatedAt", r."Id"
+                                           r."CreatedAt", r."UpdatedAt", r."Id"
                                     FROM "RecipeSearch" d
                                     CROSS JOIN q
                                     JOIN "Recipes" r ON r."HouseholdId" = d."HouseholdId" AND r."Id" = d."RecipeId"
@@ -196,10 +200,20 @@ internal sealed class RecipeRepository(KungFoodDbContext db, IFoodCatalogue food
                                             AND c."CookbookId" = {cookbookId} AND c."RecipeId" = r."Id"))
                                       AND (d."Vector" @@ q.ts OR d."FoodVector" @@ q.ts
                                            OR q.plain <% d."Text" OR q.plain <% d."FoodText")
-                                    ORDER BY fts_rank DESC, fuzzy DESC, r."CreatedAt" DESC, r."Id"
+                                ),
+                                hits AS (
+                                    SELECT m.*, row_number() OVER (ORDER BY
+                                               CASE WHEN {sort} = 'Title' THEN m.plain_title END,
+                                               CASE WHEN {sort} = 'TitleDescending' THEN m.plain_title END DESC,
+                                               CASE WHEN {sort} = 'Newest' THEN m."CreatedAt" END DESC,
+                                               CASE WHEN {sort} = 'RecentlyEdited' THEN m."UpdatedAt" END DESC,
+                                               m.fts_rank DESC, m.fuzzy DESC, m."CreatedAt" DESC, m."Id") AS place
+                                    FROM matches m
+                                    ORDER BY place
                                     LIMIT {limit}
                                 )
-                                SELECT h."Id" AS "Id", r."Title" AS "Title", h."CreatedAt" AS "CreatedAt", r."Tags" AS "Tags",
+                                SELECT h."Id" AS "Id", r."Title" AS "Title", h."CreatedAt" AS "CreatedAt",
+                                       h."UpdatedAt" AS "UpdatedAt", r."Tags" AS "Tags",
                                        r."TotalMinutes" AS "TotalMinutes", r."PrepMinutes" AS "PrepMinutes",
                                        r."CookMinutes" AS "CookMinutes",
                                        CASE WHEN title.hit THEN NULL
@@ -272,7 +286,7 @@ internal sealed class RecipeRepository(KungFoodDbContext db, IFoodCatalogue food
                                              g."Position", s."Position"
                                     LIMIT 1
                                 ) step ON true
-                                ORDER BY h.fts_rank DESC, h.fuzzy DESC, h."CreatedAt" DESC, h."Id"
+                                ORDER BY h.place
                                 """
                             )
                             .ToListAsync(cancellationToken);
@@ -294,7 +308,8 @@ internal sealed class RecipeRepository(KungFoodDbContext db, IFoodCatalogue food
                             ? found
                             : RecipeSnippet.CutSnippet(found, text)
                     )
-                    : null
+                    : null,
+                UpdatedAt: hit.UpdatedAt
             )),
         ];
 

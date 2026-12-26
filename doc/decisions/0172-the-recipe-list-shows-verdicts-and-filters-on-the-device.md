@@ -17,7 +17,7 @@ Epic 543, issue 549, the third slice of [the design upgrade](../plans/12-design-
 7. **"How was it?"** stands on a recipe cooked in the last 7 days with no verdict for that cook, and opens that entry in the panel.
 8. **Each person has a colour**, one of six, from their place among the people with a verdict.
 
-The app differs from the drawings on purpose: the time chip says "30 min or less", not "Under 30 min", since 30 minutes passes it; the panel has an Order section, which keeps "Fewest to buy" and "Use soon"; and the phone's button says "Filters".
+The app differs from the drawings on purpose: the time chip says "30 min or less", not "Under 30 min", since 30 minutes passes it; the panel has an Order section, which keeps "Fewest to buy" and "Use soon"; and the phone's button says "Filters". Added later: see [ADR 0205](0205-the-recipe-list-is-sorted-on-the-device-except-a-search.md), which moves the orders of the Order section to a Sort button.
 
 ## Why
 

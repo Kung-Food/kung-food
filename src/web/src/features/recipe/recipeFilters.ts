@@ -4,7 +4,6 @@ import type { FitFacts } from '@/features/pantry/pantryFit'
 import { buildTagKey, hasEveryTag, parseTagsFromAddress } from './tags'
 
 export type TimeLimit = 30 | 60
-export type ListOrder = 'pantry' | 'expiring'
 
 /** What the recipe list is narrowed by, apart from the search. */
 export interface RecipeFilters {
@@ -35,8 +34,6 @@ export function parseFiltersFromAddress(query: Readonly<Record<string, unknown>>
     tags: parseTagsFromAddress(query.tag),
   }
 }
-
-export const parseOrderFromAddress = (sort: unknown): ListOrder | null => (sort === 'pantry' || sort === 'expiring' ? sort : null)
 
 /** The address parameters of the filters; undefined for one that is off, which takes it out of the address. */
 export const buildFilterQuery = ({ liked, time, makeNow, neverCooked, cookbook, tags }: RecipeFilters) => ({

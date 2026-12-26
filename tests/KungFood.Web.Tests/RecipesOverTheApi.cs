@@ -55,7 +55,8 @@ public class RecipesOverTheApi
                         Day,
                         Tags: ["weeknight", "spicy"],
                         PrepMinutes: 10,
-                        CookMinutes: 30
+                        CookMinutes: 30,
+                        UpdatedAt: Day.AddDays(1)
                     ),
                     new RecipeListing(
                         soup,
@@ -90,6 +91,10 @@ public class RecipesOverTheApi
             .That(stew.GetProperty("tags").EnumerateArray().Select(t => t.GetString()!))
             .IsEquivalentTo(["weeknight", "spicy"]);
         await Assert.That(stew.TryGetProperty("match", out _)).IsFalse();
+        await Assert
+            .That(stew.GetProperty("updatedAt").GetDateTimeOffset())
+            .IsEqualTo(Day.AddDays(1));
+        await Assert.That(soupItem.TryGetProperty("updatedAt", out _)).IsFalse();
         await Assert.That(stew.GetProperty("totalMinutes").GetInt32()).IsEqualTo(40);
         await Assert.That(soupItem.TryGetProperty("totalMinutes", out _)).IsFalse();
         await Assert
@@ -99,6 +104,26 @@ public class RecipesOverTheApi
         await Assert
             .That(barley.GetProperty("match").GetRawText())
             .IsEqualTo("""{"kind":"Tag","text":"freezes well"}""");
+    }
+
+    [Test]
+    [Arguments("name", RecipeSearchOrder.Title)]
+    [Arguments("Name-Desc", RecipeSearchOrder.TitleDescending)]
+    [Arguments("newest", RecipeSearchOrder.Newest)]
+    [Arguments("EDITED", RecipeSearchOrder.RecentlyEdited)]
+    [Arguments("quickest", RecipeSearchOrder.BestMatch)]
+    public async Task The_sort_of_the_address_is_the_order_of_the_search(
+        string sort,
+        RecipeSearchOrder order
+    )
+    {
+        using var site = EdgeOnlySite.CreateWithMember(Sam, Household);
+        site.Bus.WhenInvokedMessageOf<ListRecipes>(q => q.Order == order)
+            .RespondWith(Result.Ok<IReadOnlyList<RecipeListing>>([]));
+
+        var response = await site.CreateClient(Sam).GetAsync($"{Root}?q=stew&sort={sort}");
+
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
     }
 
     [Test]

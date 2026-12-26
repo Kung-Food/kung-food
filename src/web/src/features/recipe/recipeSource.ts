@@ -20,6 +20,7 @@ import {
 import { useHouseholdStore } from '@/features/household/useHouseholdStore'
 import { getOfflineEpoch, readOffline, readOfflineWithPrefix, removeOffline, writeOffline } from '@/features/offline/offlineStore'
 import { searchKept } from './keptSearch'
+import { compareByTitle, type ListOrder } from './recipeOrder'
 import { announceRecipesChanged } from './recipesChange'
 import { countTags, renameTagIn, buildTagKey, type TagCount } from './tags'
 import { recipeFromApi } from './recipeFromApi'
@@ -92,10 +93,10 @@ export interface Searched {
   fromDevice: boolean
 }
 
-export async function searchRecipeList(text: string, signal?: AbortSignal): Promise<Searched> {
+export async function searchRecipeList(text: string, sort?: ListOrder, signal?: AbortSignal): Promise<Searched> {
   const householdId = await useHouseholdStore().resolve()
   try {
-    const { data } = await listRecipes({ path: { householdId }, query: { q: text }, signal })
+    const { data } = await listRecipes({ path: { householdId }, query: { q: text, sort }, signal })
     return { data, fromDevice: false }
   } catch (error) {
     if (signal?.aborted || !mayUseSavedCopy(error)) throw error
@@ -104,8 +105,6 @@ export async function searchRecipeList(text: string, signal?: AbortSignal): Prom
     return { data: searchKept(list, details, text), fromDevice: true }
   }
 }
-
-const compareByTitle = (a: RecipeListItem, b: RecipeListItem) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base' })
 
 /** Writes the saved recipe to the offline copies of it and of the list. */
 async function keepSaved(householdId: string, detail: RecipeDetail, since: number) {
@@ -118,6 +117,7 @@ async function keepSaved(householdId: string, detail: RecipeDetail, since: numbe
     id: detail.id,
     title: detail.title,
     createdAt: detail.createdAt,
+    updatedAt: detail.updatedAt,
     tags: detail.tags ?? [],
     ...(detail.photo ? { photo: detail.photo } : {}),
     ...(detail.cookLog ? { lastCookedOn: detail.cookLog.lastCookedOn } : {}),

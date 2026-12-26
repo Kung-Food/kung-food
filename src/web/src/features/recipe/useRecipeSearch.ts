@@ -1,9 +1,10 @@
 import { ref, shallowRef, watch, type Ref } from 'vue'
 import type { RecipeListItem } from '@/api'
+import type { ListOrder } from './recipeOrder'
 import { type Failure, toFailure, searchRecipeList } from './recipeSource'
 
-/** Asks for the recipes matching the text. Asking again cancels the earlier question, and only the newest answer is kept. */
-export function useRecipeSearch(text: Ref<string>) {
+/** Asks for the recipes matching the text, sorted by the server when `sort` is given. Asking again cancels the earlier question, and only the newest answer is kept. */
+export function useRecipeSearch(text: Ref<string>, sort: Ref<ListOrder | undefined> = ref(undefined)) {
   const results = shallowRef<RecipeListItem[] | null>(null)
   const searching = ref(false)
   const fromDevice = ref(false)
@@ -26,7 +27,7 @@ export function useRecipeSearch(text: Ref<string>) {
     searching.value = true
     pending = new AbortController()
     try {
-      const found = await searchRecipeList(value, pending.signal)
+      const found = await searchRecipeList(value, sort.value, pending.signal)
       if (mine !== latest) return
       results.value = found.data
       fromDevice.value = found.fromDevice
@@ -40,7 +41,7 @@ export function useRecipeSearch(text: Ref<string>) {
     }
   }
 
-  watch(text, ask, { immediate: true })
+  watch([text, sort], ask, { immediate: true })
 
   return { results, searching, fromDevice, failure, refresh: ask }
 }

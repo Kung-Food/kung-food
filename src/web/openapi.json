@@ -12547,7 +12547,7 @@
           "Recipes"
         ],
         "summary": "Lists the household\u0027s recipes, or searches them.",
-        "description": "With a non-blank \u0060q\u0060 (trimmed, at most 200 characters) only the recipes that match it are listed, best first and at most 200.\nA recipe matches when its title, ingredient lines, notes or steps hold the words of \u0060q\u0060 in any form (\u0022tomatoes\u0022 finds \u0022tomato\u0022),\nor when its title or ingredient lines hold a word that nearly spells one, ignoring accents and case. A result whose match is not in\nthe title says where in \u0060match\u0060. Quotes and a leading minus in \u0060q\u0060 work as in a web search; nothing typed is a syntax error.",
+        "description": "With a non-blank \u0060q\u0060 (trimmed, at most 200 characters) only the recipes that match it are listed, at most 200: the first by \u0060sort\u0060, best first without it.\nA recipe matches when its title, ingredient lines, notes or steps hold the words of \u0060q\u0060 in any form (\u0022tomatoes\u0022 finds \u0022tomato\u0022),\nor when its title or ingredient lines hold a word that nearly spells one, ignoring accents and case. A result whose match is not in\nthe title says where in \u0060match\u0060. Quotes and a leading minus in \u0060q\u0060 work as in a web search; nothing typed is a syntax error.",
         "operationId": "ListRecipes",
         "parameters": [
           {
@@ -12587,11 +12587,19 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "The order of a search, ignoring case: \u0060name\u0060, \u0060name-desc\u0060, \u0060newest\u0060 (added last first) or \u0060edited\u0060 (saved last first). It decides which matches are returned and in what order. Anything else is best match. Without \u0060q\u0060 it does nothing.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "The recipes by title, or the matches best first.",
+            "description": "The recipes by title, or the matches in the order of \u0060sort\u0060, best first without it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -24622,6 +24630,14 @@
                 "$ref": "#/components/schemas/SharedRecipeMarksDetail"
               }
             ]
+          },
+          "updatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When it was last saved; the same as \u0060createdAt\u0060 until the first update. Absent in a cookbook\u0027s list.",
+            "format": "date-time"
           }
         },
         "description": "One recipe in a list."

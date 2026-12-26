@@ -85,14 +85,14 @@ describe('How was it? on a card', () => {
 })
 
 describe('the list kept on the device', () => {
-  it('keeps the verdicts and cookbooks of a recipe that is saved again', async () => {
+  it('keeps the verdicts and cookbooks of a recipe that is saved again, and when it was saved', async () => {
     const app = await open()
     await app.settle()
     const kept = { verdicts: [{ eaterId: sam, eaterName: 'Sam', verdict: 'Liked' as const, cookedOn: '2026-12-01' }], cookbookIds: ['b1'] }
     await writeOffline(`recipes:${householdId}`, [{ ...listed, ...kept }])
 
-    await keepMadeRecipe({ ...soup, title: 'Better soup' }, getOfflineEpoch())
+    await keepMadeRecipe({ ...soup, title: 'Better soup', updatedAt: '2026-12-20T08:00:00Z' }, getOfflineEpoch())
 
-    expect(await readOffline(`recipes:${householdId}`)).toMatchObject([{ title: 'Better soup', ...kept }])
+    expect(await readOffline(`recipes:${householdId}`)).toMatchObject([{ title: 'Better soup', updatedAt: '2026-12-20T08:00:00Z', ...kept }])
   })
 })

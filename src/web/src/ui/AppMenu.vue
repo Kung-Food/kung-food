@@ -48,8 +48,8 @@ const entries = computed<DropdownMenuItem[]>(() => {
     download: item.download,
     disabled: item.disabled,
     color: item.danger ? 'error' : undefined,
-    ...(item.checked === undefined ? {} : { type: 'checkbox' as const, checked: item.checked }),
-    ...item.data,
+    // A menu checkbox does not pass attributes on, so its hooks go on the words.
+    ...(item.checked === undefined ? item.data : { type: 'checkbox' as const, checked: item.checked, hooks: item.data }),
     onSelect:
       item.onSelect && !item.checked
         ? () => {
@@ -76,5 +76,6 @@ const entries = computed<DropdownMenuItem[]>(() => {
     }"
   >
     <slot name="trigger"><AppIconButton icon="lucide:ellipsis" :label="label" /></slot>
+    <template #item-label="{ item }"><span v-bind="item.hooks">{{ item.label }}</span></template>
   </UDropdownMenu>
 </template>
