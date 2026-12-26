@@ -36,10 +36,11 @@ Fastest first. .NET tiers use TUnit; the web app uses Vitest.
 | Documents | The PDF, Word and Paprika readers, on files the tests build | no | `Test-Documents` |
 | Web host | The API host in process: routes, protection, OpenAPI | no | `Test-Web` |
 | Web app | Stores, the Kitchen port, pages and UI components | no | `Web-Checks` |
+| Mobile app | The app's widgets, with format and analysis | no | `Mobile-Checks` |
 | Integration | Use cases and adapters on the AppHost's real Postgres and blob store | yes | `Test-Integration` |
 | Acceptance | A person's journey in Chromium, against the whole system | yes | `Test-Acceptance` |
 
-`./build.ps1 Test-Fast` runs every tier that doesn't need Docker. `./build.ps1 Test-Docker` runs Integration, then Acceptance; both start their own AppHost, so stop any system started with `Run` first.
+`./build.ps1 Test-Fast` runs the .NET tiers that don't need Docker. `./build.ps1 Test-Docker` runs Integration, then Acceptance; both start their own AppHost, so stop any system started with `Run` first.
 
 The [tests README](https://github.com/chrisdrobison/kung-food/blob/main/tests/README.md) has per-tier rules and where each slice's tests live.
 

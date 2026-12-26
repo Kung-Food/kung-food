@@ -43,4 +43,4 @@ The [configuration reference](https://kungfood.dev/docs/configuration/reference#
 
 ## License
 
-Kung Food is free software, licensed under the [GNU Affero General Public License v3.0](LICENSE). You may use, change and self-host it. If you run a changed version as a service for others, the license requires you to offer them your source.
+Kung Food is free software, licensed under the [GNU Affero General Public License v3.0](LICENSE). You may use, change and self-host it. If you run a changed version as a service for others, the license requires you to offer them your source. The mobile app in `src/mobile` also has [a permission for app stores](src/mobile/LICENSE.md).

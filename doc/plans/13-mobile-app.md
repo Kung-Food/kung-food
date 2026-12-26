@@ -100,11 +100,11 @@ Today the web app and server ship together, so the API may change freely. A phon
 
 ## Engineering
 
-- **`src/mobile`**, one Flutter project. `.fvmrc` pins an exact stable version, 3.50.1 at the time of writing. Every command is `fvm flutter` or `fvm dart`, in the build targets, CI and docs. `.fvm/` is not committed.
+- **`src/mobile`**, one Flutter project. `.fvmrc` pins an exact stable version. Every command is `fvm flutter` or `fvm dart`, in the build targets, CI and docs. `.fvm/` is not committed.
 - **New Flutter rules to start on, not migrate to:** `material_ui` and `cupertino_ui` (the built-in libraries are deprecated from 3.50), Swift Package Manager (CocoaPods is being retired), the iOS scene lifecycle. A plugin that needs CocoaPods is not used. Lowest versions: iOS 17 and Android 10 unless a slice shows a reason.
 - **A third Kitchen port.** Scaling and units must work offline, so `lib/kitchen` ports the engine to Dart and passes the shared golden fixtures. C# stays the authority (hard rule 8, which gains the word Dart).
 - **A generated client** from `src/web/openapi.json`, committed and checked for staleness, as for the web app. The document is OpenAPI 3.2 with 85 `oneOf` and numbers typed as integer or string; most Dart generators claim 3.1 at most. The slice tries them on the real document first, `swagger_to_dart` being the one that claims 3.2. If none works, it feeds one a rewritten copy.
-- **Checks are targets in `build/build.cs`** (hard rule 18): `Mobile-Checks` (format, analyze, tests, generated files up to date) on Linux, `Mobile-Build-Android` on Linux and `Mobile-Build-Ios` on macOS. They run when `src/mobile`, `openapi.json`, the kitchen fixtures or `theme.css` change, and a change to only `src/mobile` runs no .NET job.
+- **Checks are targets in `build/build.cs`** (hard rule 18): `Mobile-Checks` (format, analyze, tests, generated files up to date) on Linux, `Mobile-Build-Android` on Linux and `Mobile-Build-Ios` on macOS. They run when `src/mobile` changes; `openapi.json`, the kitchen fixtures and `theme.css` join when the app reads them ([ADR 0204](../decisions/0204-mobile-checks-apart-from-the-rest.md)), and a change to only `src/mobile` runs no .NET job.
 - **Tests** ([hard rule 2](../../CLAUDE.md#hard-rules)): golden fixtures for the maths; pure Dart tests for the queue and sync rules; widget tests on answers shaped by the API document; a few journeys on an emulator against the real system started by Aspire.
 - **No push notifications.** They are sent with the app publisher's key, so every self-hosted server would have to send through a service run by the owner. Timers use notifications made on the phone.
 - **No analytics or crash service.**

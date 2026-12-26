@@ -208,3 +208,4 @@ A test fails when a file has no row or a row has no file.
 | [0201](0201-a-github-release-for-each-release-run.md) | Each Release run from main ends with a GitHub release named by the image tag, with the images, the chart version and the merged pull requests | platform | accepted |
 | [0202](0202-a-flutter-app-beside-the-web-app.md) | A Flutter app for iPhone and Android in `src/mobile`, beside the web app, pinned with FVM, with a licence permission for app stores | mobile | accepted |
 | [0203](0203-own-key-calls-are-outside-the-budget.md) | A call on a household's own key is marked, is held to neither the budget nor the ceiling, and counts towards neither | model | accepted |
+| [0204](0204-mobile-checks-apart-from-the-rest.md) | The mobile app has its own build targets and CI jobs, outside `Default` and `All`, and a change only to `src/mobile` runs no .NET or web job | mobile, platform | accepted |

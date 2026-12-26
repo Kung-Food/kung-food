@@ -84,7 +84,11 @@ From the repository root. Every check is a target in `build/build.cs`, run throu
 ./build.ps1 Test-Docker        # Integration, then Acceptance
 ./build.ps1 Test-Compose       # build the images, start deploy/compose.yaml with them, check the API; Docker
 ./build.ps1 Test-Chart         # build the images, install deploy/helm/kung-food with them on a k3s container, check the API; Docker and Helm
-./build.ps1 All                # everything CI runs
+./build.ps1 Mobile-Install     # the pinned Flutter through FVM and the packages of src/mobile
+./build.ps1 Mobile-Checks      # format, analyze and tests in src/mobile; FVM
+./build.ps1 Mobile-Build-Android # release app bundle; FVM, a JDK and the Android SDK
+./build.ps1 Mobile-Build-Ios   # unsigned release iPhone app; FVM and a Mac with Xcode
+./build.ps1 All                # Default, Docs-Build and Test-Docker
 dotnet ef migrations add <Name> --project src/DataSources/KungFood.DataSources.Postgres --startup-project src/KungFood.Migrator --output-dir Migrations
 ```
 
@@ -96,4 +100,4 @@ Use cheaper models as sub-agents for research, bulk reading, drafting from a cle
 
 ## Stack
 
-.NET 11, C# 15, Aspire, EF Core 11 + Npgsql, Wolverine, TUnit, Playwright, Reqnroll, ASP.NET Core controllers with OpenAPI (`Microsoft.AspNetCore.OpenApi`) and Scalar. Frontend: Vue 3 + TypeScript + Vite, Nuxt UI 4 (Tailwind CSS v4), Pinia, SignalR (in-memory, one instance; `@microsoft/signalr` in the browser), vite-plugin-pwa, Vitest.
+.NET 11, C# 15, Aspire, EF Core 11 + Npgsql, Wolverine, TUnit, Playwright, Reqnroll, ASP.NET Core controllers with OpenAPI (`Microsoft.AspNetCore.OpenApi`) and Scalar. Frontend: Vue 3 + TypeScript + Vite, Nuxt UI 4 (Tailwind CSS v4), Pinia, SignalR (in-memory, one instance; `@microsoft/signalr` in the browser), vite-plugin-pwa, Vitest. Mobile: Flutter in `src/mobile`, pinned with FVM.
