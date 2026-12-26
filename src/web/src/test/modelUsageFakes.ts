@@ -5,6 +5,7 @@ export const makeUsage = (over: Partial<ModelUsageDetail> = {}): ModelUsageDetai
   modelConfigured: true,
   budgetSpent: false,
   serverPaused: false,
+  usesHouseholdKey: false,
   spentUsd: 0,
   capUsd: 1,
   calls: 0,

@@ -31,7 +31,7 @@ Under **Storage** in the panel, choose **Own** and type an amount in GB (1 MB to
 
 ## What $0 means
 
-A **$0** limit disables AI for the household: model calls are refused before anything is sent, and **Account** shows **AI is not included for this household.** Import and other features that don't need a model keep working.
+A **$0** limit disables AI for a household with no [AI provider key of its own](#a-households-own-ai-provider-key): model calls are refused before anything is sent, and **Account** shows **AI is not included for this household.** Import and other features that don't need a model keep working.
 
 ![The usage row of a household with a $0 budget](@site/screenshots/577-account/usage-not-included-desktop.webp)
 
@@ -39,15 +39,19 @@ A **$0** limit disables AI for the household: model calls are refused before any
 
 A household's limit holds that household. The server-wide limit holds all of them together, so a server with many households can't spend more on built-in AI than you intend, however their limits add up.
 
-Set it on **Limits** under **AI for the whole server**: $0 to $10,000 in whole cents. Leave it empty for no limit, which is how a server starts. $0 pauses built-in AI on the whole server. A change applies from the next model call, and Activity records it.
+Set it on **Limits** under **AI for the whole server**: $0 to $10,000 in whole cents. Leave it empty for no limit, which is how a server starts. $0 pauses AI for every household with no key of its own. A change applies from the next model call, and Activity records it.
 
-Every call checks it after the household's own limit. Once every household's calls this calendar month (UTC) add up to it, no model is asked until the 1st of the next month. A household that has also reached its own limit is told its budget is spent. The Overview then says **AI is paused for everyone** and when it starts again.
+Every call on the server's key checks it after the household's own limit. Once those calls add up to it this calendar month (UTC), the server's model is not asked until the 1st of the next month. A household that has also reached its own limit is told its budget is spent. The Overview then says **AI is paused for everyone** and when it starts again.
 
 ### What members see
 
 AI features answer that built-in AI is paused on this server for the month, and the usage row on the account page reads **AI is paused on this server until 1 January (UTC)**. Everything that doesn't need a model still works. A call that is already running when the limit is reached still finishes, so the total can pass the limit by one call.
 
 ![A member's usage row when the server is paused](@site/screenshots/577-account/usage-paused-desktop.webp)
+
+## A household's own AI provider key
+
+A household that uses its own AI provider key pays that provider itself. Neither AI limit holds it, and the spend on the admin pages leaves its calls out. They don't show which households have a key, so its AI can keep working while a page says **AI off** or **AI is paused for everyone**.
 
 ## Suspending a household
 

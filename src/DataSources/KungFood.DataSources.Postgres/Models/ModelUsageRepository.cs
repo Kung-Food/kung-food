@@ -27,6 +27,7 @@ internal sealed class ModelUsageRepository(KungFoodDbContext db) : IModelUsageRe
                         CostUsd = call.CostUsd,
                         At = call.At.ToUniversalTime(),
                         CalledBy = call.CalledBy,
+                        WithHouseholdKey = call.WithHouseholdKey,
                     }
                 );
                 return await db.SaveChangesAsync(cancellationToken);
@@ -46,7 +47,10 @@ internal sealed class ModelUsageRepository(KungFoodDbContext db) : IModelUsageRe
                 var inMonth = db
                     .ModelCalls.AsNoTracking()
                     .Where(c =>
-                        c.HouseholdId == householdId && c.At >= month.Start && c.At < month.End
+                        c.HouseholdId == householdId
+                        && c.At >= month.Start
+                        && c.At < month.End
+                        && !c.WithHouseholdKey
                     );
                 var cost = await inMonth.SumAsync(c => (decimal?)c.CostUsd, cancellationToken);
                 var calls = await inMonth.CountAsync(cancellationToken);

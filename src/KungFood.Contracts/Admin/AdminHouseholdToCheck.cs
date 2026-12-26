@@ -4,7 +4,7 @@ namespace KungFood.Contracts;
 /// <param name="Id">The household's id.</param>
 /// <param name="Name">The household's name.</param>
 /// <param name="Suspended">Whether an instance admin has suspended it.</param>
-/// <param name="SpentUsd">What its model calls came to this calendar month (UTC), in US dollars.</param>
+/// <param name="SpentUsd">What its calls on the server's model key came to this calendar month (UTC), in US dollars.</param>
 /// <param name="BudgetUsd">The monthly model budget it has: its own, else the server's default.</param>
 /// <param name="BudgetUse">How full that budget is.</param>
 /// <param name="StorageUsedBytes">What its photos, files and archives take, exactly, in bytes.</param>

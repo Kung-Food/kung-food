@@ -7,8 +7,8 @@ using KungFood.Repositories;
 namespace KungFood.Interactors.Models;
 
 /// <summary>
-/// Asks a model for a typed answer on a household's behalf: refuses a household at its cap before anything is sent, and records what a call
-/// used. A household with a key of its own is asked with that key, and never with the server's.
+/// Asks a model for a typed answer on a household's behalf and records what a call used. A household with a key of its own is asked with that
+/// key, never with the server's, and no limit holds it; any other is refused at its cap or the server's ceiling before anything is sent.
 /// </summary>
 public sealed class ModelCaller(
     IModelGateway gateway,
@@ -36,21 +36,14 @@ public sealed class ModelCaller(
         CancellationToken cancellationToken = default
     )
     {
-        var budget = await budgets.GetHouseholdBudgetAsync(caller.HouseholdId, cancellationToken);
-        var month = new UsageMonth(clock.GetUtcNow());
-        var spent = await usage.GetSpendAsync(caller.HouseholdId, month, cancellationToken);
-        if (budget.IsSpent(spent.CostUsd))
-            return Result.Fail<ModelAnswer<T>>(
-                new ModelBudgetSpent(spent.CostUsd, budget.MonthlyCapUsd)
-            );
-        if (await ceilings.FindSavedCeilingAsync(cancellationToken) is { } saved)
+        var own = await keys.FindAsync(caller.HouseholdId, cancellationToken);
+        if (own is null)
         {
-            var total = await ceilings.GetTotalSpendAsync(month, cancellationToken);
-            if (new ModelCeiling(saved).IsReached(total))
-                return Result.Fail<ModelAnswer<T>>(new ModelCeilingReached(total, saved));
+            var allowed = await CheckLimitsAsync(caller.HouseholdId, cancellationToken);
+            if (allowed.IsFailed)
+                return allowed.ToResult<ModelAnswer<T>>();
         }
 
-        var own = await keys.FindAsync(caller.HouseholdId, cancellationToken);
         ModelOutcome<T> outcome;
         if (own is null)
             outcome =
@@ -85,7 +78,8 @@ public sealed class ModelCaller(
                     used.OutputTokens,
                     used.CostUsd,
                     clock.GetUtcNow(),
-                    caller.AccountId
+                    caller.AccountId,
+                    own is not null
                 ),
                 cancellationToken
             );
@@ -101,5 +95,26 @@ public sealed class ModelCaller(
             ),
             _ => Result.Fail<ModelAnswer<T>>(new ModelUnavailable(outcome.Reason!)),
         };
+    }
+
+    /// <summary>Refuses a household that has spent its budget, then any household once the server's ceiling is reached.</summary>
+    private async Task<Result> CheckLimitsAsync(
+        Guid householdId,
+        CancellationToken cancellationToken
+    )
+    {
+        var budget = await budgets.GetHouseholdBudgetAsync(householdId, cancellationToken);
+        var month = new UsageMonth(clock.GetUtcNow());
+        var spent = await usage.GetSpendAsync(householdId, month, cancellationToken);
+        if (budget.IsSpent(spent.CostUsd))
+            return Result.Fail(new ModelBudgetSpent(spent.CostUsd, budget.MonthlyCapUsd));
+        if (await ceilings.FindSavedCeilingAsync(cancellationToken) is { } saved)
+        {
+            var total = await ceilings.GetTotalSpendAsync(month, cancellationToken);
+            if (new ModelCeiling(saved).IsReached(total))
+                return Result.Fail(new ModelCeilingReached(total, saved));
+        }
+
+        return Result.Ok();
     }
 }

@@ -29,8 +29,11 @@ public static class ModelsHandlers
         );
         var month = new UsageMonth(clock.GetUtcNow());
         var spend = await usage.GetSpendAsync(query.Caller.HouseholdId, month, cancellationToken);
+        var usesOwnKey =
+            await keys.FindAsync(query.Caller.HouseholdId, cancellationToken) is not null;
         var paused =
-            await ceilings.FindSavedCeilingAsync(cancellationToken) is { } saved
+            !usesOwnKey
+            && await ceilings.FindSavedCeilingAsync(cancellationToken) is { } saved
             && new ModelCeiling(saved).IsReached(
                 await ceilings.GetTotalSpendAsync(month, cancellationToken)
             );
@@ -40,10 +43,10 @@ public static class ModelsHandlers
             spend.Calls,
             month.Start,
             month.End,
-            await keys.FindAsync(query.Caller.HouseholdId, cancellationToken) is not null
-                || gateway.IsConfigured,
-            budget.IsSpent(spend.CostUsd),
-            paused
+            usesOwnKey || gateway.IsConfigured,
+            !usesOwnKey && budget.IsSpent(spend.CostUsd),
+            paused,
+            usesOwnKey
         );
     }
 

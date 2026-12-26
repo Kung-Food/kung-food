@@ -68,7 +68,7 @@ The person who uses it is an **instance admin**: an account with authority over 
 
 1. **An admin sets a household's monthly built-in budget**, overriding the server default (see Server settings; [ADR 0023](../decisions/0023-model-gateway.md)). Clearing the override returns it to the default.
 2. **A budget of $0 turns built-in AI off for the household.** `ModelBudget` already refuses everything at zero; the account page's usage row ([ADR 0075](../decisions/0075-model-usage-on-the-account-page.md)) says "AI is not included for this household." rather than "budget spent".
-3. **A household's own provider key is a separate epic.** When it lands, a household with its own key is not held to the built-in budget, and a $0 budget becomes "bring your own key".
+3. **A household's own provider key is a separate epic** (epic 600). A household with its own key is not held to the built-in budget ([ADR 0200](../decisions/0200-own-key-calls-are-outside-the-budget.md), built). A $0 budget becoming "bring your own key" comes with its screen.
 4. **The admin's Households list shows each household's spend this month against its budget**, read from the usage already recorded.
 
 ### Storage used and quotas
@@ -93,7 +93,7 @@ The person who uses it is an **instance admin**: an account with authority over 
 ### Server-wide model ceiling
 
 1. **One monthly ceiling on built-in model spend across every household**, in US dollars, a server setting. Empty means none.
-2. **When spending this month reaches it, built-in AI pauses for every household** until the month ends (UTC, the same `UsageMonth` boundary). Calls are refused before anything is sent, as a household's budget is, with `model-ceiling-reached`; the account page's usage row says "AI is paused on this server until {date}."
+2. **When spending this month reaches it, built-in AI pauses for every household without its own key** until the month ends (UTC, the same `UsageMonth` boundary). Calls are refused before anything is sent, as a household's budget is, with `model-ceiling-reached`; the account page's usage row says "AI is paused on this server until {date}."
 3. **Checked with each household's own budget**, in `ModelCaller`, read from the usage already recorded. Two calls racing at the edge can overshoot by one call, as [ADR 0023](../decisions/0023-model-gateway.md) accepts for a household.
 4. **The Overview page shows spend against the ceiling.**
 

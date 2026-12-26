@@ -32,7 +32,8 @@ public class ModelUsageOverTheApi
                     Start.AddMonths(1),
                     true,
                     false,
-                    false
+                    false,
+                    true
                 )
             );
 
@@ -46,6 +47,7 @@ public class ModelUsageOverTheApi
                 "modelConfigured",
                 "budgetSpent",
                 "serverPaused",
+                "usesHouseholdKey",
                 "spentUsd",
                 "capUsd",
                 "calls",
@@ -54,6 +56,7 @@ public class ModelUsageOverTheApi
         await Assert.That(body.GetProperty("modelConfigured").GetBoolean()).IsTrue();
         await Assert.That(body.GetProperty("budgetSpent").GetBoolean()).IsFalse();
         await Assert.That(body.GetProperty("serverPaused").GetBoolean()).IsFalse();
+        await Assert.That(body.GetProperty("usesHouseholdKey").GetBoolean()).IsTrue();
         await Assert.That(body.GetProperty("spentUsd").GetDecimal()).IsEqualTo(0.0001489m);
         await Assert.That(body.GetProperty("capUsd").GetDecimal()).IsEqualTo(1.00m);
         await Assert.That(body.GetProperty("calls").GetInt32()).IsEqualTo(3);

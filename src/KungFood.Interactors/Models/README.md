@@ -10,3 +10,4 @@ What a household spends on model calls, and its own model key.
 4. A key that does not open is `NeedsSavingAgain`, never an error.
 5. `ModelCaller` asks a household that has a key with that key, and never falls back to the server's ([ADR 0199](../../../doc/decisions/0199-asking-with-a-households-own-key.md)). A key that cannot be used is refused as `HouseholdModelKeyNotUsable`. The key is looked up when the job runs and no message carries it.
 6. An address is kept only when `IPublicWeb` says it leads to a public server.
+7. The budget and the ceiling hold only what the server's operator pays for ([ADR 0200](../../../doc/decisions/0200-own-key-calls-are-outside-the-budget.md)). `ModelCaller` looks for the household's key before either, and a new sum or count of `ModelCalls` compared with a limit leaves out rows with `WithHouseholdKey`.

@@ -21,4 +21,6 @@ public sealed class ModelCall
     public DateTimeOffset At { get; set; }
 
     public Guid CalledBy { get; set; }
+
+    public bool WithHouseholdKey { get; set; }
 }

@@ -16941,7 +16941,7 @@
               "number",
               "string"
             ],
-            "description": "What its model calls came to this calendar month (UTC), in US dollars.",
+            "description": "What its calls on the server\u0027s model key came to this calendar month (UTC), in US dollars.",
             "format": "double"
           },
           "budgetUsd": {
@@ -17155,7 +17155,7 @@
               "number",
               "string"
             ],
-            "description": "What its model calls came to this calendar month (UTC), in US dollars.",
+            "description": "What its calls on the server\u0027s model key came to this calendar month (UTC), in US dollars.",
             "format": "double"
           },
           "budgetUsd": {
@@ -17290,7 +17290,7 @@
               "number",
               "string"
             ],
-            "description": "What every household\u0027s model calls cost this month.",
+            "description": "What every household\u0027s calls on the server\u0027s model key cost this month.",
             "format": "double"
           },
           "spendMonthStart": {
@@ -21111,7 +21111,8 @@
           "spentUsd",
           "capUsd",
           "calls",
-          "resetsAt"
+          "resetsAt",
+          "usesHouseholdKey"
         ],
         "type": "object",
         "properties": {
@@ -21121,11 +21122,11 @@
           },
           "budgetSpent": {
             "type": "boolean",
-            "description": "True at or over the cap, so no model is asked until \u0060ResetsAt\u0060; a cap of zero is always spent."
+            "description": "True at or over the cap, so no model is asked until \u0060ResetsAt\u0060; a cap of zero is always spent. False for a household with a model key of its own."
           },
           "serverPaused": {
             "type": "boolean",
-            "description": "True when the server has a model ceiling and every household together has reached it this month, so no model is asked until \u0060ResetsAt\u0060."
+            "description": "True when the server has a model ceiling and every household together has reached it this month, so no model is asked until \u0060ResetsAt\u0060. False for a household with a model key of its own."
           },
           "spentUsd": {
             "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$",
@@ -21133,7 +21134,7 @@
               "number",
               "string"
             ],
-            "description": "What this month\u0027s calls cost, in US dollars, exactly as recorded.",
+            "description": "What this month\u0027s calls on the server\u0027s key cost, in US dollars, exactly as recorded.",
             "format": "double"
           },
           "capUsd": {
@@ -21151,16 +21152,20 @@
               "integer",
               "string"
             ],
-            "description": "How many calls are counted.",
+            "description": "How many calls on the server\u0027s key are counted.",
             "format": "int32"
           },
           "resetsAt": {
             "type": "string",
             "description": "The first instant of next month, when spending starts again from nothing.",
             "format": "date-time"
+          },
+          "usesHouseholdKey": {
+            "type": "boolean",
+            "description": "True when the household has a model key of its own: its calls run on that key, neither the cap nor the server\u0027s ceiling holds them, and the figures here leave them out."
           }
         },
-        "description": "What the household has spent on model calls this calendar month (UTC), against its monthly cap."
+        "description": "What the household has spent on calls on the server\u0027s model key this calendar month (UTC), against its monthly cap."
       },
       "NewAccessToken": {
         "required": [

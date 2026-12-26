@@ -337,7 +337,7 @@ export type AdminHousehold = {
      */
     recipePhotoCount: number | string;
     /**
-     * What its model calls came to this calendar month (UTC), in US dollars.
+     * What its calls on the server's model key came to this calendar month (UTC), in US dollars.
      */
     spentUsd: number | string;
     /**
@@ -459,7 +459,7 @@ export type AdminHouseholdToCheck = {
      */
     suspended: boolean;
     /**
-     * What its model calls came to this calendar month (UTC), in US dollars.
+     * What its calls on the server's model key came to this calendar month (UTC), in US dollars.
      */
     spentUsd: number | string;
     /**
@@ -521,7 +521,7 @@ export type AdminOverview = {
      */
     storageUsedBytes: number | string;
     /**
-     * What every household's model calls cost this month.
+     * What every household's calls on the server's model key cost this month.
      */
     spendUsd: number | string;
     /**
@@ -2641,7 +2641,7 @@ export type MenuTimelineEntryDetail = {
 export type MenuTimelineKind = 'Start' | 'StartCooking' | 'Serve';
 
 /**
- * What the household has spent on model calls this calendar month (UTC), against its monthly cap.
+ * What the household has spent on calls on the server's model key this calendar month (UTC), against its monthly cap.
  */
 export type ModelUsageDetail = {
     /**
@@ -2649,15 +2649,15 @@ export type ModelUsageDetail = {
      */
     modelConfigured: boolean;
     /**
-     * True at or over the cap, so no model is asked until `ResetsAt`; a cap of zero is always spent.
+     * True at or over the cap, so no model is asked until `ResetsAt`; a cap of zero is always spent. False for a household with a model key of its own.
      */
     budgetSpent: boolean;
     /**
-     * True when the server has a model ceiling and every household together has reached it this month, so no model is asked until `ResetsAt`.
+     * True when the server has a model ceiling and every household together has reached it this month, so no model is asked until `ResetsAt`. False for a household with a model key of its own.
      */
     serverPaused: boolean;
     /**
-     * What this month's calls cost, in US dollars, exactly as recorded.
+     * What this month's calls on the server's key cost, in US dollars, exactly as recorded.
      */
     spentUsd: number | string;
     /**
@@ -2665,13 +2665,17 @@ export type ModelUsageDetail = {
      */
     capUsd: number | string;
     /**
-     * How many calls are counted.
+     * How many calls on the server's key are counted.
      */
     calls: number | string;
     /**
      * The first instant of next month, when spending starts again from nothing.
      */
     resetsAt: string;
+    /**
+     * True when the household has a model key of its own: its calls run on that key, neither the cap nor the server's ceiling holds them, and the figures here leave them out.
+     */
+    usesHouseholdKey: boolean;
 };
 
 /**

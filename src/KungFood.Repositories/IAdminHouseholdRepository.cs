@@ -4,7 +4,7 @@ using KungFood.Domain.Storage;
 
 namespace KungFood.Repositories;
 
-/// <summary>The households of the whole server, read for an instance admin: names, counts and spend, never what is inside one.</summary>
+/// <summary>The households of the whole server, read for an instance admin: names, counts and spend on the server's key, never what is inside one.</summary>
 public interface IAdminHouseholdRepository
 {
     /// <summary>

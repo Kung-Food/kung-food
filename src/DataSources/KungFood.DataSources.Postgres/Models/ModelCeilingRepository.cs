@@ -25,7 +25,7 @@ internal sealed class ModelCeilingRepository(KungFoodDbContext db) : IModelCeili
         var end = month.End;
         return await db
             .ModelCalls.IgnoreQueryFilters()
-            .Where(c => c.At >= start && c.At < end)
+            .Where(c => c.At >= start && c.At < end && !c.WithHouseholdKey)
             .SumAsync(c => (decimal?)c.CostUsd, cancellationToken)
             ?? 0m;
     }

@@ -119,6 +119,7 @@ const householdName = computed(() =>
 )
 const storageWords = computed(() => describeReading(storage, online.value, (used) => formatStorageUsed(used.bytes, used.quotaBytes)))
 const usageWords = computed(() => describeReading(usage, online.value, formatUsageSentence))
+const usesHouseholdKey = computed(() => usage.value?.usesHouseholdKey === true)
 const signInWords = computed(() =>
   describeReading({ value: methods.methods, failure: methods.failed ? 'failed' : null }, online.value, describeSignInWays),
 )
@@ -265,8 +266,14 @@ onMounted(async () => {
           >
             <template #info>
               <AppInfo label="About AI this month">
-                <p>Some features use an AI model, such as reading a recipe from a photo or a receipt. Each use costs the server’s owner a little, so your household has a monthly limit.</p>
-                <p>At the limit those features stop until the 1st of next month. Everything else keeps working.</p>
+                <template v-if="usesHouseholdKey">
+                  <p>Some features use an AI model, such as reading a recipe from a photo or a receipt. They run on the key an owner added, and its provider bills your household.</p>
+                  <p>This server’s monthly limit does not apply.</p>
+                </template>
+                <template v-else>
+                  <p>Some features use an AI model, such as reading a recipe from a photo or a receipt. Each use costs the server’s owner a little, so your household has a monthly limit.</p>
+                  <p>At the limit those features stop until the 1st of next month. Everything else keeps working.</p>
+                </template>
               </AppInfo>
             </template>
           </AccountRow>

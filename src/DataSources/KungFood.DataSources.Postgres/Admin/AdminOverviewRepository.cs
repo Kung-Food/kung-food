@@ -26,7 +26,7 @@ internal sealed class AdminOverviewRepository(KungFoodDbContext db) : IAdminOver
                 ?? 0L,
             await db
                 .ModelCalls.IgnoreQueryFilters()
-                .Where(c => c.At >= start && c.At < end)
+                .Where(c => c.At >= start && c.At < end && !c.WithHouseholdKey)
                 .SumAsync(c => (decimal?)c.CostUsd, cancellationToken)
                 ?? 0m
         );
@@ -49,7 +49,9 @@ internal sealed class AdminOverviewRepository(KungFoodDbContext db) : IAdminOver
                 h.Name,
                 Suspended = h.SuspendedAt != null,
                 Spent = db.ModelCalls.IgnoreQueryFilters()
-                    .Where(c => c.HouseholdId == h.Id && c.At >= start && c.At < end)
+                    .Where(c =>
+                        c.HouseholdId == h.Id && c.At >= start && c.At < end && !c.WithHouseholdKey
+                    )
                     .Sum(c => (decimal?)c.CostUsd)
                     ?? 0m,
                 h.ModelBudgetUsd,

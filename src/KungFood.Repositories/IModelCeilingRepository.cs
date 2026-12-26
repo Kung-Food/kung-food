@@ -3,7 +3,7 @@ using KungFood.Domain.Models;
 
 namespace KungFood.Repositories;
 
-/// <summary>Where the server-wide monthly model ceiling is kept, and what every household has spent against it.</summary>
+/// <summary>Where the server-wide monthly model ceiling is kept, and what every household has spent against it on the server's key.</summary>
 public interface IModelCeilingRepository
 {
     /// <summary>The saved ceiling in US dollars; null when none is saved.</summary>
@@ -17,7 +17,7 @@ public interface IModelCeilingRepository
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>What every household's model calls cost in <paramref name="month"/>, in US dollars.</summary>
+    /// <summary>What every household's model calls on the server's key cost in <paramref name="month"/>, in US dollars.</summary>
     Task<decimal> GetTotalSpendAsync(
         UsageMonth month,
         CancellationToken cancellationToken = default
