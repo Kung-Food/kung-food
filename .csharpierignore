@@ -1,3 +1,4 @@
 src/DataSources/KungFood.DataSources.Postgres/Migrations/
 src/web/
 src/KungFood.Web/Internal/
+src/mobile/
