@@ -30,3 +30,5 @@ Issue 431, part of the share-target work of [plan 03](../plans/03-import.md). A 
 4. **A different import for an Instagram, TikTok or YouTube address.** It is imported like any other address.
 
 Added later: see [0181](0181-one-box-to-bring-in-a-recipe.md): what is shared fills the one box, and the button is "Get the recipe".
+
+Added later: see [0202](0202-a-flutter-app-beside-the-web-app.md): on iOS, sharing comes with the mobile app.
