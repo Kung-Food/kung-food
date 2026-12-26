@@ -27,6 +27,7 @@ Admin has no link. An admin uses the web app.
 7. Sharing shows a small sheet and leaves the person in the app they were in.
 8. Widgets, lock screen timers, Siri and the scanner are all planned, after the main screens.
 9. A phone stays signed in until it has not been used for one year.
+10. The app's id is `dev.kungfood.app` on both phones. It can never change after release.
 
 ## Signing in and staying signed in
 
@@ -169,9 +170,8 @@ A first, in order, except that 3 and 4 can go beside 1 and 2. In B, 1 to 4 come 
 ## What only the owner can do
 
 1. Join the Apple Developer Program and open a Google Play Console account. Needed by A7.
-2. Choose the app's id, which can never change after release. Proposed: `dev.kungfood.app`. Needed by A1.
-3. Find 12 people for Google Play. A personal account made after 13 November 2023 must run a closed test with 12 testers for 14 days in a row before it may publish. Start in A7, not in E.
-4. Pay for a small demo server, or offer the hosted one. Needed by E2.
+2. Find 12 people for Google Play. A personal account made after 13 November 2023 must run a closed test with 12 testers for 14 days in a row before it may publish. Start in A7, not in E.
+3. Pay for a small demo server, or offer the hosted one. Needed by E2.
 
 ## Behaviour
 
