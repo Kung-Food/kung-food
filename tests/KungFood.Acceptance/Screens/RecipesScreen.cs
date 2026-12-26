@@ -24,12 +24,13 @@ public sealed class RecipesScreen(Device device)
 
     public async Task OrderByFewestToBuyAsync()
     {
-        var filter = new FilterSheet(device);
-        await filter.OpenAsync();
-        var order = filter.Sheet.GetByRole(AriaRole.Button, new() { Name = "Fewest to buy" });
-        await order.ClickAsync();
-        await Expect(order).ToHaveAttributeAsync("aria-pressed", "true");
-        await filter.CloseAsync();
+        await Main.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("^Sort, ") })
+            .ClickAsync();
+        await device
+            .Page.GetByRole(AriaRole.Menuitemcheckbox, new() { Name = "Fewest to buy" })
+            .ClickAsync();
+        await Expect(Main.GetByRole(AriaRole.Button, new() { Name = "Sort, Fewest to buy" }))
+            .ToBeVisibleAsync();
     }
 
     public async Task ShouldListInOrderAsync(IEnumerable<(string Title, string Words)> recipes)

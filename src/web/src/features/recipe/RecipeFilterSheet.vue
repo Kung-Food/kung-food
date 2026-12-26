@@ -8,14 +8,12 @@ import AppSidePanel from '@/ui/AppSidePanel.vue'
 import AppToggleChip from '@/ui/AppToggleChip.vue'
 import { useMediaQuery } from '@/ui/useMediaQuery'
 import RenameTag from './RenameTag.vue'
-import type { ListOrder, RecipeFilters, TimeLimit } from './recipeFilters'
+import type { RecipeFilters, TimeLimit } from './recipeFilters'
 import { TAG_FILTER_MAX, buildTagKey, type TagCount } from './tags'
 import { chooseTone, type Person } from './verdicts'
 
 const props = defineProps<{
   filters: RecipeFilters
-  order: ListOrder | null
-  searching: boolean
   /** How many recipes are shown, or null while that is not known. */
   shown: number | null
   description?: string
@@ -33,7 +31,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   change: [change: Partial<RecipeFilters>]
-  order: [order: ListOrder | null]
   toggleLiked: [id: string]
   toggleTag: [label: string]
   clearAll: []
@@ -49,11 +46,6 @@ const times: { label: string; value: TimeLimit | null }[] = [
   { label: '1 hr', value: 60 },
   { label: '30 min', value: 30 },
 ]
-const orders = computed<{ label: string; value: ListOrder | null }[]>(() => [
-  { label: props.searching ? 'Best match' : 'By name', value: null },
-  { label: 'Fewest to buy', value: 'pantry' },
-  { label: 'Use soon', value: 'expiring' },
-])
 const chosenKeys = computed(() => new Set(props.filters.tags.map(buildTagKey)))
 const showWords = computed(() => `Show ${props.shown} ${props.shown === 1 ? 'recipe' : 'recipes'}`)
 </script>
@@ -100,12 +92,6 @@ const showWords = computed(() => `Show ${props.shown} ${props.shown === 1 ? 'rec
           <AppCheckbox :model-value="filters.neverCooked" label="Never cooked" @update:model-value="(on) => emit('change', { neverCooked: on })" />
         </div>
       </div>
-      <section v-if="!pantryProblem" class="space-y-2" aria-labelledby="filter-order" data-order-filter>
-        <p id="filter-order" class="text-sm font-semibold">Order</p>
-        <div class="flex flex-wrap gap-2 pointer-coarse:gap-3">
-          <AppToggleChip v-for="choice in orders" :key="choice.label" :label="choice.label" :pressed="order === choice.value" @toggle="emit('order', choice.value)" />
-        </div>
-      </section>
       <section v-if="cookbooksOffline || cookbooks.length > 0" class="space-y-2" aria-labelledby="filter-cookbooks" data-cookbook-filter>
         <p id="filter-cookbooks" class="text-sm font-semibold">Cookbook</p>
         <p v-if="cookbooksOffline" class="text-sm text-ink-muted" data-cookbook-offline>Cookbooks need a connection.</p>

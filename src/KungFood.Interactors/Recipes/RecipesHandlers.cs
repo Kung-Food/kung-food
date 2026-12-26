@@ -57,6 +57,7 @@ public static class RecipesHandlers
                 RecipeRules.SearchResultLimit,
                 tagKeys,
                 query.CookbookId,
+                query.Order,
                 cancellationToken
             );
         var byRecipe = (await photos.ListAsync(householdId, cancellationToken)).ToDictionary(p =>
