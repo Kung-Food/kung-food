@@ -76,7 +76,7 @@ Worth considering later: nutrition per serving, printable cookbook export, menus
 
 ## Non-goals for now
 
-1. A native mobile app. The PWA comes first; revisit if iOS share-sheet import proves essential.
+1. ~~A native mobile app.~~ Planned since 2026-12-26, because iOS lets only a native app into its share sheet: [13](13-mobile-app.md), [ADR 0202](../decisions/0202-a-flutter-app-beside-the-web-app.md).
 2. A public recipe social network or discovery feed.
 3. Grocery price tracking or sale-aware planning.
 4. An in-app chat interface.
