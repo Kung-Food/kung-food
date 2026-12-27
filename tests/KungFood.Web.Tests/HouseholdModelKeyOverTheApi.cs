@@ -172,6 +172,88 @@ public class HouseholdModelKeyOverTheApi
     }
 
     [Test]
+    public async Task A_key_that_works_is_a_204_with_no_body()
+    {
+        using var site = EdgeOnlySite.CreateWithMember(Sam, Household);
+        site.Bus.WhenInvokedMessageOf<TestHouseholdModelKey>(c =>
+                c.Caller.AccountId == Sam && c.Caller.HouseholdId == Household
+            )
+            .RespondWith(Result.Ok());
+
+        var response = await SendTestAsync(site);
+
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.NoContent);
+        await Assert.That(await response.Content.ReadAsStringAsync()).IsEqualTo("");
+    }
+
+    [Test]
+    public async Task Testing_with_no_key_saved_is_its_own_404()
+    {
+        var problem = await ReadTestRefusalAsync(new NoHouseholdModelKey(), 404, "no-model-key");
+
+        await Assert
+            .That(problem.GetProperty("detail").GetString())
+            .IsEqualTo("This household has no AI key of its own to test.");
+    }
+
+    [Test]
+    public async Task A_provider_that_does_not_answer_a_test_is_said_so()
+    {
+        var problem = await ReadTestRefusalAsync(
+            new ModelUnavailable("no answer"),
+            503,
+            "model-unavailable"
+        );
+
+        await Assert
+            .That(problem.GetProperty("detail").GetString())
+            .IsEqualTo("The provider did not answer. Try again in a few minutes.");
+    }
+
+    [Test]
+    public async Task A_test_answered_in_the_wrong_form_says_so()
+    {
+        var problem = await ReadTestRefusalAsync(
+            new ModelAnswerNotUsable("not JSON"),
+            502,
+            "model-answer-not-usable"
+        );
+
+        await Assert
+            .That(problem.GetProperty("detail").GetString())
+            .IsEqualTo("The model answered, but not in the form Kung Food needs.");
+    }
+
+    [Test]
+    public async Task A_test_of_a_key_that_cannot_be_used_says_why()
+    {
+        var problem = await ReadTestRefusalAsync(
+            new HouseholdModelKeyNotUsable(HouseholdModelKeyFault.OutOfCredit),
+            503,
+            "household-model-key-not-usable"
+        );
+
+        await Assert.That(problem.GetProperty("reason").GetString()).IsEqualTo("out-of-credit");
+    }
+
+    [Test]
+    public async Task A_member_who_is_not_an_owner_may_not_test_the_key()
+    {
+        await ReadTestRefusalAsync(new NotAnOwner(), 403, "owner-only");
+    }
+
+    [Test]
+    public async Task An_account_that_is_not_a_member_cannot_test_the_key()
+    {
+        using var site = EdgeOnlySite.CreateWithMember(Sam, Household);
+
+        var response = await site.CreateClient(Guid.NewGuid()).PostAsync($"{Url}/test", null);
+
+        await ReadProblemAsync(response, 404, "no-such-household");
+        await Assert.That(site.FindSent<TestHouseholdModelKey>()).IsEmpty();
+    }
+
+    [Test]
     public async Task A_member_who_is_not_an_owner_gets_owner_only()
     {
         using var site = EdgeOnlySite.CreateWithMember(Sam, Household);
@@ -200,6 +282,22 @@ public class HouseholdModelKeyOverTheApi
         var request = new HouseholdModelKeySave(Contracts.HouseholdModelProvider.OpenAI, Key);
 
         await Assert.That(request.ToString()).DoesNotContain(Key);
+    }
+
+    private static Task<HttpResponseMessage> SendTestAsync(EdgeOnlySite site) =>
+        site.CreateClient(Sam).PostAsync($"{Url}/test", null);
+
+    private static async Task<JsonElement> ReadTestRefusalAsync(
+        IError error,
+        int status,
+        string slug
+    )
+    {
+        using var site = EdgeOnlySite.CreateWithMember(Sam, Household);
+        site.Bus.WhenInvokedMessageOf<TestHouseholdModelKey>(_ => true)
+            .RespondWith(Result.Fail(error));
+
+        return await ReadProblemAsync(await SendTestAsync(site), status, slug);
     }
 
     private static Task<HttpResponseMessage> SendSaveAsync(EdgeOnlySite site, string body) =>

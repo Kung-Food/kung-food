@@ -197,7 +197,7 @@ const buildDeletionShower = (householdId: string) => async () => {
           <AppChoiceButtons v-model="draft.budget" label="AI a month" :options="budgetOptions" />
           <template v-if="draft.budget === 'own'">
             <AppField v-model="draft.amount" label="AI a month, in dollars" hide-label prefix="$" inputmode="decimal" name="own-amount" />
-            <p class="text-sm text-ink-muted">$0 turns AI off.</p>
+            <p class="text-sm text-ink-muted">$0 turns AI off, unless the household has its own key.</p>
           </template>
         </section>
 

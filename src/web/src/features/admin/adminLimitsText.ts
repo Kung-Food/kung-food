@@ -9,7 +9,7 @@ export const budgetSentence = 'Each month, unless the household has its own amou
 export const budgetInfoLabel = 'About the AI limit per household'
 
 export const budgetInfoText =
-  'Keeps one household from running up your AI bill. At the limit its AI features stop until the 1st (UTC); everything else keeps working. $0 turns AI off. The value saved here replaces Models:MonthlyCapUsd from the server configuration.'
+  'Keeps one household from running up your AI bill. At the limit its AI features stop until the 1st (UTC); everything else keeps working. $0 turns AI off. A household with its own AI key is not held to this. The value saved here replaces Models:MonthlyCapUsd from the server configuration.'
 
 export const storageTitle = 'Storage per household'
 
@@ -22,10 +22,10 @@ export const storageInfoText =
 
 export const ceilingTitle = 'AI for the whole server'
 
-export const ceilingInfoLabel = 'About the AI limit for everyone'
+export const ceilingInfoLabel = 'About the AI limit for the whole server'
 
 export const ceilingInfoText =
-  'Limits your total AI bill, however many households there are. Each month, at the limit AI features stop for everyone until the 1st (UTC). Leave it empty for no limit.'
+  'Limits your total AI bill, however many households there are. Each month, at the limit AI features stop until the 1st (UTC), except for households with their own AI key. Leave it empty for no limit.'
 
 export const formatSpentSoFar = (usd: number | string) => `${formatDollars(usd)} used so far this month.`
 

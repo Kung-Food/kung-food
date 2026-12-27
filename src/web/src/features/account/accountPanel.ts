@@ -6,6 +6,7 @@ export type AccountPanel =
   | { kind: 'data' }
   | { kind: 'sign-in' }
   | { kind: 'apps' }
+  | { kind: 'ai-key' }
 
 /** Names a panel as the person or row that opens it does. */
 export const buildPanelKey = (panel: AccountPanel) => (panel.kind === 'person' ? `person:${panel.id}` : panel.kind)

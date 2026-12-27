@@ -82,6 +82,14 @@ internal static class ModelRouting
             "claude-haiku-5-5",
             new ModelPrice(0.10m, 0.50m)
         ),
+        [(ModelCapability.TestHouseholdKey, ModelProvider.Bedrock)] = (
+            "global.anthropic.claude-haiku-5-5",
+            new ModelPrice(0.10m, 0.50m)
+        ),
+        [(ModelCapability.TestHouseholdKey, ModelProvider.Anthropic)] = (
+            "claude-haiku-5-5",
+            new ModelPrice(0.10m, 0.50m)
+        ),
     };
 
     /// <summary>The route this app ships with, whatever is configured, or null when there is none.</summary>

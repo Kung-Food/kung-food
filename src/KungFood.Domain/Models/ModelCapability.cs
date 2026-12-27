@@ -26,4 +26,7 @@ public enum ModelCapability
 
     /// <summary>Suggests foods on hand that could stand in for the foods a recipe has to buy, for the member to read.</summary>
     SuggestSubstitutes,
+
+    /// <summary>Checks that a household's saved key gets an answer, when an owner asks to test it. Only ever asked with that key.</summary>
+    TestHouseholdKey,
 }

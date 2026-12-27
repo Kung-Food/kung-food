@@ -29,6 +29,7 @@ const sidebars: SidebarsConfig = {
       items: ['configuration/reference'],
     },
     'connect',
+    'ai-key',
     'architecture',
     'contributing',
     'testing',

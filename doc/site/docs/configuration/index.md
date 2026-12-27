@@ -41,7 +41,7 @@ These belong to libraries Kung Food uses and aren't in the reference:
 
 ## Example: choose a model provider
 
-AI features, such as recipe extraction from photos and pantry recognition, need a model provider. The default, `Models:Provider=None`, disables them; everything else works. For Anthropic:
+AI features, such as recipe extraction from photos and pantry recognition, need a model provider. The default, `Models:Provider=None`, disables them, except for households with [their own key](../ai-key.md); everything else works. For Anthropic:
 
 ```bash
 Models__Provider=Anthropic

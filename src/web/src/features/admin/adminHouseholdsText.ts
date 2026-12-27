@@ -25,7 +25,7 @@ export function formatOwnersAndMembers(household: Pick<AdminHousehold, 'ownerEma
 
 export const formatAiUse = (household: Pick<AdminHousehold, 'spentUsd' | 'budgetUsd' | 'budgetUse'>) =>
   Number(household.budgetUsd) === 0
-    ? 'AI off'
+    ? '$0 AI limit'
     : `AI ${formatUseAmount(household.spentUsd, household.budgetUsd, household.budgetUse, formatDollars)} of ${formatDollars(household.budgetUsd)}`
 
 export const formatStorageUse = (household: Pick<AdminHousehold, 'storageUsedBytes' | 'storageQuotaBytes' | 'storageUse'>) =>

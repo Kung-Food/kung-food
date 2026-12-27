@@ -6995,6 +6995,93 @@
         }
       }
     },
+    "/api/households/{householdId}/model-key/test": {
+      "post": {
+        "tags": [
+          "HouseholdModelKey"
+        ],
+        "summary": "Asks a model one short question with the saved key. Only an owner may.",
+        "description": "The call is made with the household\u0027s key, never the server\u0027s, and its provider may charge for it.",
+        "operationId": "TestHouseholdModelKey",
+        "parameters": [
+          {
+            "name": "householdId",
+            "in": "path",
+            "description": "The household\u0027s id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The key works."
+          },
+          "400": {
+            "description": "The request header is missing.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nobody is signed in.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The signed-in account is a member but not an owner.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The household keeps no model key (\u0060no-model-key\u0060), or there is no such household, or the signed-in account is not a member of it.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The model answered, but not in the form asked for (\u0060model-answer-not-usable\u0060).",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The key cannot be used (\u0060household-model-key-not-usable\u0060), or the provider did not answer (\u0060model-unavailable\u0060).",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/households": {
       "get": {
         "tags": [
@@ -21120,7 +21207,8 @@
           "capUsd",
           "calls",
           "resetsAt",
-          "usesHouseholdKey"
+          "usesHouseholdKey",
+          "householdKeyNeedsSaving"
         ],
         "type": "object",
         "properties": {
@@ -21171,6 +21259,10 @@
           "usesHouseholdKey": {
             "type": "boolean",
             "description": "True when the household has a model key of its own: its calls run on that key, neither the cap nor the server\u0027s ceiling holds them, and the figures here leave them out."
+          },
+          "householdKeyNeedsSaving": {
+            "type": "boolean",
+            "description": "True when the household\u0027s own model key can no longer be opened, so no model is asked until an owner saves it again. \u0060UsesHouseholdKey\u0060 stays true."
           }
         },
         "description": "What the household has spent on calls on the server\u0027s model key this calendar month (UTC), against its monthly cap."

@@ -9,5 +9,6 @@ public sealed record ModelUsageSummary(
     bool ModelConfigured,
     bool BudgetSpent,
     bool ServerPaused,
-    bool UsesHouseholdKey
+    bool UsesHouseholdKey,
+    bool HouseholdKeyNeedsSaving
 );

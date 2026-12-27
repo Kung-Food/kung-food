@@ -886,6 +886,13 @@ internal static class Problems
         "An owner saved a model key with a part that cannot be kept. The body carries `field` (`key`, `region`, `address` or `model`) and `reason`: `missing` (the provider needs it), `not-used` (the provider does not take it), `too-long` (a key over 4,096 characters, a region over 32, an address over 500, a model name over 200), `not-public` (an address that does not lead to a public web server) or `malformed` (a key that is not visible ASCII with no spaces, a region that is not shaped like an AWS region name, an address that is not an absolute `https` address in visible ASCII with no user name, password, query or fragment, a model name that is not visible ASCII with no spaces). The value is never repeated. What was saved before stays."
     );
 
+    internal static readonly Problem NoModelKey = new(
+        "urn:kungfood:problem:no-model-key",
+        "There is no AI key",
+        StatusCodes.Status404NotFound,
+        "An owner asked to test the household's model key and none is saved. No model is asked."
+    );
+
     internal static readonly Problem LastOwner = new(
         "urn:kungfood:problem:last-owner",
         "The last owner cannot step down",

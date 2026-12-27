@@ -36,37 +36,78 @@ public sealed class ModelCaller(
         CancellationToken cancellationToken = default
     )
     {
-        var own = await keys.FindAsync(caller.HouseholdId, cancellationToken);
-        if (own is null)
-        {
-            var allowed = await CheckLimitsAsync(caller.HouseholdId, cancellationToken);
-            if (allowed.IsFailed)
-                return allowed.ToResult<ModelAnswer<T>>();
-        }
-
-        ModelOutcome<T> outcome;
-        if (own is null)
-            outcome =
-                attachments.Count == 0
-                    ? await gateway.AskAsync<T>(capability, instructions, input, cancellationToken)
-                    : await gateway.AskAsync<T>(
-                        capability,
-                        instructions,
-                        input,
-                        attachments,
-                        cancellationToken
-                    );
-        else if (own.Key is { } key)
-            outcome = await gateway.AskWithHouseholdKeyAsync<T>(
-                key,
+        if (await keys.FindAsync(caller.HouseholdId, cancellationToken) is { } own)
+            return await AskWithStoredKeyAsync<T>(
+                caller,
+                own,
                 capability,
                 instructions,
                 input,
                 attachments,
                 cancellationToken
             );
-        else
-            outcome = ModelOutcome<T>.KeyNotUsable(HouseholdModelKeyFault.NeedsSavingAgain);
+
+        var allowed = await CheckLimitsAsync(caller.HouseholdId, cancellationToken);
+        if (allowed.IsFailed)
+            return allowed.ToResult<ModelAnswer<T>>();
+        var outcome =
+            attachments.Count == 0
+                ? await gateway.AskAsync<T>(capability, instructions, input, cancellationToken)
+                : await gateway.AskAsync<T>(
+                    capability,
+                    instructions,
+                    input,
+                    attachments,
+                    cancellationToken
+                );
+        return await RecordOutcomeAsync(
+            caller,
+            capability,
+            outcome,
+            withHouseholdKey: false,
+            cancellationToken
+        );
+    }
+
+    /// <summary>Asks with the household's own key as it was read, never with the server's, and records what the call used.</summary>
+    public async Task<Result<ModelAnswer<T>>> AskWithStoredKeyAsync<T>(
+        Caller caller,
+        StoredHouseholdModelKey own,
+        ModelCapability capability,
+        string instructions,
+        string input,
+        IReadOnlyList<ModelAttachment> attachments,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var outcome = own.Key is { } key
+            ? await gateway.AskWithHouseholdKeyAsync<T>(
+                key,
+                capability,
+                instructions,
+                input,
+                attachments,
+                cancellationToken
+            )
+            : ModelOutcome<T>.KeyNotUsable(HouseholdModelKeyFault.NeedsSavingAgain);
+        return await RecordOutcomeAsync(
+            caller,
+            capability,
+            outcome,
+            withHouseholdKey: true,
+            cancellationToken
+        );
+    }
+
+    /// <summary>Records what a call used, if anything, and turns its outcome into the answer or the refusal.</summary>
+    private async Task<Result<ModelAnswer<T>>> RecordOutcomeAsync<T>(
+        Caller caller,
+        ModelCapability capability,
+        ModelOutcome<T> outcome,
+        bool withHouseholdKey,
+        CancellationToken cancellationToken
+    )
+    {
         if (outcome.Usage is { } used)
             await usage.AddAsync(
                 caller.HouseholdId,
@@ -79,7 +120,7 @@ public sealed class ModelCaller(
                     used.CostUsd,
                     clock.GetUtcNow(),
                     caller.AccountId,
-                    own is not null
+                    withHouseholdKey
                 ),
                 cancellationToken
             );

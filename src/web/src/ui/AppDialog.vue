@@ -7,6 +7,8 @@ const open = defineModel<boolean>('open', { default: false })
 const props = defineProps<{
   title: string
   description?: string
+  /** Escape and a press outside leave it open, as while its action runs. */
+  persistent?: boolean
   /** A selector for where the dialog is drawn instead of the page body, such as cook mode's night scope. */
   portal?: string
   /** Where focus goes when the dialog closes, instead of back to what opened it; return nothing to use the default. */
@@ -24,7 +26,7 @@ const content = computed(() => ({
 </script>
 
 <template>
-  <UModal v-model:open="open" :title="title" :description="description" :close="false" :portal="portal ?? true" :content="content" :ui="{ content: 'max-w-md', title: '[overflow-wrap:anywhere]', description: '[overflow-wrap:anywhere]', body: '[overflow-wrap:anywhere]' }">
+  <UModal v-model:open="open" :title="title" :description="description" :close="false" :dismissible="!persistent" :portal="portal ?? true" :content="content" :ui="{ content: 'max-w-md', title: '[overflow-wrap:anywhere]', description: '[overflow-wrap:anywhere]', body: '[overflow-wrap:anywhere]' }">
     <template #body>
       <slot />
     </template>
