@@ -48,6 +48,14 @@ internal static class McpHosting
                         new McpPermissionRequirement(AccessTokenPermissions.ChangePlannedMeals)
                     )
             )
+            .AddPolicy(McpAccessPolicy.ChangePantry, policy =>
+                policy
+                    .AddAuthenticationSchemes(AccessTokenAuthenticationHandler.SchemeName)
+                    .RequireAuthenticatedUser()
+                    .AddRequirements(
+                        new McpPermissionRequirement(AccessTokenPermissions.ChangePantry)
+                    )
+            )
             .AddPolicy(McpAccessPolicy.ChangeRecipes, policy =>
                 policy
                     .AddAuthenticationSchemes(AccessTokenAuthenticationHandler.SchemeName)
@@ -75,11 +83,12 @@ internal static class McpHosting
                     Version = "1",
                 };
                 options.ServerInstructions =
-                    "Kung Food is a household's recipes, cookbooks, meal plan and shopping list. Most tools only read and change nothing; get_planning_context, propose_week_plan, validate_week_plan and preview_week_shopping read and save nothing. "
+                    "Kung Food is a household's recipes, cookbooks, meal plan, shopping list and pantry. Most tools only read and change nothing; get_planning_context, propose_week_plan, validate_week_plan and preview_week_shopping read and save nothing. "
                     + "update_shopping_list, listed only for a token made to change the shopping list, adds, checks off and removes items; it removes only when the person has agreed. "
                     + "commit_week_plan, listed only for a token made to add to the meal plan, only adds meals to a week, and refuses a meal with an allergy conflict, so check a plan with validate_week_plan first; add only what the person has agreed to. "
                     + "update_week_plan, listed only for a token made to change planned meals, moves, changes and removes meals of a week, all or nothing; it removes only when the person has agreed, and does not change the shopping list. "
                     + "add_week_to_shopping_list, listed only for a token made to change the shopping list, puts the recipes of planned meals on the shopping list in one step, each item linked to its recipes, so use it after commit_week_plan and not update_shopping_list for the ingredients of planned meals, except a food left off for the pantry that the person wants to buy. "
+                    + "update_pantry, listed only for a token made to change the pantry, adds, changes and removes pantry items and adds locations, with ids from get_pantry; it removes only when the person has agreed. "
                     + "save_recipe, listed only for a token made to add and change recipes, makes a recipe from ingredient lines as a cook would write them, which the server reads, or replaces a whole recipe you read with get_recipe; every change is kept as a version the person can restore, and it never deletes a recipe or touches its photo. "
                     + "set_recipe_tags, listed only for a token made to add and change recipes, changes only a recipe's tags, so use it and not save_recipe for tags. "
                     + "import_recipe, listed only for a token made to add and change recipes, sends a web address or recipe text to the app's import and waits briefly for the draft; it saves no recipe, because the member reviews and saves the draft in the app. "
@@ -92,6 +101,7 @@ internal static class McpHosting
             .WithTools<Mcp.ImportTools>()
             .WithTools<Mcp.PlanTools>()
             .WithTools<Mcp.ShoppingTools>()
+            .WithTools<Mcp.PantryTools>()
             .WithTools<Mcp.CookLogTools>()
             .WithTools<Mcp.CookbookTools>()
             .AddAuthorizationFilters();

@@ -5,7 +5,7 @@ description: Let your own Claude, Claude Code or ChatGPT read your recipes and p
 
 # Connect Claude or ChatGPT
 
-Kung Food includes an [MCP](https://modelcontextprotocol.io) server. A connected assistant can search recipes, read them at any scale, view the week plan and shopping list, and, with permission, change them.
+Kung Food includes an [MCP](https://modelcontextprotocol.io) server. A connected assistant can search recipes, read them at any scale, view the week plan, shopping list and pantry, and, with permission, change them.
 
 Assistant usage is billed to your own Claude or ChatGPT account, not to the server.
 
@@ -79,9 +79,11 @@ Every connection and token has read access. Write permissions are fixed when the
 | `propose_week_plan` | Suggests meals for the empty days, the way the app does. Saves nothing. | — |
 | `validate_week_plan` | Checks meals for allergies, foods an eater avoids, time limits and recipes an eater refused. Saves nothing. | — |
 | `get_shopping_list` | Reads the shopping list. | — |
+| `get_pantry` | Reads the pantry: each location with its items, whether you have each one, are low or are out, and any amount and use-by day. | — |
 | `preview_week_shopping` | Shows what a week's meals would put on the shopping list, less what your pantry has. Saves nothing. | — |
 | `update_shopping_list` | Adds, checks off and removes items. | **Change the shopping list** |
 | `add_week_to_shopping_list` | Puts the ingredients of a week's planned recipes on the list in one step, less what your pantry has. Each item keeps its recipes, and adding a week again doesn't double it. | **Change the shopping list** |
+| `update_pantry` | Adds, changes and removes pantry items, and adds locations, up to 100 in one call. Removes only when the assistant says you agreed. | **Change the pantry** |
 | `commit_week_plan` | Adds meals to a week. Never moves or removes one. | **Add to the meal plan** |
 | `update_week_plan` | Moves and removes planned meals, and changes their scale, eaters and note, in one all-or-nothing call. Removes only when the assistant says you agreed. Doesn't change the shopping list. | **Change planned meals** |
 | `save_recipe` | Makes a recipe from ingredient lines, or replaces one. Every save is a version you can restore. Never deletes. | **Add and change recipes** |

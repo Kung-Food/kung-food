@@ -58,3 +58,5 @@ Date: 2026-12-15. Status: accepted. The decisions above stand; these add to them
 8. **Not tested, and not built.** No real client (Claude, Claude Code, ChatGPT) has been connected to this yet: the tests use a stand-in for the client's site. Step-up (a 403 `insufficient_scope`), signed clients (`private_key_jwt`) and changing a connection's permissions stay for slice C.
 
 Added later: see [ADR 0212](0212-mcp-changes-planned-meals.md): a fifth write scope, `plan:edit`.
+
+Added later: see [ADR 0215](0215-mcp-reads-and-changes-the-pantry.md): a sixth write scope, `pantry:write`.

@@ -91,7 +91,7 @@ public class PermissionsOfAccessTokens
             new ResolveAccessToken(everything.Secret)
         );
         await Assert.That((int)resolvedWriter.Value.Permissions).IsEqualTo(4);
-        await Assert.That((int)resolvedAll.Value.Permissions).IsEqualTo(31);
+        await Assert.That((int)resolvedAll.Value.Permissions).IsEqualTo(63);
     }
 
     [Test]

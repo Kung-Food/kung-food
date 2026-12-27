@@ -352,6 +352,7 @@ public class OAuthOverTheApi
                 "shopping:write",
                 "plan:write",
                 "plan:edit",
+                "pantry:write",
                 "recipes:write",
                 "cooklog:write",
             ]);

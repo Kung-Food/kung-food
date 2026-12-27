@@ -33,6 +33,7 @@ export const readPermission = 'ReadOnly'
 export const shoppingPermission = 'ChangeShoppingList'
 export const planPermission = 'ChangeWeekPlan'
 export const plannedMealsPermission = 'ChangePlannedMeals'
+export const pantryPermission = 'ChangePantry'
 export const recipesPermission = 'ChangeRecipes'
 export const cookLogPermission = 'ChangeCookLog'
 
@@ -73,6 +74,13 @@ export const tokenPermissions: readonly TokenPermission[] = [
     allows: 'Move, change and remove meals',
     can: 'change planned meals',
     hook: 'data-mcp-permission-planned-meals',
+  },
+  {
+    value: pantryPermission,
+    label: 'Change the pantry',
+    allows: 'Add, change and remove items, and add locations',
+    can: 'change the pantry',
+    hook: 'data-mcp-permission-pantry',
   },
   {
     value: recipesPermission,
