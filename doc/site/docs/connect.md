@@ -71,7 +71,7 @@ Every connection and token has read access. Write permissions are fixed when the
 | Tool | Description | Permission |
 |---|---|---|
 | `search_recipes` | Finds recipes by title, ingredients, notes, steps or tags, optionally in one cookbook, with their times. Answers up to 50 at a time and says how many there are. | — |
-| `get_recipe` | Reads a recipe at an exact scale, number of servings or units. | — |
+| `get_recipe` | Reads a recipe at an exact scale, number of servings or units, and says whether it has a photo. | — |
 | `list_cookbooks` | Lists the household's cookbooks. | — |
 | `get_cookbook` | Reads a cookbook's recipes in its order. | — |
 | `get_planning_context` | Reads who eats, what they thought of recent meals, the pantry and the open days, to plan with. | — |
@@ -88,6 +88,7 @@ Every connection and token has read access. Write permissions are fixed when the
 | `update_week_plan` | Moves and removes planned meals, and changes their scale, eaters and note, in one all-or-nothing call. Removes only when the assistant says you agreed. Doesn't change the shopping list. | **Change planned meals** |
 | `save_recipe` | Makes a recipe from ingredient lines, or replaces one. Every save is a version you can restore. Never deletes. | **Add and change recipes** |
 | `set_recipe_tags` | Changes only a recipe's tags. Every change is a version you can restore. | **Add and change recipes** |
+| `set_recipe_photo` | Gives a recipe its photo from a picture's web address or a recipe page. Replaces a photo only when the assistant says you agreed, and the old one can't be brought back. A photo you attach to the conversation can't be sent; add it in the app. | **Add and change recipes** |
 | `import_recipe` | Sends a web address or recipe text to Kung Food's import. You review and save the draft in the app; nothing is saved as a recipe until you do. | **Add and change recipes** |
 | `log_cook` | Records that a recipe was cooked, with each eater's verdict. Never changes an entry. | **Log what you cook** |
 

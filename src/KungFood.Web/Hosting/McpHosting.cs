@@ -91,6 +91,7 @@ internal static class McpHosting
                     + "update_pantry, listed only for a token made to change the pantry, adds, changes and removes pantry items and adds locations, with ids from get_pantry; it removes only when the person has agreed. "
                     + "save_recipe, listed only for a token made to add and change recipes, makes a recipe from ingredient lines as a cook would write them, which the server reads, or replaces a whole recipe you read with get_recipe; every change is kept as a version the person can restore, and it never deletes a recipe or touches its photo. "
                     + "set_recipe_tags, listed only for a token made to add and change recipes, changes only a recipe's tags, so use it and not save_recipe for tags. "
+                    + "set_recipe_photo, listed only for a token made to add and change recipes, gives a recipe its photo from a picture's address or a recipe page's; it replaces a photo only when the person has agreed, because the old one cannot be brought back. "
                     + "import_recipe, listed only for a token made to add and change recipes, sends a web address or recipe text to the app's import and waits briefly for the draft; it saves no recipe, because the member reviews and saves the draft in the app. "
                     + "log_cook, listed only for a token made to change the cook log, records one cook of a recipe with a date, an exact scale, a note and a verdict per eater (ids from get_week_plan); it adds an entry and never changes or deletes one. "
                     + "Save only what the person has agreed to, and tell them to check any line the answer says it was unsure of. "
@@ -98,6 +99,7 @@ internal static class McpHosting
             })
             .WithHttpTransport(options => options.Stateless = true)
             .WithTools<Mcp.RecipeTools>()
+            .WithTools<Mcp.RecipePhotoTools>()
             .WithTools<Mcp.ImportTools>()
             .WithTools<Mcp.PlanTools>()
             .WithTools<Mcp.ShoppingTools>()

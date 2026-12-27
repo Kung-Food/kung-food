@@ -1,6 +1,6 @@
 # RecipePhotos
 
-A recipe's one photo. Decisions: [ADR 0033](../../../doc/decisions/0033-recipe-photos.md), [ADR 0036](../../../doc/decisions/0036-photo-saved-with-the-recipe.md).
+A recipe's one photo. Decisions: [ADR 0033](../../../doc/decisions/0033-recipe-photos.md), [ADR 0036](../../../doc/decisions/0036-photo-saved-with-the-recipe.md), [ADR 0217](../../../doc/decisions/0217-mcp-sets-a-recipes-photo.md).
 
 ## Rules
 
@@ -10,7 +10,8 @@ A recipe's one photo. Decisions: [ADR 0033](../../../doc/decisions/0033-recipe-p
 4. One attempt may take `RecipePhotoRules.VariantsBudget`; past it the photo is failed. `Configure` raises Wolverine's 60-second handler limit above the budget for this message, so the limit never ends the work first.
 5. `RemovePhotoBlobs` retries until the store has removed every blob. Removing, replacing and deleting a recipe publish it.
 6. `RecipesHandlers` puts the photo on a recipe and its list item.
+7. `CopyRecipePhoto` copies a picture from the web and ends in the same step as `AddRecipePhoto`. It refuses to replace a photo without `Confirm`, asked before anything is fetched and again before the new photo is stored, and refuses a full quota before fetching. The picture is judged as an import judges a page's (`ImportsHandlers.ReadUsablePicture`).
 
 ## Where things are
 
-Messages: `AddRecipePhoto`, `RemoveRecipePhoto`, `GetRecipePhotoImage`, `MakePhotoVariants`, `RemovePhotoBlobs`. `RecipePhotosController` serves `GET .../photo/{variant}` under the household policy with a private, immutable cache header.
+Messages: `AddRecipePhoto`, `CopyRecipePhoto`, `RemoveRecipePhoto`, `GetRecipePhotoImage`, `MakePhotoVariants`, `RemovePhotoBlobs`. `RecipePhotosController` serves `GET .../photo/{variant}` under the household policy with a private, immutable cache header.

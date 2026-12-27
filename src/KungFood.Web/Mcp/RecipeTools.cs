@@ -91,7 +91,7 @@ internal sealed class RecipeTools(IMessageBus bus, IHttpContextAccessor http)
     )]
     [Description(
         "Reads one recipe: title, its version (save_recipe needs it to change the recipe), yield, times, ingredient groups with each line's amount worked out at the scale and in the units asked for, "
-            + "steps, notes, tags and where it came from. Amounts are exact and worked out by the app's own kitchen engine, so use them as given "
+            + "steps, notes, tags, where it came from and whether it has a photo. Amounts are exact and worked out by the app's own kitchen engine, so use them as given "
             + "and do not recalculate. Weights marked ~ are estimates from average weights, not measured. Give a scale or servings, not both. Read-only."
     )]
     public async Task<CallToolResult> GetRecipe(

@@ -363,6 +363,7 @@ public static class RecipesHandlers
     public static async Task<Result<ScaledRecipe>> Handle(
         GetScaledRecipe query,
         IRecipeRepository recipes,
+        IRecipePhotoRepository photos,
         IFoodCatalogue foods,
         IHouseholdFoodWeightRepository weights,
         CancellationToken cancellationToken
@@ -384,7 +385,10 @@ public static class RecipesHandlers
             foods,
             weights,
             cancellationToken
-        );
+        ) with
+        {
+            Photo = await photos.FindAsync(query.Caller.HouseholdId, found.Id, cancellationToken),
+        };
         return Result.Ok(RecipeScaling.Scale(recipe, factor.Value, query.Units));
     }
 

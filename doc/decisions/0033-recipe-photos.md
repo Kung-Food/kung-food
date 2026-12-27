@@ -42,3 +42,5 @@ Issue 169 is the first slice of epic 12 (images). A member can give a recipe a p
 3. **Making the variants inside the request.** AVIF of a large photo is too slow to hold a phone upload open, and a failure would have nothing to retry.
 4. **A dominant colour instead of a blurhash.** Cheaper, but a blurhash was affordable and looks better while a photo loads.
 5. **Caching photos in the service worker.** Offline photos are a larger decision (storage, eviction, per-account clearing) than this slice.
+
+Added later: see [0217](0217-mcp-sets-a-recipes-photo.md).

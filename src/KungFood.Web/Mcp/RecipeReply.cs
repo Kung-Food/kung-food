@@ -1,5 +1,6 @@
 using System.Text;
 using KungFood.Domain.Imports;
+using KungFood.Domain.RecipePhotos;
 using KungFood.Domain.Recipes;
 using KungFood.Web.Mcp.Outputs;
 using ModelContextProtocol.Protocol;
@@ -52,7 +53,8 @@ internal static class RecipeReply
             recipe.Notes,
             recipe.Tags,
             DescribeSource(recipe.Provenance),
-            scaled.HasEstimates
+            scaled.HasEstimates,
+            DescribePhoto(recipe.Photo)
         );
     }
 
@@ -80,6 +82,8 @@ internal static class RecipeReply
             text.AppendLine($"Tags: {string.Join(", ", recipe.Tags)}");
         if (recipe.Source is not null)
             text.AppendLine($"Source: {recipe.Source}");
+        if (recipe.Photo is not null)
+            text.AppendLine($"Photo: {recipe.Photo}.");
 
         text.AppendLine().AppendLine("## Ingredients");
         foreach (var group in recipe.IngredientGroups)
@@ -111,6 +115,15 @@ internal static class RecipeReply
         }
         return text.ToString().TrimEnd();
     }
+
+    private static string? DescribePhoto(RecipePhoto? photo) =>
+        photo?.State switch
+        {
+            null => null,
+            RecipePhotoState.Ready => "ready",
+            RecipePhotoState.Failed => "failed",
+            _ => "preparing",
+        };
 
     private static string? DescribeSource(RecipeProvenance? provenance) =>
         provenance switch

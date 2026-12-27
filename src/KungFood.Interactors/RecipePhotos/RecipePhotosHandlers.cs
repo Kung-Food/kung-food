@@ -4,8 +4,10 @@ using KungFood.Application.Recipes;
 using KungFood.Application.Storage;
 using KungFood.Domain.Blobs;
 using KungFood.Domain.Images;
+using KungFood.Domain.Imports;
 using KungFood.Domain.RecipePhotos;
 using KungFood.Domain.Storage;
+using KungFood.Interactors.Imports;
 using KungFood.Interactors.Storage;
 using KungFood.Repositories;
 using Microsoft.Extensions.Logging;
@@ -112,6 +114,90 @@ public static class RecipePhotosHandlers
         if (replaced is not null)
             messages.Add(new RemovePhotoBlobs(command.Caller, replaced.Blobs));
         return (Result.Ok(photo), messages);
+    }
+
+    public static async Task<(Result<RecipePhotoCopied>, OutgoingMessages)> Handle(
+        CopyRecipePhoto command,
+        IRecipeRepository recipes,
+        IRecipePhotoRepository photos,
+        IPageFetcher fetcher,
+        IRecipePageReader reader,
+        IImageProcessor images,
+        HouseholdFiles blobs,
+        StorageQuotas quotas,
+        TimeProvider clock,
+        CancellationToken cancellationToken
+    )
+    {
+        var householdId = command.Caller.HouseholdId;
+        if (
+            await recipes.FindAsync(householdId, command.RecipeId, cancellationToken)
+            is not { } recipe
+        )
+            return Refuse(new NoSuchRecipe());
+        if (ImportRules.ParseSource(command.Address) is not { } address)
+            return Refuse(new RecipePhotoAddressInvalid());
+        if (!command.Confirm && await HasPhotoAsync())
+            return Refuse(new RecipeHasPhoto());
+        if (await quotas.IsReachedAsync(householdId, cancellationToken))
+            return Refuse(new StorageQuotaReached());
+
+        if (command.IsPage)
+        {
+            var page = await fetcher.FetchAsync(address, cancellationToken);
+            if (page.IsFailed)
+                return Refuse(new RecipePhotoPageNotRead(page.Failure.Value));
+
+            var html = PageText.Decode(page.Page.Content, page.Page.Charset);
+            if (reader.Read(html, page.Page.FinalUrl)?.ImageUrl is not { } named)
+                return Refuse(new RecipePhotoPageNotRead(ImportFailure.NothingReadable));
+            if (ImportImageRules.ResolveAddress(named, page.Page.FinalUrl) is not { } resolved)
+                return Refuse(new RecipePhotoNotCopied(ImportImageFailure.NotAnAddress));
+            address = resolved;
+        }
+
+        var fetched = await fetcher.FetchImageAsync(address, cancellationToken);
+        if (fetched.IsFailed)
+            return Refuse(
+                new RecipePhotoNotCopied(ImportImageRules.ToImageFailure(fetched.Failure.Value))
+            );
+
+        var picture = ImportsHandlers.ReadUsablePicture(
+            images,
+            fetched.Image.Content,
+            ImportImageRules.MinEdge
+        );
+        if (picture.Failure is { } unusable)
+            return Refuse(new RecipePhotoNotCopied(unusable));
+
+        // The fetch takes time, in which someone may have given the recipe a photo.
+        var replaces = await HasPhotoAsync();
+        if (replaces && !command.Confirm)
+            return Refuse(new RecipeHasPhoto());
+
+        var (added, messages) = await AddAsync(
+            new AddRecipePhoto(command.Caller, command.RecipeId, fetched.Image.Content),
+            recipes,
+            photos,
+            images,
+            blobs,
+            clock,
+            cancellationToken
+        );
+        return added.IsFailed
+            ? (added.ToResult<RecipePhotoCopied>(), messages)
+            : (
+                Result.Ok(
+                    new RecipePhotoCopied(recipe.Id, recipe.Title, replaces, fetched.Image.FinalUrl)
+                ),
+                messages
+            );
+
+        async Task<bool> HasPhotoAsync() =>
+            await photos.FindAsync(householdId, command.RecipeId, cancellationToken) is not null;
+
+        static (Result<RecipePhotoCopied>, OutgoingMessages) Refuse(Error error) =>
+            (Result.Fail<RecipePhotoCopied>(error), []);
     }
 
     public static async Task<(Result, OutgoingMessages)> Handle(
