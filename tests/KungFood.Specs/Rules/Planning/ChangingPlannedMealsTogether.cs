@@ -116,6 +116,39 @@ public class ChangingPlannedMealsTogether
     }
 
     [Test]
+    public async Task A_meal_moved_onto_the_day_its_leftovers_move_away_from_goes_last()
+    {
+        var dal = CreateRecipeMeal(GetDayOfWeek(1), "Dal");
+        var leftovers = CreateLeftoversMeal(dal, GetDayOfWeek(2));
+        var rice = CreateRecipeMeal(GetDayOfWeek(2), "Rice") with { Position = 1 };
+        var plan = CreatePlan(dal, leftovers, rice);
+
+        var result = Apply(plan, MoveTo(dal, 2), MoveTo(leftovers, 4));
+
+        await Assert.That(result.Refusals).IsEmpty();
+        await Assert.That(GetMealAt(result.Plan, GetDayOfWeek(2), 0).Id).IsEqualTo(rice.Id);
+        await Assert.That(GetMealAt(result.Plan, GetDayOfWeek(2), 1).Id).IsEqualTo(dal.Id);
+    }
+
+    [Test]
+    public async Task A_full_day_is_not_judged_while_an_entry_by_itself_cannot_be_made()
+    {
+        var full = CreateMealsOn(3, WeekPlanRules.MaxMealsPerDay);
+        var soup = CreateRecipeMeal(GetDayOfWeek(1), "Soup");
+        var gone = Guid.NewGuid();
+
+        var result = Apply(
+            CreatePlan([.. full, soup]),
+            MoveTo(soup, 3),
+            new(gone, Day: GetDayOfWeek(1))
+        );
+
+        await Assert
+            .That(GetRefused(result))
+            .IsEquivalentTo([(gone, PlannedMealProblem.NoSuchMeal)]);
+    }
+
+    [Test]
     public async Task Naming_the_eaters_still_in_the_household_changes_nothing_when_one_has_left()
     {
         var dal = CreateRecipeMeal(GetDayOfWeek(1), "Dal", eaters: [Sam, Guid.NewGuid(), Robin]);

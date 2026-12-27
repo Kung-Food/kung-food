@@ -1,3 +1,4 @@
+using System.Globalization;
 using FluentResults;
 using KungFood.Application.Planning;
 using KungFood.Domain.AccessTokens;
@@ -287,21 +288,22 @@ public class McpChangingPlannedMealsOverTheApi
                 )
             )
             .ToList();
+        var today = DateTime.UtcNow.ToString("dddd yyyy-MM-dd", CultureInfo.InvariantCulture);
         await Assert.That(messages.All(m => m.OutOfStep)).IsTrue();
         await Assert
             .That(messages[0].Message)
             .Contains("put on the shopping list, which was not changed")
             .And.Contains(
-                $"call add_week_to_shopping_list with date {FormatDay(0)} and mealIds {rescaled.Id}, which are all of the recipe's meals still to cook that week."
+                $": if its items are still on the list, call add_week_to_shopping_list with date {FormatDay(0)} and mealIds {rescaled.Id}, the recipe's meals in that week still to cook from {today} on."
             );
         await Assert
             .That(messages[1].Message)
-            .Contains($"mealIds {other.Id}, {another}, which are all");
+            .Contains($"mealIds {other.Id}, {another}, the recipe's meals in that week");
         await Assert.That(messages[2].Message).DoesNotContain("add_week_to_shopping_list");
         await Assert
             .That(messages[3].Message)
             .Contains(
-                "if the person no longer needs its items, remove them with update_shopping_list."
+                $": none of the recipe's meals in that week is still to cook from {today} on; if the person no longer needs its items, remove with update_shopping_list those that are for this recipe alone."
             )
             .And.DoesNotContain("add_week_to_shopping_list");
         await Assert.That(answer.Text).Contains($"mealIds {rescaled.Id}");

@@ -9,9 +9,9 @@ namespace KungFood.Web.Mcp;
 
 internal static class WeekPlanUpdateReply
 {
-    public static CallToolResult ReplyWithUpdate(WeekPlanUpdate update)
+    public static CallToolResult ReplyWithUpdate(WeekPlanUpdate update, DateOnly today)
     {
-        var meals = DescribeMeals(update);
+        var meals = DescribeMeals(update, today);
         var output = new WeekPlanUpdateOutput(
             meals.Any(m => m.Result != "unchanged"),
             !update.Applied,
@@ -89,7 +89,10 @@ internal static class WeekPlanUpdateReply
         );
 
     /// <summary>Each meal's result in words, with what to do about the shopping list said once for each recipe.</summary>
-    private static IReadOnlyList<UpdatedMealOutput> DescribeMeals(WeekPlanUpdate update)
+    private static IReadOnlyList<UpdatedMealOutput> DescribeMeals(
+        WeekPlanUpdate update,
+        DateOnly today
+    )
     {
         List<UpdatedMealOutput> meals = [];
         HashSet<Guid> advised = [];
@@ -104,7 +107,7 @@ internal static class WeekPlanUpdateReply
             {
                 message += " It was put on the shopping list, which was not changed";
                 message += advised.Add(before.RecipeId!.Value)
-                    ? $": {AdviseOnTheList(update.Week.Monday, update.StillToCook[before.RecipeId!.Value])}."
+                    ? $": {AdviseOnTheList(update.Week.Monday, today, update.StillToCook[before.RecipeId!.Value])}."
                     : ".";
             }
             meals.Add(
@@ -124,12 +127,16 @@ internal static class WeekPlanUpdateReply
 
     /// <summary>
     /// What brings the list back in step: putting the recipe's meals still to cook on again, as the list keeps one share for a
-    /// recipe, or removing its items when there are none.
+    /// recipe, or removing the items no other recipe shares when there are none.
     /// </summary>
-    private static string AdviseOnTheList(DateOnly monday, IReadOnlyList<Guid> stillToCook) =>
+    private static string AdviseOnTheList(
+        DateOnly monday,
+        DateOnly today,
+        IReadOnlyList<Guid> stillToCook
+    ) =>
         stillToCook.Count == 0
-            ? "if the person no longer needs its items, remove them with update_shopping_list"
-            : $"call add_week_to_shopping_list with date {monday:yyyy-MM-dd} and mealIds {string.Join(", ", stillToCook)}, which are all of the recipe's meals still to cook that week";
+            ? $"none of the recipe's meals in that week is still to cook from {FormatDay(today)} on; if the person no longer needs its items, remove with update_shopping_list those that are for this recipe alone"
+            : $"if its items are still on the list, call add_week_to_shopping_list with date {monday:yyyy-MM-dd} and mealIds {string.Join(", ", stillToCook)}, the recipe's meals in that week still to cook from {FormatDay(today)} on";
 
     private static string DescribeChanges(PlannedMeal before, PlannedMeal after, WeekPlanView week)
     {

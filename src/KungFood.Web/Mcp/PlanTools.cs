@@ -628,19 +628,20 @@ internal sealed class PlanTools(IMessageBus bus, IHttpContextAccessor http, Time
         if (unreadable.Count > 0)
             return WeekPlanUpdateReply.ReplyWithRefusals(unreadable);
 
+        var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
         var updated = await bus.InvokeAsync<Result<WeekPlanUpdate>>(
             new UpdateWeekPlan(
                 http.HttpContext!.GetCaller(),
                 monday,
                 read,
                 removals,
-                DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime),
+                today,
                 confirm
             ),
             cancellationToken
         );
         if (updated.IsSuccess)
-            return WeekPlanUpdateReply.ReplyWithUpdate(updated.Value);
+            return WeekPlanUpdateReply.ReplyWithUpdate(updated.Value, today);
         return updated.Errors[0] switch
         {
             PlannedMealChangesRefused refusal => WeekPlanUpdateReply.ReplyWithRefusals([

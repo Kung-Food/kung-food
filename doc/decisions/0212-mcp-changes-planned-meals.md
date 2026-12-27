@@ -13,7 +13,7 @@ Issue 635, part of epic 21. An assistant could add meals to a week ([ADR 0063](0
 3. **A new permission, `ChangePlannedMeals` (16), OAuth scope `plan:edit`.** Members were told that `ChangeWeekPlan` adds meals and does not move or remove them, and tokens already made hold it. No token gains power its member did not choose ([ADR 0062](0062-mcp-shopping-list-changes.md)). The two are independent. On screen the old one is now "Add to the meal plan".
 4. **Removing needs `confirm: true`.** Without it nothing changes, the other changes included, and the answer names what would go, leftovers too. Refusals come first, so a person is asked only about a call that would work.
 5. **Allergies.** A change that adds an eater allergic to a food in the meal's recipe is refused, as `commit_week_plan` does, for leftovers too. Only the eaters added are checked, so a conflict the plan already had does not stop a move, a scale or taking someone off.
-6. **The shopping list is not changed.** The answer marks each removed or rescaled meal that was put on it and says what to do: add the recipe's meals still to cook that week again (from today by the server's UTC date, neither cooked nor skipped), or, when there are none, remove its items.
+6. **The shopping list is not changed.** The answer marks each removed or rescaled meal that was put on it and says what to do: if its items are still there, add the recipe's meals still to cook that week again (neither cooked nor skipped, from today by the server's UTC date, which the answer states), or, when there are none, remove the items that are for that recipe alone.
 
 "AI proposes, people approve" is met as in [0063](0063-mcp-week-plan-tools.md): by the permission the member gave and the confirmation their client asks. Hints: not read-only, destructive, not idempotent, not open-world.
 
@@ -24,6 +24,7 @@ Issue 635, part of epic 21. An assistant could add meals to a week ([ADR 0063](0
 3. Unreadable values are answered before the week is read, and a full day or misplaced leftovers only once every entry by itself can be made, so a call with several kinds of mistake can need more than one round.
 4. A meal cannot move to another week, change its recipe, or change its place within a day.
 5. The shopping list can say more or less than the plan until someone acts on the answer.
+6. The answer knows the plan, not the list or the member's date. In the evening west of UTC, tonight's meal is missing from the ids it gives. An item two recipes share keeps the removed recipe's part. The list holds one share for a recipe, so when it was put on for two weeks the advice for one also touches the other.
 
 ## Not chosen
 
