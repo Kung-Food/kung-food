@@ -404,16 +404,19 @@ public class WeekPlansOverTheApi
         var line = Guid.NewGuid();
         site.Bus.WhenInvokedMessageOf<AddWeekToShoppingList>(c =>
                 c.Monday == Monday
-                && c.MealIds.SequenceEqual(new[] { MealId })
+                && c.MealIds!.SequenceEqual(new[] { MealId })
                 && c.LeaveOutPantry
                 && c.LeftOut!.SequenceEqual(new[] { line })
             )
             .RespondWith(
                 Result.Ok(
                     new WeekAddedToShoppingList(
-                        2,
+                        [
+                            new WeekRecipeToShop(replaced, "Soup", Rational.One, [], []),
+                            new WeekRecipeToShop(Guid.NewGuid(), "Bread", Rational.One, [], []),
+                        ],
                         [replaced],
-                        7,
+                        new ShoppingListView([], 7),
                         CreateWeekView(CreateShoppedMealView()) with
                         {
                             AddedToShoppingAt = new DateTimeOffset(
@@ -469,6 +472,26 @@ public class WeekPlansOverTheApi
     }
 
     [Test]
+    [Arguments("shopping-list")]
+    [Arguments("shopping-list/preview")]
+    public async Task Shopping_for_a_week_without_meal_ids_is_a_400_and_never_every_meal(
+        string path
+    )
+    {
+        using var site = EdgeOnlySite.CreateWithMember(Sam, Household);
+        var client = site.CreateClient(Sam);
+
+        var missing = await client.PostAsJsonAsync($"{Root}/{path}", new { });
+        var nothing = await client.PostAsJsonAsync(
+            $"{Root}/{path}",
+            new { mealIds = (Guid[]?)null }
+        );
+
+        await Assert.That(missing.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
+        await Assert.That(nothing.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
+    }
+
+    [Test]
     public async Task Previewing_a_week_on_the_shopping_list_sends_the_meals_and_the_held_recipe_and_is_a_200_of_the_list_and_what_to_buy()
     {
         using var site = EdgeOnlySite.CreateWithMember(Sam, Household);
@@ -479,7 +502,7 @@ public class WeekPlansOverTheApi
         site.Bus.WhenInvokedMessageOf<PreviewWeekOnShoppingList>(q =>
                 q.Caller.HouseholdId == Household
                 && q.Monday == Monday
-                && q.MealIds.SequenceEqual(new[] { MealId })
+                && q.MealIds!.SequenceEqual(new[] { MealId })
                 && q.LeaveOutPantry
                 && q.RecipeId == RecipeId
             )
@@ -500,7 +523,9 @@ public class WeekPlansOverTheApi
                             ),
                         ],
                         true,
-                        [new LeftOutFood("Rice", true)]
+                        [new LeftOutFood("Rice", true)],
+                        [],
+                        []
                     )
                 )
             );

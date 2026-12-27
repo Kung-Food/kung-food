@@ -31,3 +31,5 @@ Issue 229, Phase 2 item 4 of the [roadmap](../plans/08-roadmap.md). [ADR 0061](0
 3. **Checking the permission in the tool.** The decision is in the domain and the interactor, reached by a policy, like every other access check.
 4. **Making the existing tokens able to change the list.** A token made when it could only read stays read only; nobody gains power they did not choose.
 5. **Idempotent adds with a client id.** The app does this for offline queues; an assistant has no queue, and a repeated add is visible in the answer.
+
+Added later: see [ADR 0211](0211-mcp-puts-a-week-on-the-shopping-list.md): the same permission also puts a planned week's recipes on the list.

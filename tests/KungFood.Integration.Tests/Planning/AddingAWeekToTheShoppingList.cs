@@ -1,6 +1,8 @@
 using FluentResults;
+using KungFood.Application.CookLog;
 using KungFood.Application.Planning;
 using KungFood.Application.Recipes;
+using KungFood.Domain.CookLog;
 using KungFood.Domain.Households;
 using KungFood.Domain.Live;
 using KungFood.Domain.Pantry;
@@ -11,6 +13,7 @@ using KungFood.Integration.Tests.Shopping;
 using KungFood.Integration.Tests.UseCases;
 using KungFood.Kitchen;
 using KungFood.Testing;
+using static KungFood.Integration.Tests.CookLog.CookLogScenes;
 using static KungFood.Integration.Tests.Planning.PlanningScenes;
 using Shop = KungFood.Integration.Tests.Shopping.ShoppingScenes;
 
@@ -65,10 +68,10 @@ public class AddingAWeekToTheShoppingList
 
         var list = await Shop.GetShoppingListAsync(App, sam);
         await Assert.That(added.IsSuccess).IsTrue();
-        await Assert.That(added.Value.RecipesAdded).IsEqualTo(2);
+        await Assert.That(added.Value.Recipes.Count).IsEqualTo(2);
         await Assert.That(added.Value.ReplacedRecipeIds).IsEmpty();
         await Assert.That(list.Version).IsEqualTo(before.Version + 1);
-        await Assert.That(added.Value.ShoppingListVersion).IsEqualTo(list.Version);
+        await Assert.That(added.Value.List.Version).IsEqualTo(list.Version);
         await Assert
             .That(list.FindItem("flour").GetRecipeTitles())
             .IsEquivalentTo(["Soup", "Bread"]);
@@ -94,7 +97,7 @@ public class AddingAWeekToTheShoppingList
         var added = await AddWeek(sam, await GetMealIdsAsync(sam));
 
         var flour = (await Shop.GetShoppingListAsync(App, sam)).FindItem("flour");
-        await Assert.That(added.Value.RecipesAdded).IsEqualTo(1);
+        await Assert.That(added.Value.Recipes.Count).IsEqualTo(1);
         await Assert.That(flour.Item.Contributions.Single().Scale).IsEqualTo(new Rational(3));
         await Assert
             .That(flour.Amount.Parts.Single())
@@ -121,7 +124,7 @@ public class AddingAWeekToTheShoppingList
 
         var added = await AddWeek(sam, [future]);
 
-        await Assert.That(added.Value.RecipesAdded).IsEqualTo(1);
+        await Assert.That(added.Value.Recipes.Count).IsEqualTo(1);
         await Assert
             .That((await Shop.GetShoppingListAsync(App, sam)).GetFoodIds())
             .IsEquivalentTo(["flour"]);
@@ -162,7 +165,7 @@ public class AddingAWeekToTheShoppingList
 
         var added = await AddWeek(sam, await GetMealIdsAsync(sam));
 
-        await Assert.That(added.Value.RecipesAdded).IsEqualTo(1);
+        await Assert.That(added.Value.Recipes.Count).IsEqualTo(1);
         await Assert
             .That((await Shop.GetShoppingListAsync(App, sam)).GetFoodIds())
             .IsEquivalentTo(["flour"]);
@@ -179,7 +182,7 @@ public class AddingAWeekToTheShoppingList
         var added = await AddWeek(sam, await GetMealIdsAsync(sam));
 
         var flour = (await Shop.GetShoppingListAsync(App, sam)).FindItem("flour");
-        await Assert.That(added.Value.RecipesAdded).IsEqualTo(1);
+        await Assert.That(added.Value.Recipes.Count).IsEqualTo(1);
         await Assert.That(flour.Item.Contributions.Single().Scale).IsEqualTo(new Rational(2));
         await Assert
             .That(flour.Amount.Parts.Single())
@@ -300,7 +303,7 @@ public class AddingAWeekToTheShoppingList
         await Assert
             .That((await Shop.GetShoppingListAsync(App, sam)).GetFoodIds())
             .IsEquivalentTo(["leek"]);
-        await Assert.That(added.Value.RecipesAdded).IsEqualTo(1);
+        await Assert.That(added.Value.Recipes.Count).IsEqualTo(1);
         await Assert.That(added.Value.LeftOut).IsEquivalentTo([new LeftOutFood("Rice", false)]);
     }
 
@@ -464,5 +467,50 @@ public class AddingAWeekToTheShoppingList
         await Assert
             .That((await App.Read(sam)).Meals.Where(m => m.Shopped).Select(m => m.Meal.Id))
             .IsEquivalentTo([named]);
+    }
+
+    [Test]
+    public async Task With_no_meals_named_the_meals_from_that_day_still_to_put_on_go_on_once()
+    {
+        var sam = await App.CreateHouseholdAsync();
+        var bread = await CreateFlourRecipeAsync(App, sam);
+        var soup = await App.MakeRecipeWith(
+            sam,
+            "Soup",
+            Shop.CreateLine("2 lemons", 2, null, "lemon")
+        );
+        await App.Plan(sam, soup, GetDay(0));
+        await App.Plan(sam, soup, GetDay(2));
+        await App.Plan(sam, bread, GetDay(3));
+        await App.Plan(sam, bread, GetDay(5), 2, 1);
+        var cooked = await App.GetOnlyMealOnAsync(sam, GetDay(2));
+        await App.Send<Result<CookLogEntry>>(
+            new RecordCookLogEntry(
+                sam,
+                soup.Id,
+                CreateCookLogDraft(),
+                new PlannedMealReference(Week, cooked)
+            )
+        );
+        var command = new AddWeekToShoppingList(sam, Week, null, From: GetDay(1));
+
+        var added = await App.Send<Result<WeekAddedToShoppingList>>(command);
+        var again = await App.Send<Result<WeekAddedToShoppingList>>(command);
+
+        var recipe = added.Value.Recipes.Single();
+        await Assert.That(recipe.RecipeId).IsEqualTo(bread.Id);
+        await Assert.That(recipe.Title).IsEqualTo("Bread");
+        await Assert.That(recipe.Scale).IsEqualTo(new Rational(3));
+        await Assert
+            .That(recipe.Days)
+            .IsEquivalentTo(
+                [GetDay(3), GetDay(5)],
+                TUnit.Assertions.Enums.CollectionOrdering.Matching
+            );
+        await Assert.That(added.Value.List.GetFoodIds()).IsEquivalentTo(["flour"]);
+        await Assert.That(again.HasError<NoRecipeMealsToShop>()).IsTrue();
+        await Assert
+            .That((await Shop.GetShoppingListAsync(App, sam)).Version)
+            .IsEqualTo(added.Value.List.Version);
     }
 }

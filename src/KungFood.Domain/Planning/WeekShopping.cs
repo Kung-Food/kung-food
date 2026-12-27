@@ -6,6 +6,29 @@ namespace KungFood.Domain.Planning;
 public static class WeekShopping
 {
     /// <summary>
+    /// The recipe meals from <paramref name="from"/> on (null: any day) that are neither cooked nor skipped, of each recipe that has such a
+    /// meal not on the list at its present scale, in the order of the plan.
+    /// </summary>
+    public static IReadOnlyList<Guid> FindMealsToPutOn(
+        WeekPlan plan,
+        DateOnly? from,
+        IReadOnlyCollection<Guid> cookedMealIds
+    )
+    {
+        var open = plan
+            .Meals.Where(m =>
+                m.Kind == PlannedMealKind.Recipe
+                && m.RecipeId is not null
+                && (from is null || m.Day >= from)
+                && m.SkippedAt is null
+                && !cookedMealIds.Contains(m.Id)
+            )
+            .ToList();
+        var waiting = open.Where(m => !m.Shopped).Select(m => m.RecipeId).ToHashSet();
+        return [.. open.Where(m => waiting.Contains(m.RecipeId)).Select(m => m.Id)];
+    }
+
+    /// <summary>
     /// The scale of each named recipe meal whose recipe is among <paramref name="recipeIds"/>: what goes on the list for it.
     /// </summary>
     public static IReadOnlyDictionary<Guid, Rational> FindMealScales(

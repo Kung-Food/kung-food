@@ -21,6 +21,10 @@ internal sealed class PlanTools(IMessageBus bus, IHttpContextAccessor http, Time
     private const int MaxMeals = 21;
     private const string OutsideWeeks =
         "That date is outside the weeks the plan can hold (1900 to 2999).";
+    private const string MealIdsDescription =
+        "The planned meals to shop for, by the ids get_week_plan gives. Omit for every recipe meal from today on (by the server's UTC date) still to put on the list; never send it empty.";
+    private const string LeaveOutPantryDescription =
+        "Whether to leave off the foods the household's pantry has, and with them staples such as salt and oil. Default true.";
 
     [McpServerTool(
         Name = "get_week_plan",
@@ -34,7 +38,7 @@ internal sealed class PlanTools(IMessageBus bus, IHttpContextAccessor http, Time
     )]
     [Description(
         "Reads the household's meal plan for one week, Monday to Sunday: for each day the meals with their titles, who eats, the scale, any note, "
-            + "how it went (cooked with each eater's verdict, or not cooked) and any food a meal's eaters do not eat. Weeks start on Monday. Read-only."
+            + "how it went (cooked with each eater's verdict, or not cooked), any food a meal's eaters do not eat, whether it was put on the shopping list, and its meal id for add_week_to_shopping_list. Weeks start on Monday. Read-only."
     )]
     public async Task<CallToolResult> GetWeekPlan(
         [Description(
@@ -565,5 +569,153 @@ internal sealed class PlanTools(IMessageBus bus, IHttpContextAccessor http, Time
             WeekInvalid => McpReply.Error(OutsideWeeks),
             var other => McpReply.Error(other.Message),
         };
+    }
+
+    [McpServerTool(
+        Name = "preview_week_shopping",
+        Title = "See what a week needs",
+        ReadOnly = true,
+        Destructive = false,
+        Idempotent = true,
+        OpenWorld = false,
+        OutputSchemaType = typeof(Outputs.WeekShoppingPreviewOutput),
+        UseStructuredContent = true
+    )]
+    [Description(
+        "Reads what a week's meals would put on the shopping list: each recipe with its scale and days, the things they need by store aisle, and the foods left off because the pantry has them. "
+            + "It takes the same input as add_week_to_shopping_list and changes nothing. Amounts are worked out by the app's kitchen engine; use them as given. Read-only."
+    )]
+    public async Task<CallToolResult> PreviewWeekShopping(
+        [Description("Any date in the week, as yyyy-MM-dd.")] string date,
+        [Description(MealIdsDescription)] IReadOnlyList<string>? mealIds = null,
+        [Description(LeaveOutPantryDescription)] bool leaveOutPantry = true,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var (monday, named, refusal) = ReadWeekToShop(date, mealIds);
+        if (refusal is not null)
+            return refusal;
+
+        var read = await bus.InvokeAsync<Result<WeekShoppingPreview>>(
+            new PreviewWeekOnShoppingList(
+                http.HttpContext!.GetCaller(),
+                monday,
+                named,
+                leaveOutPantry,
+                null,
+                DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime)
+            ),
+            cancellationToken
+        );
+        if (read.IsSuccess)
+            return WeekShoppingReply.ReplyWithPreview(monday, named, read.Value);
+        return DescribeShoppingRefusal(read.Errors[0]);
+    }
+
+    [McpServerTool(
+        Name = "add_week_to_shopping_list",
+        Title = "Put a week on the shopping list",
+        ReadOnly = false,
+        Destructive = true,
+        Idempotent = false,
+        OpenWorld = false,
+        OutputSchemaType = typeof(Outputs.WeekShoppingAddOutput),
+        UseStructuredContent = true
+    )]
+    [Authorize(Policy = McpAccessPolicy.ChangeShoppingList)]
+    [Description(
+        "Puts the ingredients of a week's planned recipes on the household's shopping list in one change, as the app's Shop for this week does; "
+            + "each item keeps the recipes that asked for it, so use this and not update_shopping_list for planned meals. "
+            + "Give only date to put on every recipe meal from today on that was not put on the list yet, cooked or marked not cooked, with the recipe's other meals from today on, at the sum of their scales; calling it again then changes nothing. "
+            + "Give mealIds to choose meals: the list keeps one share per recipe, so name every meal of a recipe that is planned twice; a named meal with no recipe is skipped and named. "
+            + "A recipe already on the list has its share replaced, never doubled: its checked items come back unchecked and lines left out by hand come back. "
+            + "Foods the pantry has are left off and named, with low marked: tell the person, ask whether to buy the low ones, and add those with update_shopping_list. Staples such as salt and oil are then left off too, without being named. "
+            + "It answers the recipes put on and the list as it now stands. Call preview_week_shopping first to show the person what would go on. Put on only what the person has agreed to."
+    )]
+    public async Task<CallToolResult> AddWeekToShoppingList(
+        [Description("Any date in the week, as yyyy-MM-dd.")] string date,
+        [Description(MealIdsDescription)] IReadOnlyList<string>? mealIds = null,
+        [Description(LeaveOutPantryDescription)] bool leaveOutPantry = true,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var (monday, named, refusal) = ReadWeekToShop(date, mealIds);
+        if (refusal is not null)
+            return refusal;
+
+        var added = await bus.InvokeAsync<Result<WeekAddedToShoppingList>>(
+            new AddWeekToShoppingList(
+                http.HttpContext!.GetCaller(),
+                monday,
+                named,
+                leaveOutPantry,
+                From: DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime)
+            ),
+            cancellationToken
+        );
+        if (added.IsSuccess)
+            return WeekShoppingReply.ReplyWithAdded(monday, named ?? [], added.Value);
+        return added.Errors[0] switch
+        {
+            NoRecipeMealsToShop when named is null => WeekShoppingReply.ReplyWithNothingAdded(
+                monday
+            ),
+            NoRecipeMealsToShop => McpReply.Error(
+                "None of those meals is a recipe meal whose recipe still exists. Nothing was changed."
+            ),
+            var other => DescribeShoppingRefusal(other),
+        };
+    }
+
+    private static CallToolResult DescribeShoppingRefusal(IError error) =>
+        error switch
+        {
+            WeekInvalid => McpReply.Error(OutsideWeeks),
+            NoSuchPlannedMeal => McpReply.Error(
+                "The week has no meal with one of those ids; use the ids get_week_plan gives for a date in that week. Nothing was changed."
+            ),
+            _ => McpReply.Error(error.Message),
+        };
+
+    /// <summary>Reads the Monday and the meal ids both week shopping tools take, or the error to answer instead.</summary>
+    private static (DateOnly Monday, List<Guid>? MealIds, CallToolResult? Refusal) ReadWeekToShop(
+        string date,
+        IReadOnlyList<string>? mealIds
+    )
+    {
+        if (!DateOnly.TryParseExact(date?.Trim(), "yyyy-MM-dd", out var anchor))
+            return (
+                default,
+                null,
+                McpReply.Error(
+                    "date must be a calendar date written yyyy-MM-dd, such as 2026-12-14."
+                )
+            );
+        if (mealIds is { Count: 0 })
+            return (
+                default,
+                null,
+                McpReply.Error(
+                    "mealIds is empty; name at least one meal, or leave mealIds out for every meal still to put on the list. Nothing was changed."
+                )
+            );
+        List<Guid>? named = null;
+        if (mealIds is not null)
+        {
+            named = [];
+            foreach (var text in mealIds)
+            {
+                if (!Guid.TryParse(text, out var id))
+                    return (
+                        default,
+                        null,
+                        McpReply.Error(
+                            $"\"{text}\" is not a meal id; use the ids get_week_plan gives. Nothing was changed."
+                        )
+                    );
+                named.Add(id);
+            }
+        }
+        return (WeekPlanRules.GetMonday(anchor), named, null);
     }
 }

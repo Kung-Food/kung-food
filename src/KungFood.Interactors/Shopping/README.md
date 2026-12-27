@@ -1,6 +1,6 @@
 # Shopping
 
-The household's one shopping list. Decisions: [ADR 0048](../../../doc/decisions/0048-shopping-list.md), live [ADR 0049](../../../doc/decisions/0049-live-shopping-list.md), offline [ADR 0050](../../../doc/decisions/0050-offline-shopping-list.md), from a week [ADR 0052](../../../doc/decisions/0052-shopping-list-from-a-week.md), MCP changes [ADR 0062](../../../doc/decisions/0062-mcp-shopping-list-changes.md).
+The household's one shopping list. Decisions: [ADR 0048](../../../doc/decisions/0048-shopping-list.md), live [ADR 0049](../../../doc/decisions/0049-live-shopping-list.md), offline [ADR 0050](../../../doc/decisions/0050-offline-shopping-list.md), from a week [ADR 0052](../../../doc/decisions/0052-shopping-list-from-a-week.md), MCP changes [ADR 0062](../../../doc/decisions/0062-mcp-shopping-list-changes.md) and [ADR 0211](../../../doc/decisions/0211-mcp-puts-a-week-on-the-shopping-list.md).
 
 ## Rules
 

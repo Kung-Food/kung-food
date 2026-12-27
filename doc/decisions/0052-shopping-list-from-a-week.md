@@ -10,6 +10,8 @@ Added later: see [ADR 0108](0108-leave-the-pantry-off-a-weeks-list.md): subtract
 
 Added later: see [ADR 0176](0176-the-list-beside-the-week.md): single things can be left out, each meal remembers the scale it was added at, a preview changes nothing, and a side panel replaces the dialog.
 
+Added later: see [ADR 0211](0211-mcp-puts-a-week-on-the-shopping-list.md): an assistant can add a week over MCP, and with no meals named the server chooses those still to put on.
+
 ## Decision
 
 1. **One command, one change.** `AddWeekToShoppingList(householdId, monday, mealIds)` is handled by `PlanningHandlers`: the week is the thing acted on, its answer carries the week, and it is the plan the member is looking at. It reads the week, takes the named meals that are recipe meals, reads their recipes and applies every recipe to the list in one `IShoppingListRepository.UpdateAsync`. The list's version rises by one and one live notice is sent ([ADR 0049](0049-live-shopping-list.md)), so other devices read the list once. The change is the existing `ShoppingListRules.ReplaceRecipe`, folded over the recipes by `ReplaceRecipes`; there is no second merge.

@@ -73,7 +73,8 @@ internal static class WeekPlanReply
                     $"{c.EaterName}: {c.FoodName} ({(c.Kind == Domain.Eaters.FoodExclusionKind.Allergy ? "allergy" : "avoided")})"
                 ),
             ],
-            view.RecipeGone
+            view.RecipeGone,
+            view.Shopped
         );
 
     public static string FormatText(WeekPlanOutput plan)
@@ -129,6 +130,9 @@ internal static class WeekPlanReply
             line.Append("; not cooked");
         if (meal.FoodConflicts.Count > 0)
             line.Append($"; FOOD CONFLICTS: {string.Join(", ", meal.FoodConflicts)}");
+        if (meal.PutOnShoppingList)
+            line.Append("; put on the shopping list");
+        line.Append($" [meal id {meal.Id}]");
         return line.ToString();
     }
 }

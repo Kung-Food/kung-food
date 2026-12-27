@@ -79,7 +79,9 @@ Every connection and token has read access. Write permissions are fixed when the
 | `propose_week_plan` | Suggests meals for the empty days, the way the app does. Saves nothing. | — |
 | `validate_week_plan` | Checks meals for allergies, foods an eater avoids, time limits and recipes an eater refused. Saves nothing. | — |
 | `get_shopping_list` | Reads the shopping list. | — |
+| `preview_week_shopping` | Shows what a week's meals would put on the shopping list, less what your pantry has. Saves nothing. | — |
 | `update_shopping_list` | Adds, checks off and removes items. | **Change the shopping list** |
+| `add_week_to_shopping_list` | Puts the ingredients of a week's planned recipes on the list in one step, less what your pantry has. Each item keeps its recipes, and adding a week again doesn't double it. | **Change the shopping list** |
 | `commit_week_plan` | Adds meals to a week. Never moves or removes one. | **Change the meal plan** |
 | `save_recipe` | Makes a recipe from ingredient lines, or replaces one. Every save is a version you can restore. Never deletes. | **Add and change recipes** |
 | `set_recipe_tags` | Changes only a recipe's tags. Every change is a version you can restore. | **Add and change recipes** |

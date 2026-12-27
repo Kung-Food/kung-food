@@ -33,3 +33,5 @@ Added later: see [ADR 0166](0166-food-warnings-and-the-pantry-follow-a-linked-re
 Added later: see [ADR 0176](0176-the-list-beside-the-week.md): the week's things are shown before adding and can be left out one by one.
 
 Added later: see [ADR 0167](0167-own-items-in-the-pantry.md): a line an own item covers is left out and named too.
+
+Added later: see [ADR 0211](0211-mcp-puts-a-week-on-the-shopping-list.md): the MCP tool that adds a week to the list.

@@ -188,4 +188,37 @@ public class PreviewingAWeekOnTheShoppingList
         await Assert.That(meal.HasError<NoSuchPlannedMeal>()).IsTrue();
         await Assert.That(recipe.HasError<NoSuchRecipe>()).IsTrue();
     }
+
+    [Test]
+    public async Task With_no_meals_named_the_preview_names_the_recipes_from_that_day_on_and_which_shares_it_would_replace()
+    {
+        var sam = await App.CreateHouseholdAsync();
+        var bread = await CreateBreadAsync(sam);
+        var soup = await CreateSoupAsync(sam);
+        await App.Plan(sam, bread, GetDay(1), 2, 1);
+        await App.Plan(sam, bread, GetDay(3));
+        await Shop.AddRecipe(App, sam, bread);
+        await Shop.AddRecipe(App, sam, soup);
+        var before = await Shop.GetShoppingListAsync(App, sam);
+
+        var preview = (
+            await App.Send<Result<WeekShoppingPreview>>(
+                new PreviewWeekOnShoppingList(sam, Week, null, false, soup.Id, GetDay(2))
+            )
+        ).Value;
+
+        var recipe = preview.Recipes.Single();
+        await Assert.That(recipe.RecipeId).IsEqualTo(bread.Id);
+        await Assert.That(recipe.Title).IsEqualTo("Bread");
+        await Assert.That(recipe.Scale).IsEqualTo(Rational.One);
+        await Assert.That(recipe.Days).IsEquivalentTo([GetDay(3)]);
+        await Assert
+            .That(recipe.MealIds)
+            .IsEquivalentTo([await App.GetOnlyMealOnAsync(sam, GetDay(3))]);
+        await Assert.That(preview.ReplacedRecipeIds).IsEquivalentTo([bread.Id]);
+        await Assert
+            .That((await Shop.GetShoppingListAsync(App, sam)).Version)
+            .IsEqualTo(before.Version);
+        await Assert.That((await App.Read(sam)).Meals.Any(m => m.Shopped)).IsFalse();
+    }
 }

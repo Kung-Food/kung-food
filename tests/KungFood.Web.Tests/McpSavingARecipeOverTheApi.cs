@@ -21,6 +21,7 @@ public class McpSavingARecipeOverTheApi
         "get_shopping_list",
         "get_week_plan",
         "list_cookbooks",
+        "preview_week_shopping",
         "propose_week_plan",
         "search_recipes",
         "validate_week_plan",
@@ -85,7 +86,11 @@ public class McpSavingARecipeOverTheApi
         var combinations = new (string Name, AccessTokenPermissions Held, string[] Extra)[]
         {
             ("none", AccessTokenPermissions.ReadOnly, []),
-            ("shop", AccessTokenPermissions.ChangeShoppingList, ["update_shopping_list"]),
+            (
+                "shop",
+                AccessTokenPermissions.ChangeShoppingList,
+                ["add_week_to_shopping_list", "update_shopping_list"]
+            ),
             ("plan", AccessTokenPermissions.ChangeWeekPlan, ["commit_week_plan"]),
             (
                 "recipes",
@@ -96,17 +101,24 @@ public class McpSavingARecipeOverTheApi
             (
                 "shop and plan",
                 AccessTokenPermissions.ChangeShoppingList | AccessTokenPermissions.ChangeWeekPlan,
-                ["commit_week_plan", "update_shopping_list"]
+                ["add_week_to_shopping_list", "commit_week_plan", "update_shopping_list"]
             ),
             (
                 "recipes and shop",
                 AccessTokenPermissions.ChangeRecipes | AccessTokenPermissions.ChangeShoppingList,
-                ["import_recipe", "save_recipe", "set_recipe_tags", "update_shopping_list"]
+                [
+                    "add_week_to_shopping_list",
+                    "import_recipe",
+                    "save_recipe",
+                    "set_recipe_tags",
+                    "update_shopping_list",
+                ]
             ),
             (
                 "all",
                 AccessTokenRules.AllPermissions,
                 [
+                    "add_week_to_shopping_list",
                     "commit_week_plan",
                     "import_recipe",
                     "log_cook",
