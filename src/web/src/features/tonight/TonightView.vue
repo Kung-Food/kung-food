@@ -6,7 +6,8 @@ import { formatScaleText } from '@/features/cookLog/cookLog'
 import PantryUseButtons from '@/features/pantry/PantryUseButtons.vue'
 import PantryUseRows from '@/features/pantry/PantryUseRows.vue'
 import { usePantryUse } from '@/features/pantry/usePantryUse'
-import PlanAddDialog from '@/features/planning/PlanAddDialog.vue'
+import { useRecipeFits } from '@/features/pantry/useRecipeFits'
+import PlanAddPanel from '@/features/planning/PlanAddPanel.vue'
 import PlanLeftoversDialog from '@/features/planning/PlanLeftoversDialog.vue'
 import { compareByPlace, getMealName } from '@/features/planning/plannedMeals'
 import { formatDayInWords, getMonday } from '@/features/planning/weekDates'
@@ -51,6 +52,7 @@ interface Choice {
   old?: PlannedMealDetail
 }
 const picking = ref<Choice | null>(null)
+const { fits } = useRecipeFits(computed(() => picking.value !== null))
 const leftovers = ref<Choice | null>(null)
 const confirming = ref<PlannedMealDetail | null>(null)
 
@@ -205,12 +207,13 @@ async function reloadAfterSheet() {
       @keep="confirming = null"
       @confirm="confirmSwap"
     />
-    <PlanAddDialog
+    <PlanAddPanel
       v-if="picking"
       :open="true"
       :day="picking.day"
       :title="picking.old ? `Swap ${getMealName(picking.old)}` : undefined"
       :meals="readWeekFor(picking)?.meals ?? []"
+      :fits="fits"
       :add="(meal) => keep(picking!, meal)"
       @leftovers="((leftovers = picking), (picking = null))"
       @update:open="(now) => !now && (picking = null)"

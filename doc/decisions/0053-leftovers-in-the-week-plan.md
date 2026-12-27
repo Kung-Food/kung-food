@@ -37,3 +37,5 @@ Leftovers across weeks, a scale check from yields and eaters, leftovers as lunch
 2. **The server doubling the source's scale.** The brief for the solver is to compute it; by hand it is the member's call.
 3. **A separate call to raise the scale.** Two calls could leave leftovers planned and the scale unchanged, or the reverse, if the second failed.
 4. **Moving leftovers along with a source that moves.** It hides what the move does; refusing says why.
+
+Added later: "Add a meal" is a side panel, where Leftovers is disabled with the reason behind an info button, see [0208](0208-add-a-meal-is-a-side-panel.md).
