@@ -33,6 +33,52 @@ public static class PantryHandlers
             )
         );
 
+    public static async Task<Result<PantryUpdate>> Handle(
+        UpdatePantry command,
+        IPantryRepository pantry,
+        ILiveNotices notices,
+        IFoodCatalogue foods,
+        CancellationToken cancellationToken
+    )
+    {
+        if (command.Entries.Count is 0 or > PantryBatch.MaxEntries)
+            return Result.Fail<PantryUpdate>(new PantryBatchSizeInvalid());
+
+        var householdId = command.Caller.HouseholdId;
+        var catalogue = await foods.GetAsync(cancellationToken);
+        PantryUpdate? answer = null;
+        var kept = await pantry.UpdateAsync(
+            householdId,
+            current =>
+            {
+                var batch = PantryBatch.Apply(
+                    current,
+                    command.Entries,
+                    catalogue,
+                    Guid.CreateVersion7
+                );
+                var held = batch.HasRemoval && !command.Confirm;
+                var stands = held ? current : batch.Pantry;
+                answer = new PantryUpdate(
+                    !held,
+                    batch.Outcomes,
+                    held ? PantryBatch.FindItemsToRemove(current, batch, catalogue) : [],
+                    [.. stands.Locations.Select(l => l.Name)]
+                );
+                return held || !batch.HasChange ? null : batch.Pantry;
+            },
+            cancellationToken
+        );
+        if (kept is not null)
+            await notices.NotifyChangedAsync(
+                householdId,
+                LiveEntity.Pantry,
+                kept.Version,
+                cancellationToken
+            );
+        return Result.Ok(answer!);
+    }
+
     public static async Task<Result<PantryRecipeFits>> Handle(
         ListRecipePantryFits query,
         IPantryRepository pantry,

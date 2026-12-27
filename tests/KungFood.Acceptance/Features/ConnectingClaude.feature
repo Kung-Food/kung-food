@@ -6,7 +6,7 @@ Feature: Connecting Claude
     When I open my account
     And I make an access token named "Claude Code on my laptop"
     Then the token is shown once with the server address and the Claude Code command
-    And asking the MCP server for its tools with the token lists 10 tools
+    And asking the MCP server for its tools with the token lists 11 tools
     And asking the MCP server for its tools without a token is refused
     When I revoke the access token "Claude Code on my laptop"
     Then asking the MCP server for its tools with the token is refused
@@ -15,17 +15,26 @@ Feature: Connecting Claude
     Given "Casey Cook" has created an account and is signed in
     When I open my account
     And I make an access token named "Shopping helper" that can change the shopping list
-    Then asking the MCP server for its tools with the token lists 12 tools
+    Then asking the MCP server for its tools with the token lists 13 tools
     When I ask the MCP server with the token to add "oat milk" to the shopping list
     And I open my shopping list
     Then the shopping list shows "oat milk"
+
+  Scenario: A token made to change the pantry adds a location and milk that the pantry page then shows
+    Given "Casey Cook" has created an account and is signed in
+    When I open my account
+    And I make an access token named "Pantry helper" that can change the pantry
+    Then asking the MCP server for its tools with the token lists 12 tools
+    When I ask the MCP server with the token to add the location "Fridge" and "milk" to it
+    And I open my pantry
+    Then the pantry shows "milk" under "Fridge" as "Have"
 
   Scenario: A token made to add to the meal plan adds a meal that the plan page then shows
     Given "Casey Cook" has created an account and is signed in
     And my household has a recipe "Lentil soup" with the ingredient "lentils" and the step "Simmer."
     When I open my account
     And I make an access token named "Planning helper" that can add to the meal plan
-    Then asking the MCP server for its tools with the token lists 11 tools
+    Then asking the MCP server for its tools with the token lists 12 tools
     When I ask the MCP server with the token to plan "Lentil soup" on a Wednesday of next week
     And I open my plan
     And I go to the next week of my plan
@@ -38,7 +47,7 @@ Feature: Connecting Claude
     And I plan "Lentil soup" on "Wednesday"
     And I open my account
     And I make an access token named "Rearranging helper" that can change planned meals
-    Then asking the MCP server for its tools with the token lists 11 tools
+    Then asking the MCP server for its tools with the token lists 12 tools
     When I ask the MCP server with the token to move "Lentil soup" to Friday of this week
     And I open my plan
     Then "Friday" lists the meal "Lentil soup" for everyone
@@ -47,7 +56,7 @@ Feature: Connecting Claude
     Given "Casey Cook" has created an account and is signed in
     When I open my account
     And I make an access token named "Recipe helper" that can add and change recipes
-    Then asking the MCP server for its tools with the token lists 13 tools
+    Then asking the MCP server for its tools with the token lists 14 tools
     When I ask the MCP server with the token to save the recipe "Smoky lentil stew" with the ingredient "2 cups brown lentils, rinsed" and the step "Simmer for 25 minutes."
     And I open my recipes
     Then I see 1 recipe titled "Smoky lentil stew"
@@ -60,7 +69,7 @@ Feature: Connecting Claude
     And my household has a recipe "Lentil soup" with the ingredient "lentils" and the step "Simmer."
     When I open my account
     And I make an access token named "Cook helper" that can log what I cook
-    Then asking the MCP server for its tools with the token lists 11 tools
+    Then asking the MCP server for its tools with the token lists 12 tools
     When I ask the MCP server with the token to log that I cooked "Lentil soup" today with "Casey Cook" loving it
     And I open my recipes
     And I open the recipe "Lentil soup"

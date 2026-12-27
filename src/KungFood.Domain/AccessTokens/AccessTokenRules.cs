@@ -42,7 +42,8 @@ public static class AccessTokenRules
         | AccessTokenPermissions.ChangeWeekPlan
         | AccessTokenPermissions.ChangeRecipes
         | AccessTokenPermissions.ChangeCookLog
-        | AccessTokenPermissions.ChangePlannedMeals;
+        | AccessTokenPermissions.ChangePlannedMeals
+        | AccessTokenPermissions.ChangePantry;
 
     /// <summary>True when every permission in <paramref name="needed"/> is one this token has been given.</summary>
     public static bool HasPermissions(AccessTokenPermissions held, AccessTokenPermissions needed) =>

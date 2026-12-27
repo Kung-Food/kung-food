@@ -85,6 +85,24 @@ public static class PantryRules
     public static string? CleanName(string? typed) =>
         string.IsNullOrWhiteSpace(typed) ? null : typed.Trim();
 
+    /// <summary>The location of that name, trimmed and case ignored; null when the pantry has none.</summary>
+    public static PantryLocation? FindLocationByName(HouseholdPantry pantry, string name) =>
+        pantry.Locations.FirstOrDefault(l => IsSameName(l.Name, name.Trim()));
+
+    /// <summary>Whether two location names are one, case ignored.</summary>
+    public static bool IsSameName(string one, string other) =>
+        string.Equals(one, other, StringComparison.InvariantCultureIgnoreCase);
+
+    /// <summary>The locations that have the food, or an own item of the words, of <paramref name="wanted"/>.</summary>
+    public static IReadOnlyList<PantryLocation> FindLocationsHolding(
+        HouseholdPantry pantry,
+        PantryStock wanted
+    ) => [.. pantry.Locations.Where(l => l.Stock.Any(s => IsSameThing(s, wanted)))];
+
+    /// <summary>The name a stock is read by: its own words, or the food's name, or the food's id when the catalogue no longer has it.</summary>
+    public static string FindStockName(PantryStock stock, FoodCatalogue catalogue) =>
+        stock.OwnName ?? catalogue.Find(stock.FoodId!)?.Name ?? stock.FoodId!;
+
     public static PantryProblem? FindNameProblem(string? typed) =>
         CleanName(typed) switch
         {
@@ -206,6 +224,34 @@ public static class PantryRules
         return location.Stock.Any(s => s.FoodId == foodId)
             ? PantryChange.Refused(PantryProblem.FoodAlreadyStocked)
             : ChangeStock(pantry, stockId, s => s with { FoodId = foodId, OwnName = null });
+    }
+
+    /// <summary>Turns an own item into a catalogue food in another location, as one change judged on that location.</summary>
+    public static PantryChange LinkAndMoveStock(
+        HouseholdPantry pantry,
+        Guid stockId,
+        string foodId,
+        Guid locationId
+    )
+    {
+        if (FindStockLocation(pantry, stockId)?.Id == locationId)
+            return LinkStock(pantry, stockId, foodId);
+        if (FindStock(pantry, stockId) is not { OwnName: not null } stock)
+            return PantryChange.Refused(PantryProblem.NoSuchStock);
+        if (FindLocation(pantry, locationId) is not { } to)
+            return PantryChange.Refused(PantryProblem.NoSuchLocation);
+        var linked = stock with { FoodId = foodId, OwnName = null };
+        return to.Stock.Any(s => IsSameThing(s, linked))
+            ? PantryChange.Refused(PantryProblem.FoodAlreadyStocked)
+            : PantryChange.Kept(
+                ReplaceLocation(
+                    RemoveStock(pantry, stockId).Changed!,
+                    to with
+                    {
+                        Stock = [.. to.Stock, linked],
+                    }
+                )
+            );
     }
 
     public static PantryChange AddLocation(HouseholdPantry pantry, Guid id, string? name)
@@ -517,9 +563,7 @@ public static class PantryRules
                         .. location
                             .Stock.Select(stock => new PantryStockView(
                                 stock,
-                                stock.OwnName
-                                    ?? catalogue.Find(stock.FoodId!)?.Name
-                                    ?? stock.FoodId!
+                                FindStockName(stock, catalogue)
                             ))
                             .OrderBy(s => s.Name, StringComparer.InvariantCultureIgnoreCase)
                             .ThenBy(s => s.Stock.Id),
@@ -530,7 +574,7 @@ public static class PantryRules
         );
 
     /// <summary>Whether two stocks are the same food, or own items of the same words.</summary>
-    private static bool IsSameThing(PantryStock one, PantryStock other) =>
+    internal static bool IsSameThing(PantryStock one, PantryStock other) =>
         one.OwnName is null || other.OwnName is null
             ? one.FoodId is not null && one.FoodId == other.FoodId
             : FoodKey.BuildFoodKey(one.OwnName) == FoodKey.BuildFoodKey(other.OwnName);
@@ -561,14 +605,11 @@ public static class PantryRules
     private static PantryLocation? FindLocation(HouseholdPantry pantry, Guid id) =>
         pantry.Locations.FirstOrDefault(l => l.Id == id);
 
-    private static PantryLocation? FindStockLocation(HouseholdPantry pantry, Guid stockId) =>
+    internal static PantryLocation? FindStockLocation(HouseholdPantry pantry, Guid stockId) =>
         pantry.Locations.FirstOrDefault(l => l.Stock.Any(s => s.Id == stockId));
 
     private static bool IsNameTaken(HouseholdPantry pantry, string name, Guid? except) =>
-        pantry.Locations.Any(l =>
-            l.Id != except
-            && string.Equals(l.Name, name, StringComparison.InvariantCultureIgnoreCase)
-        );
+        pantry.Locations.Any(l => l.Id != except && IsSameName(l.Name, name));
 
     private static HouseholdPantry ReplaceLocation(
         HouseholdPantry pantry,

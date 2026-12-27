@@ -1,4 +1,4 @@
-# 0215: A household may name the model for any provider
+# 0216: A household may name the model for any provider
 
 Date: 2026-12-27. Status: accepted. Changes point 2 of [ADR 0199](0199-asking-with-a-households-own-key.md).
 

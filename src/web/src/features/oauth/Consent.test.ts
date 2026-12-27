@@ -95,6 +95,15 @@ describe('the consent page', () => {
     expect(app.root.querySelector('[data-mcp-permission-plan]')!.closest('[data-slot="item"]')!.querySelector('[role="checkbox"]')!.getAttribute('aria-checked')).toBe('false')
   })
 
+  it('offers changing the pantry ticked when the app asked for it', async () => {
+    const app = await open(makeDetails({ requested: ['ChangePantry'] }))
+    await vi.waitFor(() => expect(page(app).getAttribute('data-state')).toBe('ready'))
+    const item = app.root.querySelector('[data-mcp-permission-pantry]')!.closest('[data-slot="item"]')!
+
+    expect(item.textContent).toContain('Change the pantry')
+    expect(item.querySelector('[role="checkbox"]')!.getAttribute('aria-checked')).toBe('true')
+  })
+
   it('offers a choice of household only when there is more than one', async () => {
     const one = await open()
     await vi.waitFor(() => expect(page(one).getAttribute('data-state')).toBe('ready'))

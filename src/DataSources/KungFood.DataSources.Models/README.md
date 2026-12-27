@@ -12,7 +12,7 @@ The one `IModelGateway` ([ADR 0023](../../../doc/decisions/0023-model-gateway.md
 2. One call, no retry. A non-conforming answer is an error that still reports its tokens.
 3. A route with no model or no price is unavailable, so a call is never free by mistake.
 4. Starting the host reads no credentials and makes no call.
-5. `AskWithHouseholdKeyAsync` asks a household's own provider ([ADR 0199](../../../doc/decisions/0199-asking-with-a-households-own-key.md)): it works with `Provider` `None`, asks the model the household named at a price of zero, and with none named, which only Anthropic and Bedrock allow, uses the built-in route whatever `Routing` says ([ADR 0215](../../../doc/decisions/0215-a-household-may-name-the-model-for-any-provider.md)). It builds the client from the keyed factory the provider library registered. A failure of the key is `ModelOutcome.KeyNotUsable`; only the exception's type is logged.
+5. `AskWithHouseholdKeyAsync` asks a household's own provider ([ADR 0199](../../../doc/decisions/0199-asking-with-a-households-own-key.md)): it works with `Provider` `None`, asks the model the household named at a price of zero, and with none named, which only Anthropic and Bedrock allow, uses the built-in route whatever `Routing` says ([ADR 0216](../../../doc/decisions/0216-a-household-may-name-the-model-for-any-provider.md)). It builds the client from the keyed factory the provider library registered. A failure of the key is `ModelOutcome.KeyNotUsable`; only the exception's type is logged.
 
 ## Configuration
 
