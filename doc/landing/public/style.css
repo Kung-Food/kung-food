@@ -239,6 +239,44 @@ h1 {
   font-size: 1rem;
 }
 
+/* Privacy policy and terms */
+
+.title {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2rem, 4vw, 3rem);
+}
+
+.prose {
+  padding-block: clamp(2rem, 5vw, 3.5rem) clamp(3.5rem, 8vw, 6.5rem);
+}
+
+.prose > * {
+  max-width: 44rem;
+}
+
+.prose h2 {
+  margin-block: 3rem 1rem;
+  font-size: clamp(1.625rem, 2.6vw, 2rem);
+}
+
+.prose h3 {
+  margin-block: 1.75rem 0.5rem;
+  font-size: 1.25rem;
+}
+
+.prose p + p,
+.prose ul + p {
+  margin-top: 1rem;
+}
+
+.prose ul {
+  display: grid;
+  gap: 0.625rem;
+  margin-block: 1rem 0;
+  padding-left: 1.25rem;
+}
+
 /* The screenshots stand half on the green and half on the page. */
 .stage {
   margin-top: -1px;
@@ -401,7 +439,9 @@ footer .wrap {
 
 footer nav {
   display: flex;
-  gap: 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  white-space: nowrap;
 }
 
 footer a:hover {
