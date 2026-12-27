@@ -33,4 +33,12 @@ internal sealed class SessionSignInManager(
         && (
             await bus.InvokeAsync<Result>(new CheckSignIn(user.Id), Context.RequestAborted)
         ).IsSuccess;
+
+    /// <summary>Signs in with a cookie that outlives the browser, because Identity's passkey sign-in always asks for one that does not.</summary>
+    protected override Task<SignInResult> SignInOrTwoFactorAsync(
+        SessionAccount user,
+        bool isPersistent,
+        string? loginProvider = null,
+        bool bypassTwoFactor = false
+    ) => base.SignInOrTwoFactorAsync(user, isPersistent: true, loginProvider, bypassTwoFactor);
 }

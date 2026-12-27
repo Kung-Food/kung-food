@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -85,6 +86,27 @@ public class SigningInWithAPasskey
 
         await Assert.That(signedIn).IsEqualTo(registered);
         await Assert.That(await me.Content.ReadFromJsonAsync<AccountBody>()).IsEqualTo(registered);
+    }
+
+    [Test]
+    public async Task Signing_in_with_a_passkey_lasts_14_days_and_not_only_until_the_browser_closes()
+    {
+        var passkey = new SoftwareAuthenticator();
+        using var firstVisit = System.CreateBrowser();
+        await Register(firstVisit, passkey, CreateEmail(), "Sam");
+
+        using var secondVisit = System.CreateBrowser();
+        await SignIn(secondVisit, passkey);
+        var session = secondVisit.LastSetCookies.Single(c => c.StartsWith("kf.session="));
+        var expires = session
+            .Split(';', StringSplitOptions.TrimEntries)
+            .SingleOrDefault(p => p.StartsWith("expires=", StringComparison.OrdinalIgnoreCase));
+
+        await Assert.That(expires).IsNotNull();
+        await Assert
+            .That(DateTimeOffset.Parse(expires!["expires=".Length..], CultureInfo.InvariantCulture))
+            .IsEqualTo(DateTimeOffset.UtcNow.AddDays(14))
+            .Within(TimeSpan.FromMinutes(5));
     }
 
     [Test]
