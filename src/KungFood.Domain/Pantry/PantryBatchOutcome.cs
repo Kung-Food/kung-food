@@ -10,6 +10,7 @@ namespace KungFood.Domain.Pantry;
 /// <param name="Field">The field of a <see cref="PantryBatchRefusal.FieldNotTaken"/>.</param>
 /// <param name="Locations">The locations there were when a location was needed or not found.</param>
 /// <param name="LooksLike">The food the catalogue reads in the words of an added own item.</param>
+/// <param name="LooksLikeThere">The item's location already has the food of <paramref name="LooksLike"/>.</param>
 public sealed record PantryBatchOutcome(
     PantryBatchEntry? Entry,
     PantryBatchStatus Status,
@@ -17,5 +18,6 @@ public sealed record PantryBatchOutcome(
     PantryBatchRefusal? Refusal = null,
     string? Field = null,
     IReadOnlyList<string>? Locations = null,
-    Food? LooksLike = null
+    Food? LooksLike = null,
+    bool LooksLikeThere = false
 );

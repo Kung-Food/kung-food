@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Text.Json;
 using FluentResults;
 using KungFood.Application.Pantry;
 using KungFood.Domain.Pantry;
@@ -14,6 +15,8 @@ namespace KungFood.Web.Mcp;
 [McpServerToolType]
 internal sealed class PantryTools(IMessageBus bus, IHttpContextAccessor http)
 {
+    public const string UpdateName = "update_pantry";
+
     [McpServerTool(
         Name = "get_pantry",
         Title = "Read the pantry",
@@ -58,7 +61,7 @@ internal sealed class PantryTools(IMessageBus bus, IHttpContextAccessor http)
     }
 
     [McpServerTool(
-        Name = "update_pantry",
+        Name = UpdateName,
         Title = "Change the pantry",
         ReadOnly = false,
         Destructive = true,
@@ -70,7 +73,8 @@ internal sealed class PantryTools(IMessageBus bus, IHttpContextAccessor http)
     [Authorize(Policy = McpAccessPolicy.ChangePantry)]
     [Description(
         "Changes the household's pantry. One call takes 1 to 100 entries, applied in order: add (an item, in a location), "
-            + "set (change the state, amount or use-by day of an item, move it to another location, or link an own item to a catalogue food), "
+            + "set (change the state, amount or use-by day of an item, move it to another location, or link an own item to a catalogue food; "
+            + "\"none\" clears an amount or a day), "
             + "remove (take an item off) and add_location. An entry that cannot be made is refused with a reason and the others still go on. "
             + "Read item ids from get_pantry. When something runs out, set it to out; remove only what should not be listed at all. "
             + "Give an amount only when the person stated it, never one you worked out. Make a location only when the person asked for it. "
@@ -122,6 +126,15 @@ internal sealed class PantryTools(IMessageBus bus, IHttpContextAccessor http)
                 input.Location,
                 input.State,
                 input.Amount,
-                input.UseBy
+                input.UseBy,
+                input.OtherFields?.ToDictionary(f => f.Key, f => ReadWritten(f.Value))
             );
+
+    private static string? ReadWritten(JsonElement value) =>
+        value.ValueKind switch
+        {
+            JsonValueKind.Null => null,
+            JsonValueKind.String => value.GetString(),
+            _ => value.GetRawText(),
+        };
 }

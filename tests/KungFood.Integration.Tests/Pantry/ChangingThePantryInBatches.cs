@@ -115,24 +115,22 @@ public class ChangingThePantryInBatches
     }
 
     [Test]
-    public async Task A_refused_entry_keeps_nothing_of_itself_and_the_others_are_kept()
+    public async Task A_batch_with_a_refused_entry_stores_the_others_as_one_version()
     {
         var (who, milk) = await CreatePantryWithMilkAsync();
 
-        var update = await Update(who, [Set(milk, "out", "2027-01-02"), Add("flour")]);
+        await Update(who, [Set(milk, "out", "2027-01-02"), Add("flour"), Add("rice")]);
 
+        var view = await App.GetPantryAsync(who);
+        await Assert.That(view.Version).IsEqualTo(2);
         await Assert
-            .That(update.Value.Outcomes.Select(o => o.Status))
-            .IsEquivalentTo(
-                [PantryBatchStatus.Refused, PantryBatchStatus.Added],
-                CollectionOrdering.Matching
-            );
-        await Assert
-            .That(ListStock(await App.GetPantryAsync(who)))
+            .That(ListStock(view))
             .IsEquivalentTo([
                 ("Flour", StockState.Have, (Quantity?)null),
                 ("Milk", StockState.Have, null),
+                ("Rice", StockState.Have, null),
             ]);
+        await Assert.That(App.Notices.GetNoticesSentTo(who.HouseholdId).Count).IsEqualTo(2);
     }
 
     [Test]

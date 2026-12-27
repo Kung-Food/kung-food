@@ -104,6 +104,15 @@ internal static class McpHosting
             .WithTools<Mcp.PantryTools>()
             .WithTools<Mcp.CookLogTools>()
             .WithTools<Mcp.CookbookTools>()
+            .WithRequestFilters(filters =>
+                filters.AddCallToolFilter(next =>
+                    (request, cancellationToken) =>
+                    {
+                        Mcp.PantryArguments.WriteNumbersAsText(request.Params);
+                        return next(request, cancellationToken);
+                    }
+                )
+            )
             .AddAuthorizationFilters();
         return builder;
     }

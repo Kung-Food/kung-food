@@ -254,15 +254,214 @@ public class ChangingThePantryInOneBatch
     }
 
     [Test]
-    public async Task Empty_text_clears_an_amount_and_a_date_and_what_is_left_out_stays()
+    [Arguments("none")]
+    [Arguments(" NONE ")]
+    public async Task The_word_none_clears_an_amount_and_a_date_and_what_is_left_out_stays(
+        string none
+    )
     {
-        var result = Apply(Set(Flour, amount: ""), Set(Milk, useBy: ""));
+        var result = Apply(Set(Flour, amount: none), Set(Milk, useBy: none));
 
         await Assert.That(PantryRules.FindStock(result.Pantry, Flour)!.Amount).IsNull();
         await Assert.That(PantryRules.FindStock(result.Pantry, Milk)!.UseBy).IsNull();
         await Assert
             .That(PantryRules.FindStock(result.Pantry, Milk)!.State)
             .IsEqualTo(StockState.Low);
+    }
+
+    [Test]
+    public async Task None_is_no_amount_and_no_date_to_add_with()
+    {
+        var result = Apply(Add("milk", amount: "none"), Add("milk", useBy: "none"));
+
+        await Assert
+            .That(result.Outcomes.Select(o => o.Refusal))
+            .IsEquivalentTo(
+                [
+                    (PantryBatchRefusal?)PantryBatchRefusal.AmountInvalid,
+                    PantryBatchRefusal.UseByInvalid,
+                ],
+                CollectionOrdering.Matching
+            );
+    }
+
+    [Test]
+    public async Task A_blank_value_is_as_if_left_out()
+    {
+        var result = Apply(
+            Set(Flour, state: "have", amount: "", useBy: " ", location: "", foodId: "") with
+            {
+                Name = "",
+                OtherFields = new Dictionary<string, string?>
+                {
+                    ["quantity"] = " ",
+                    ["note"] = null,
+                },
+            },
+            Add("milk", location: " ", state: "", amount: "", useBy: "", foodId: ""),
+            Remove(Crisp.ToString()) with
+            {
+                State = "",
+                Location = " ",
+            },
+            Set(Milk, state: "", amount: " ")
+        );
+
+        await Assert
+            .That(result.Outcomes.Select(o => o.Status))
+            .IsEquivalentTo(
+                [
+                    PantryBatchStatus.Unchanged,
+                    PantryBatchStatus.Changed,
+                    PantryBatchStatus.Removed,
+                    PantryBatchStatus.Refused,
+                ],
+                CollectionOrdering.Matching
+            );
+        await Assert.That(result.Outcomes[3].Refusal).IsEqualTo(PantryBatchRefusal.NothingToSet);
+        await Assert.That(PantryRules.FindStock(result.Pantry, Flour)!.Amount).IsEqualTo(TwoPounds);
+        await Assert.That(PantryRules.FindStock(result.Pantry, Milk)!.UseBy).IsEqualTo(Friday);
+    }
+
+    [Test]
+    public async Task A_field_no_action_has_refuses_its_entry_by_name_and_the_others_go_on()
+    {
+        var result = Apply(
+            Set(Milk, state: "out") with
+            {
+                OtherFields = new Dictionary<string, string?> { ["use_by"] = "2027-01-02" },
+            },
+            Set(Flour, state: "low")
+        );
+
+        await Assert.That(result.Outcomes[0].Refusal).IsEqualTo(PantryBatchRefusal.FieldNotTaken);
+        await Assert.That(result.Outcomes[0].Field).IsEqualTo("use_by");
+        await Assert
+            .That(PantryRules.FindStock(result.Pantry, Milk)!.State)
+            .IsEqualTo(StockState.Low);
+        await Assert.That(result.Outcomes[1].Status).IsEqualTo(PantryBatchStatus.Changed);
+    }
+
+    [Test]
+    public async Task A_link_and_a_move_in_one_entry_are_refused_only_when_neither_order_works()
+    {
+        var made = Apply(
+            Add("spinach", "Fridge"),
+            Add("organic spinach", "Fridge"),
+            AddLocation("Freezer")
+        );
+        var own = made.Outcomes[1].Item!.Stock.Id;
+
+        var moved = PantryBatch.Apply(
+            made.Pantry,
+            [Set(own, foodId: "spinach", location: "Freezer")],
+            Catalogue,
+            Guid.NewGuid
+        );
+        var stuck = PantryBatch.Apply(
+            made.Pantry,
+            [Set(own, foodId: "spinach", location: "Fridge")],
+            Catalogue,
+            Guid.NewGuid
+        );
+
+        await Assert.That(moved.Outcomes[0].Item!.Location).IsEqualTo("Freezer");
+        await Assert.That(moved.Outcomes[0].Item!.Stock.FoodId).IsEqualTo("spinach");
+        await Assert.That(stuck.Outcomes[0].Refusal).IsEqualTo(PantryBatchRefusal.AlreadyThere);
+        await Assert.That(stuck.Pantry).IsEqualTo(made.Pantry);
+    }
+
+    [Test]
+    public async Task The_offered_food_is_known_to_be_there_as_the_whole_batch_leaves_the_location()
+    {
+        var there = Apply(Add("organic spinach", "Fridge"), Add("spinach", "Fridge"));
+        var elsewhere = Apply(Add("organic spinach", "Fridge"), Add("spinach", "Cupboard"));
+
+        await Assert.That(there.Outcomes[0].LooksLikeThere).IsTrue();
+        await Assert.That(elsewhere.Outcomes[0].LooksLikeThere).IsFalse();
+    }
+
+    [Test]
+    public async Task No_food_is_offered_for_an_item_the_batch_links_or_removes()
+    {
+        var made = Apply(Add("organic spinach", "Fridge"));
+        var own = made.Outcomes[0].Item!.Stock.Id;
+        var ids = new Queue<Guid>([own]);
+
+        var linked = PantryBatch.Apply(
+            Stocked,
+            [Add("organic spinach", "Fridge"), Set(own, foodId: "spinach")],
+            Catalogue,
+            ids.Dequeue
+        );
+        ids.Enqueue(own);
+        var removed = PantryBatch.Apply(
+            Stocked,
+            [Add("organic spinach", "Fridge"), Remove(own.ToString())],
+            Catalogue,
+            ids.Dequeue
+        );
+
+        await Assert.That(linked.Outcomes[0].LooksLike).IsNull();
+        await Assert.That(removed.Outcomes[0].LooksLike).IsNull();
+    }
+
+    [Test]
+    public async Task An_unchanged_item_the_batch_then_removes_is_not_answered_as_it_stood()
+    {
+        var result = Apply(Set(Milk, state: "low"), Remove(Milk.ToString()));
+
+        await Assert.That(result.Outcomes[0].Status).IsEqualTo(PantryBatchStatus.Unchanged);
+        await Assert.That(result.Outcomes[0].Item).IsNull();
+    }
+
+    [Test]
+    public async Task Adding_an_item_that_several_locations_have_needs_a_location()
+    {
+        var made = Apply(Add("milk", "Cupboard"));
+
+        var result = PantryBatch.Apply(made.Pantry, [Add("milk")], Catalogue, Guid.NewGuid);
+
+        await Assert.That(result.Outcomes[0].Refusal).IsEqualTo(PantryBatchRefusal.LocationNeeded);
+        await Assert
+            .That(result.Outcomes[0].Locations!)
+            .IsEquivalentTo(["Fridge", "Cupboard"], CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task Adding_what_is_there_sets_the_state_and_date_given()
+    {
+        var result = Apply(
+            Add("milk", state: "low", useBy: "2027-03-04"),
+            Add("flour", state: "low")
+        );
+
+        var milk = PantryRules.FindStock(result.Pantry, Milk)!;
+        await Assert.That(milk.State).IsEqualTo(StockState.Low);
+        await Assert.That(milk.UseBy).IsEqualTo(new DateOnly(2027, 3, 4));
+        await Assert
+            .That(PantryRules.FindStock(result.Pantry, Flour)!.State)
+            .IsEqualTo(StockState.Low);
+    }
+
+    [Test]
+    public async Task A_low_item_with_an_amount_takes_no_other_amount()
+    {
+        var result = Apply(Set(Flour, state: "low"), Add("flour", amount: "1 lb"));
+
+        await Assert.That(result.Outcomes[1].Refusal).IsEqualTo(PantryBatchRefusal.AmountThere);
+        await Assert.That(PantryRules.FindStock(result.Pantry, Flour)!.Amount).IsEqualTo(TwoPounds);
+    }
+
+    [Test]
+    public async Task Moving_to_a_location_there_is_not_names_those_there_are()
+    {
+        var result = Apply(Set(Milk, location: "Attic"));
+
+        await Assert.That(result.Outcomes[0].Refusal).IsEqualTo(PantryBatchRefusal.NoSuchLocation);
+        await Assert
+            .That(result.Outcomes[0].Locations!)
+            .IsEquivalentTo(["Fridge", "Cupboard"], CollectionOrdering.Matching);
     }
 
     [Test]
@@ -296,16 +495,41 @@ public class ChangingThePantryInOneBatch
     }
 
     [Test]
-    [Arguments("name")]
-    [Arguments("state")]
-    [Arguments("useBy")]
-    public async Task A_field_the_action_does_not_take_is_refused(string field)
+    [Arguments(PantryBatchAction.Add, "id")]
+    [Arguments(PantryBatchAction.Set, "name")]
+    [Arguments(PantryBatchAction.Remove, "name")]
+    [Arguments(PantryBatchAction.Remove, "foodId")]
+    [Arguments(PantryBatchAction.Remove, "location")]
+    [Arguments(PantryBatchAction.Remove, "state")]
+    [Arguments(PantryBatchAction.Remove, "amount")]
+    [Arguments(PantryBatchAction.Remove, "useBy")]
+    [Arguments(PantryBatchAction.AddLocation, "name")]
+    [Arguments(PantryBatchAction.AddLocation, "foodId")]
+    [Arguments(PantryBatchAction.AddLocation, "id")]
+    [Arguments(PantryBatchAction.AddLocation, "state")]
+    [Arguments(PantryBatchAction.AddLocation, "amount")]
+    [Arguments(PantryBatchAction.AddLocation, "useBy")]
+    public async Task A_field_the_action_does_not_take_is_refused(
+        PantryBatchAction action,
+        string field
+    )
     {
-        var entry = field switch
+        var entry = action switch
         {
-            "name" => Set(Milk, state: "have") with { Name = "milk" },
-            "state" => Remove(Milk.ToString()) with { State = "out" },
-            _ => AddLocation("Attic") with { UseBy = "" },
+            PantryBatchAction.Add => Add("milk"),
+            PantryBatchAction.Set => Set(Milk, state: "have"),
+            PantryBatchAction.Remove => Remove(Milk.ToString()),
+            _ => AddLocation("Attic"),
+        };
+        entry = field switch
+        {
+            "name" => entry with { Name = "milk" },
+            "foodId" => entry with { FoodId = "milk" },
+            "id" => entry with { Id = Milk.ToString() },
+            "location" => entry with { Location = "Fridge" },
+            "state" => entry with { State = "out" },
+            "amount" => entry with { Amount = "1" },
+            _ => entry with { UseBy = "2027-01-02" },
         };
 
         var result = Apply(entry);

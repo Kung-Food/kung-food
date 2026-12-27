@@ -47,7 +47,9 @@ internal static class PantryUpdateReply
             ),
             PantryBatchStatus.Unchanged => (
                 "unchanged",
-                $"{item!.Name} in {outcome.Item!.Location} was already so: {PantryReply.FormatDetails(item)}."
+                item is null
+                    ? "This entry changed nothing."
+                    : $"This entry changed nothing: {item.Name} in {outcome.Item!.Location} is {PantryReply.FormatDetails(item)}."
             ),
             PantryBatchStatus.Removed => (
                 "removed",
@@ -59,10 +61,14 @@ internal static class PantryUpdateReply
             ),
             _ => ("refused", $"Refused: {DescribeRefusal(outcome)}"),
         };
-        var looksLike = outcome.LooksLike is { } food
-            ? new PantryFoodRefOutput(food.Id, food.Name)
-            : null;
-        if (looksLike is not null)
+        var looksLike =
+            outcome.LooksLike is { } food && !outcome.LooksLikeThere
+                ? new PantryFoodRefOutput(food.Id, food.Name)
+                : null;
+        if (outcome.LooksLikeThere)
+            message +=
+                $" {outcome.Item!.Location} already has {outcome.LooksLike!.Name}; if they are the same thing, this item can be removed.";
+        else if (looksLike is not null)
             message +=
                 $" The catalogue has {looksLike.Name} (foodId {looksLike.FoodId}); to link this item to it, set the item with that foodId.";
         return new PantryChangeResultOutput(
@@ -90,7 +96,12 @@ internal static class PantryUpdateReply
             PantryBatchRefusal.NameInvalid =>
                 $"a name is 1 to {PantryRules.ItemNameMaxLength} characters with a letter or digit.",
             PantryBatchRefusal.FoodUnknown =>
-                $"\"{entry!.FoodId}\" is not a food of the catalogue; add the item by its name.",
+                $"\"{entry!.FoodId}\" is not a food of the catalogue; "
+                    + (
+                        entry.Action == PantryBatchAction.Set
+                            ? "use a foodId that get_pantry or an answer gave."
+                            : "add the item by its name."
+                    ),
             PantryBatchRefusal.IdInvalid => entry!.Id is null
                 ? $"{action} needs the item's id from get_pantry."
                 : $"\"{entry.Id}\" is not an item id; use an id from get_pantry.",
@@ -100,7 +111,7 @@ internal static class PantryUpdateReply
             PantryBatchRefusal.StateUnknown =>
                 $"\"{entry!.State}\" is not a state: have, low or out.",
             PantryBatchRefusal.AmountInvalid =>
-                $"\"{entry!.Amount}\" is not an amount: a number, or a number and a unit, such as 6, 500 g or 1 1/2 lb.",
+                $"\"{entry!.Amount}\" is not an amount: a number above 0 and at most {PantryRules.AmountPartMax}, with or without a unit, such as 6, 500 g or 1 1/2 lb.",
             PantryBatchRefusal.UseByInvalid =>
                 $"useBy is a date written yyyy-MM-dd from {PantryRules.UseByFirst.Year} to {PantryRules.UseByLast.Year}, and an item that is out has none.",
             PantryBatchRefusal.LocationNeeded => outcome.Locations is { Count: > 0 } named

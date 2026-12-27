@@ -9,9 +9,11 @@ public static class PantryBatch
 {
     public const int MaxEntries = 100;
 
+    private const string Clearing = "none";
+
     /// <summary>
     /// The pantry after every entry in order, and what became of each. An entry is all or nothing: one that cannot be made is refused,
-    /// keeps nothing, and the others go on.
+    /// keeps nothing, and the others go on. A blank field is as if left out.
     /// </summary>
     public static PantryBatchResult Apply(
         HouseholdPantry pantry,
@@ -22,8 +24,9 @@ public static class PantryBatch
     {
         var current = pantry;
         List<PantryBatchOutcome> outcomes = [];
-        foreach (var entry in entries)
+        foreach (var written in entries)
         {
+            var entry = written is null ? null : LeaveOutBlanks(written);
             var (next, outcome) = entry switch
             {
                 null => Refuse(current, entry, PantryBatchRefusal.EntryMissing),
@@ -63,8 +66,28 @@ public static class PantryBatch
                 .Select(o => FindItem(before, o.Item!.Stock.Id, catalogue) ?? o.Item!),
         ];
 
+    private static PantryBatchEntry LeaveOutBlanks(PantryBatchEntry entry)
+    {
+        static string? KeepStated(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
+
+        var others = entry.OtherFields?.Where(f => KeepStated(f.Value) is not null).ToDictionary();
+        return entry with
+        {
+            Name = KeepStated(entry.Name),
+            FoodId = KeepStated(entry.FoodId),
+            Id = KeepStated(entry.Id),
+            Location = KeepStated(entry.Location),
+            State = KeepStated(entry.State),
+            Amount = KeepStated(entry.Amount),
+            UseBy = KeepStated(entry.UseBy),
+            OtherFields = others is { Count: > 0 } ? others : null,
+        };
+    }
+
     private static string? FindFieldNotTaken(PantryBatchEntry entry)
     {
+        if (entry.OtherFields is { } others)
+            return others.Keys.First();
         string[] taken = entry.Action switch
         {
             PantryBatchAction.Add => ["name", "foodId", "location", "state", "amount", "useBy"],
@@ -102,13 +125,10 @@ public static class PantryBatch
         if (entry.State is not null && !TryReadState(entry.State, out state))
             return Refuse(pantry, entry, PantryBatchRefusal.StateUnknown);
         Quantity? amount = null;
-        if (
-            !string.IsNullOrWhiteSpace(entry.Amount)
-            && !PantryAmounts.TryReadAmount(entry.Amount, out amount)
-        )
+        if (entry.Amount is not null && !PantryAmounts.TryReadAmount(entry.Amount, out amount))
             return Refuse(pantry, entry, PantryBatchRefusal.AmountInvalid);
         DateOnly? useBy = null;
-        if (!string.IsNullOrWhiteSpace(entry.UseBy) && !TryReadDay(entry.UseBy, out useBy))
+        if (entry.UseBy is not null && !TryReadDay(entry.UseBy, out useBy))
             return Refuse(pantry, entry, PantryBatchRefusal.UseByInvalid);
 
         var wanted = new PantryStock(Guid.Empty, item.FoodId, state, amount, OwnName: item.OwnName);
@@ -200,13 +220,15 @@ public static class PantryBatch
             return Refuse(pantry, entry, PantryBatchRefusal.NothingToSet);
 
         List<Func<HouseholdPantry, PantryChange>> parts = [];
+        Func<HouseholdPantry, PantryChange>? link = null;
         if (entry.FoodId is { } foodId && foodId != stock.FoodId)
         {
             if (catalogue.Find(foodId) is null)
                 return Refuse(pantry, entry, PantryBatchRefusal.FoodUnknown);
             if (stock.OwnName is null)
                 return Refuse(pantry, entry, PantryBatchRefusal.NotAnOwnItem);
-            parts.Add(p => PantryRules.LinkStock(p, id, foodId));
+            link = p => PantryRules.LinkStock(p, id, foodId);
+            parts.Add(link);
         }
         if (entry.State is not null)
         {
@@ -217,28 +239,33 @@ public static class PantryBatch
         if (entry.Amount is not null)
         {
             Quantity? amount = null;
-            if (
-                !string.IsNullOrWhiteSpace(entry.Amount)
-                && !PantryAmounts.TryReadAmount(entry.Amount, out amount)
-            )
+            if (!IsClearing(entry.Amount) && !PantryAmounts.TryReadAmount(entry.Amount, out amount))
                 return Refuse(pantry, entry, PantryBatchRefusal.AmountInvalid);
             parts.Add(p => PantryRules.SetAmount(p, id, amount));
         }
         if (entry.UseBy is not null)
         {
             DateOnly? useBy = null;
-            if (!string.IsNullOrWhiteSpace(entry.UseBy) && !TryReadDay(entry.UseBy, out useBy))
+            if (!IsClearing(entry.UseBy) && !TryReadDay(entry.UseBy, out useBy))
                 return Refuse(pantry, entry, PantryBatchRefusal.UseByInvalid);
             parts.Add(p => PantryRules.SetUseBy(p, id, useBy));
         }
+        Func<HouseholdPantry, PantryChange>? move = null;
         if (entry.Location is not null)
         {
             if (PantryRules.FindLocationByName(pantry, entry.Location) is not { } to)
                 return RefuseLocation(pantry, entry, PantryBatchRefusal.NoSuchLocation);
-            parts.Add(p => PantryRules.MoveStock(p, id, to.Id));
+            move = p => PantryRules.MoveStock(p, id, to.Id);
+            parts.Add(move);
         }
 
         var (changed, refused) = ApplyParts(pantry, parts);
+        if (refused is not null && link is not null && move is not null)
+        {
+            var moved = ApplyParts(pantry, [move, .. parts.Where(p => p != move)]);
+            if (moved.Refused is null)
+                (changed, refused) = moved;
+        }
         if (refused is { } why)
             return Refuse(pantry, entry, ToRefusal(why));
         return (
@@ -313,6 +340,10 @@ public static class PantryBatch
         );
     }
 
+    /// <summary>
+    /// The outcome with its item, and what is offered for it, as the whole batch leaves them. An item the batch then removes keeps what it
+    /// was added or changed to; one it left unchanged is not answered at all.
+    /// </summary>
     private static PantryBatchOutcome RefreshItem(
         HouseholdPantry pantry,
         PantryBatchOutcome outcome,
@@ -322,13 +353,24 @@ public static class PantryBatch
         if (
             outcome.Status is PantryBatchStatus.Removed or PantryBatchStatus.Refused
             || outcome.Item is not { } item
-            || FindItem(pantry, item.Stock.Id, catalogue) is not { } now
         )
             return outcome;
+        if (FindItem(pantry, item.Stock.Id, catalogue) is not { } now)
+            return outcome with
+            {
+                Item = outcome.Status == PantryBatchStatus.Unchanged ? null : item,
+                LooksLike = null,
+            };
+        var looksLike = now.Stock.OwnName is null ? null : outcome.LooksLike;
         return outcome with
         {
             Item = now,
-            LooksLike = now.Stock.OwnName is null ? null : outcome.LooksLike,
+            LooksLike = looksLike,
+            LooksLikeThere =
+                looksLike is not null
+                && PantryRules
+                    .FindStockLocation(pantry, now.Stock.Id)!
+                    .Stock.Any(s => s.FoodId == looksLike.Id),
         };
     }
 
@@ -352,6 +394,9 @@ public static class PantryBatch
                 Locations: [.. pantry.Locations.Select(l => l.Name)]
             )
         );
+
+    private static bool IsClearing(string text) =>
+        text.Trim().Equals(Clearing, StringComparison.OrdinalIgnoreCase);
 
     private static bool TryReadState(string text, out StockState state)
     {

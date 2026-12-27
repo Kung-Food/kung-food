@@ -100,23 +100,36 @@ public class McpThePantryOverTheApi
         await Assert.That(hints.GetProperty("idempotentHint").GetBoolean()).IsFalse();
         await Assert.That(hints.GetProperty("openWorldHint").GetBoolean()).IsFalse();
         await Assert.That(change.TryGetProperty("outputSchema", out _)).IsTrue();
-        var input = change.GetProperty("inputSchema").ToString();
-        foreach (
-            var field in new[]
-            {
-                "changes",
-                "confirm",
-                "action",
-                "name",
-                "foodId",
-                "id",
-                "location",
-                "state",
-                "amount",
-                "useBy",
-            }
-        )
-            await Assert.That(input).Contains($"\"{field}\"").Because(field);
+        var changes = change.GetProperty("inputSchema").GetProperty("properties");
+        await Assert.That(changes.TryGetProperty("confirm", out _)).IsTrue();
+        var entry = changes.GetProperty("changes").GetProperty("items").GetProperty("properties");
+        string[] fields =
+        [
+            "action",
+            "name",
+            "foodId",
+            "id",
+            "location",
+            "state",
+            "amount",
+            "useBy",
+        ];
+        await Assert.That(entry.EnumerateObject().Select(f => f.Name)).IsEquivalentTo(fields);
+        foreach (var field in fields)
+        {
+            var schema = entry.GetProperty(field);
+            await Assert
+                .That(schema.GetProperty("type").ToString())
+                .Contains("string")
+                .Because(field);
+            await Assert
+                .That(schema.GetProperty("description").GetString()!)
+                .IsNotEmpty()
+                .Because(field);
+        }
+        await Assert
+            .That(entry.GetProperty("amount").GetProperty("description").GetString()!)
+            .Contains("\"none\"");
     }
 
     [Test]
@@ -259,6 +272,147 @@ public class McpThePantryOverTheApi
     }
 
     [Test]
+    public async Task A_number_in_a_text_field_is_sent_as_its_digits()
+    {
+        using var site = CreateSite(out var token);
+        AnswerUpdate(site, new(true, [], [], []));
+
+        var answer = await CallChangeAsync(
+            site,
+            token,
+            new
+            {
+                action = "add",
+                name = 7,
+                amount = 6,
+            },
+            new
+            {
+                action = "set",
+                id = "x",
+                amount = 1.50m,
+                useBy = 20270102,
+            }
+        );
+
+        await Assert.That(answer.IsToolError).IsFalse().Because(answer.Body);
+        var sent = site.FindSent<UpdatePantry>().Single().Entries;
+        await Assert.That(sent[0]!.Name).IsEqualTo("7");
+        await Assert.That(sent[0]!.Amount).IsEqualTo("6");
+        await Assert.That(sent[1]!.Amount).IsEqualTo("1.50");
+        await Assert.That(sent[1]!.UseBy).IsEqualTo("20270102");
+    }
+
+    [Test]
+    public async Task Fields_no_action_has_are_passed_on_by_name_for_their_entry_to_be_refused()
+    {
+        using var site = CreateSite(out var token);
+        AnswerUpdate(site, new(true, [], [], []));
+
+        await CallChangeAsync(
+            site,
+            token,
+            new
+            {
+                action = "set",
+                id = "x",
+                use_by = "2027-01-02",
+                quantity = 2,
+            },
+            new { action = "add", name = "milk" }
+        );
+
+        var sent = site.FindSent<UpdatePantry>().Single().Entries;
+        await Assert
+            .That(sent[0]!.OtherFields!.Select(f => $"{f.Key}={f.Value}"))
+            .IsEquivalentTo(["use_by=2027-01-02", "quantity=2"]);
+        await Assert.That(sent[1]!.OtherFields).IsNull();
+    }
+
+    [Test]
+    public async Task An_entry_that_changed_nothing_is_told_as_the_item_now_is()
+    {
+        using var site = CreateSite(out var token);
+        PantryBatchEntry entry = new(PantryBatchAction.Set, Id: Milk.ToString(), State: "low");
+        AnswerUpdate(
+            site,
+            new(
+                true,
+                [
+                    new(
+                        entry,
+                        PantryBatchStatus.Unchanged,
+                        new(MilkStock with { State = StockState.Out }, "Milk", "Fridge")
+                    ),
+                    new(entry, PantryBatchStatus.Unchanged),
+                ],
+                [],
+                ["Fridge"]
+            )
+        );
+
+        var answer = await CallChangeAsync(site, token, new { action = "set" });
+
+        await Assert
+            .That(answer.Text)
+            .Contains("1. set: This entry changed nothing: Milk in Fridge is out, 1 1/2 l")
+            .And.Contains("2. set: This entry changed nothing.")
+            .And.DoesNotContain("already so");
+    }
+
+    [Test]
+    public async Task No_link_is_advised_when_the_location_already_has_the_offered_food()
+    {
+        using var site = CreateSite(out var token);
+        var own = new PantryStock(
+            Guid.NewGuid(),
+            null,
+            StockState.Have,
+            null,
+            OwnName: "organic spinach"
+        );
+        AnswerUpdate(
+            site,
+            new(
+                true,
+                [
+                    new(
+                        new(PantryBatchAction.Add, "organic spinach"),
+                        PantryBatchStatus.Added,
+                        new(own, "organic spinach", "Fridge"),
+                        LooksLike: new Food(
+                            "spinach",
+                            "Spinach",
+                            [],
+                            FoodCategory.Vegetable,
+                            FoodAisle.Produce
+                        ),
+                        LooksLikeThere: true
+                    ),
+                ],
+                [],
+                ["Fridge"]
+            )
+        );
+
+        var answer = await CallChangeAsync(site, token, new { action = "add" });
+
+        await Assert
+            .That(answer.Text)
+            .Contains(
+                "Fridge already has Spinach; if they are the same thing, this item can be removed."
+            )
+            .And.DoesNotContain("foodId");
+        var result = answer.Structured.GetProperty("results")[0];
+        await Assert
+            .That(
+                result.TryGetProperty("looksLike", out var offered)
+                    && offered.ValueKind != System.Text.Json.JsonValueKind.Null
+            )
+            .IsFalse();
+    }
+
+    [Test]
     public async Task What_each_entry_became_is_answered_with_the_item_and_the_locations()
     {
         using var site = CreateSite(out var token);
@@ -342,7 +496,7 @@ public class McpThePantryOverTheApi
             .Contains("1. add: Added organic spinach to Fridge: have.")
             .And.Contains("Spinach (foodId spinach)")
             .And.Contains("2. set: Changed Milk in Fridge: low, 1 1/2 l, use by 2027-01-02.")
-            .And.Contains("3. set: chili crisp in Cupboard was already so: out.")
+            .And.Contains("3. set: This entry changed nothing: chili crisp in Cupboard is out.")
             .And.Contains("4. remove: Removed Milk from Fridge.")
             .And.Contains("5. add_location: Added the location Attic.")
             .And.Contains("Locations: Fridge, Attic.");
@@ -370,7 +524,17 @@ public class McpThePantryOverTheApi
             (CreateRefusal(add, PantryBatchRefusal.FieldNotTaken, "id"), "add does not take id"),
             (CreateRefusal(add, PantryBatchRefusal.NameOrFoodNeeded), "a name or a foodId"),
             (CreateRefusal(add, PantryBatchRefusal.NameInvalid), "1 to 100 characters"),
-            (CreateRefusal(set, PantryBatchRefusal.FoodUnknown), "\"gold\" is not a food"),
+            (
+                CreateRefusal(set, PantryBatchRefusal.FoodUnknown),
+                "\"gold\" is not a food of the catalogue; use a foodId that get_pantry or an answer gave"
+            ),
+            (
+                CreateRefusal(
+                    new(PantryBatchAction.Add, FoodId: "gold"),
+                    PantryBatchRefusal.FoodUnknown
+                ),
+                "add the item by its name"
+            ),
             (CreateRefusal(set, PantryBatchRefusal.IdInvalid), "\"nine\" is not an item id"),
             (
                 CreateRefusal(new(PantryBatchAction.Remove), PantryBatchRefusal.IdInvalid),
@@ -379,7 +543,11 @@ public class McpThePantryOverTheApi
             (CreateRefusal(set, PantryBatchRefusal.NoSuchItem), "no item with id nine"),
             (CreateRefusal(set, PantryBatchRefusal.NothingToSet), "at least one of"),
             (CreateRefusal(set, PantryBatchRefusal.StateUnknown), "\"plenty\" is not a state"),
-            (CreateRefusal(set, PantryBatchRefusal.AmountInvalid), "\"a few\" is not an amount"),
+            (
+                CreateRefusal(set, PantryBatchRefusal.AmountInvalid),
+                "\"a few\" is not an amount: a number above 0"
+            ),
+            (CreateRefusal(set, PantryBatchRefusal.AmountInvalid), "1000000000"),
             (CreateRefusal(set, PantryBatchRefusal.UseByInvalid), "yyyy-MM-dd"),
             (
                 CreateRefusal(
@@ -483,14 +651,14 @@ public class McpThePantryOverTheApi
 
         var none = await site.CallAsync(token, Change, new { changes = (object?)null });
         var odd = await CallChangeAsync(site, token, null, new { action = "eat" });
-        var number = await CallChangeAsync(
+        var flag = await CallChangeAsync(
             site,
             token,
             new
             {
                 action = "add",
                 name = "eggs",
-                amount = 6,
+                amount = true,
             }
         );
 
@@ -503,7 +671,7 @@ public class McpThePantryOverTheApi
                 new PantryBatchEntry?[] { null, new(null) },
                 CollectionOrdering.Matching
             );
-        await Assert.That(number.IsToolError).IsTrue().Because(number.Body);
+        await Assert.That(flag.IsToolError).IsTrue().Because(flag.Body);
         await Assert.That(site.FindSent<UpdatePantry>().Count).IsEqualTo(2);
     }
 }
