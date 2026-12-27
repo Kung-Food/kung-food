@@ -68,10 +68,11 @@ export const computeServings = (base: Rational, factor: Rational) => multiply(ba
 
 const toDisplayedCount = (amount: Rational) => displayQuantity(createExactQuantity(amount), 'us').low!
 
-/** The number the stepper shows: whole or half servings, as counts are rounded for display. */
+/** The number the stepper shows, as a decimal: servings rounded as counts are for display. */
 export function formatServingsInput(servings: Rational): string {
   const shown = toDisplayedCount(servings).terms[0]!.amount
-  return isInteger(shown) ? `${shown.n}` : `${floor(shown)}.5`
+  const part = Number(shown.n % shown.d) / Number(shown.d)
+  return `${floor(shown)}${String(part).slice(1)}`
 }
 
 /** Servings typed as a whole or decimal number, at least 1; null for anything else. */
