@@ -2,4 +2,4 @@
 
 How to set up, build, test and send a change is on the documentation site: [Contributing](https://kungfood.dev/docs/contributing).
 
-A contribution to `src/mobile` comes with [the permission for app stores](src/mobile/LICENSE.md).
+The mobile app has its own repository: [Kung-Food/mobile](https://github.com/Kung-Food/mobile).

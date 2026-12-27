@@ -37,7 +37,6 @@ jobs:
       decisions: ${{ steps.filter.outputs.decisions }}
       problems: ${{ steps.filter.outputs.problems }}
       config: ${{ steps.filter.outputs.config }}
-      mobile: ${{ steps.filter.outputs.mobile }}
     steps:
       - id: filter
         if: github.event_name == 'pull_request'
@@ -55,7 +54,6 @@ jobs:
               - '!.github/workflows/docs.yml'
               - '!.github/workflows/landing.yml'
               - '!.github/workflows/release.yml'
-              - '!src/mobile/**'
             build:
               - 'build/**'
             decisions:
@@ -64,9 +62,6 @@ jobs:
               - 'doc/problems.md'
             config:
               - 'doc/site/docs/configuration/reference.md'
-            mobile:
-              - '{src/mobile/**,.github/workflows/ci.yml,.github/actions/**}'
-              - '!**/*.md'
 
   build:
     name: Build
@@ -508,64 +503,3 @@ jobs:
           name: test-results-acceptance
           path: TestResults/
           if-no-files-found: ignore
-
-  mobile-checks:
-    name: Mobile checks
-    needs: changes
-    if: github.event_name != 'pull_request' || needs.changes.outputs.mobile == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
-        with:
-          global-json-file: global.json
-      - uses: actions/cache@v6
-        with:
-          path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Packages.props', '**/*.csproj', 'build/build.cs') }}
-          restore-keys: nuget-${{ runner.os }}-
-      - uses: ./.github/actions/setup-fvm
-      - run: ./build.ps1 Mobile-Checks
-
-  mobile-android:
-    name: Mobile Android build
-    needs: changes
-    if: github.event_name != 'pull_request' || needs.changes.outputs.mobile == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
-        with:
-          global-json-file: global.json
-      - uses: actions/cache@v6
-        with:
-          path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Packages.props', '**/*.csproj', 'build/build.cs') }}
-          restore-keys: nuget-${{ runner.os }}-
-      - uses: ./.github/actions/setup-fvm
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-      - run: ./build.ps1 Mobile-Build-Android
-
-  mobile-ios:
-    name: Mobile iPhone build
-    needs: changes
-    if: github.event_name != 'pull_request' || needs.changes.outputs.mobile == 'true'
-    runs-on: macos-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
-        with:
-          global-json-file: global.json
-      - uses: actions/cache@v6
-        with:
-          path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Packages.props', '**/*.csproj', 'build/build.cs') }}
-          restore-keys: nuget-${{ runner.os }}-
-      - uses: ./.github/actions/setup-fvm
-      - run: ./build.ps1 Mobile-Build-Ios
