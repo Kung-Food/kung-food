@@ -56,7 +56,8 @@ public class RecipesOverTheApi
                         Tags: ["weeknight", "spicy"],
                         PrepMinutes: 10,
                         CookMinutes: 30,
-                        UpdatedAt: Day.AddDays(1)
+                        UpdatedAt: Day.AddDays(1),
+                        LastViewedAt: Day.AddDays(2)
                     ),
                     new RecipeListing(
                         soup,
@@ -95,6 +96,10 @@ public class RecipesOverTheApi
             .That(stew.GetProperty("updatedAt").GetDateTimeOffset())
             .IsEqualTo(Day.AddDays(1));
         await Assert.That(soupItem.TryGetProperty("updatedAt", out _)).IsFalse();
+        await Assert
+            .That(stew.GetProperty("lastViewedAt").GetDateTimeOffset())
+            .IsEqualTo(Day.AddDays(2));
+        await Assert.That(soupItem.TryGetProperty("lastViewedAt", out _)).IsFalse();
         await Assert.That(stew.GetProperty("totalMinutes").GetInt32()).IsEqualTo(40);
         await Assert.That(soupItem.TryGetProperty("totalMinutes", out _)).IsFalse();
         await Assert
@@ -124,6 +129,24 @@ public class RecipesOverTheApi
         var response = await site.CreateClient(Sam).GetAsync($"{Root}?q=stew&sort={sort}");
 
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+    }
+
+    [Test]
+    public async Task Recording_a_view_is_a_200_of_the_time_stored()
+    {
+        using var site = EdgeOnlySite.CreateWithMember(Sam, Household);
+        site.Bus.WhenInvokedMessageOf<RecordRecipeView>(c =>
+                c.Caller.HouseholdId == Household
+                && c.Caller.AccountId == Sam
+                && c.RecipeId == RecipeId
+            )
+            .RespondWith(Result.Ok(Day));
+
+        var response = await site.CreateClient(Sam).PutAsync($"{Root}/{RecipeId}/view", null);
+
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        await Assert.That(body.GetProperty("lastViewedAt").GetDateTimeOffset()).IsEqualTo(Day);
     }
 
     [Test]
@@ -861,6 +884,7 @@ public class RecipesOverTheApi
     [Arguments("RestoreRecipeVersion", "recipe-invalid", 400, "version", null)]
     [Arguments("RestoreRecipeVersion", "recipe-changed", 409, null, null)]
     [Arguments("DeleteRecipe", "no-such-recipe", 404, null, null)]
+    [Arguments("RecordRecipeView", "no-such-recipe", 404, null, null)]
     public async Task Each_refusal_is_its_problem_with_its_status_and_what_names_the_fault(
         string endpoint,
         string slug,
@@ -935,6 +959,7 @@ public class RecipesOverTheApi
             "ListRecipeVersionChanges",
             "RestoreRecipeVersion",
             "DeleteRecipe",
+            "RecordRecipeView",
         ];
 
     private static HttpRequestMessage BuildRequest(string endpoint)
@@ -964,6 +989,7 @@ public class RecipesOverTheApi
                 new { version = 2 }
             ),
             "DeleteRecipe" => (HttpMethod.Delete, recipe, null),
+            "RecordRecipeView" => (HttpMethod.Put, $"{recipe}/view", null),
             _ => throw new ArgumentOutOfRangeException(nameof(endpoint)),
         };
         return new HttpRequestMessage(method, path)
@@ -1011,6 +1037,10 @@ public class RecipesOverTheApi
                 break;
             case "DeleteRecipe":
                 site.Bus.WhenInvokedMessageOf<DeleteRecipe>().RespondWith(Result.Fail(refusal));
+                break;
+            case "RecordRecipeView":
+                site.Bus.WhenInvokedMessageOf<RecordRecipeView>()
+                    .RespondWith(Result.Fail<DateTimeOffset>(refusal));
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(endpoint));

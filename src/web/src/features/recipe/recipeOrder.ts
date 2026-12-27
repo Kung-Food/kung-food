@@ -4,7 +4,7 @@ import type { Fits } from './recipeFilters'
 
 /** The orders of the menu, group by group. */
 export const orderGroups = [
-  ['name', 'name-desc', 'newest', 'edited'],
+  ['name', 'name-desc', 'newest', 'edited', 'viewed'],
   ['not-cooked', 'cooked', 'liked', 'quickest'],
   ['pantry', 'expiring'],
 ] as const
@@ -16,6 +16,7 @@ export const orderLabels: Record<ListOrder, string> = {
   'name-desc': 'Name Z–A',
   newest: 'Newest added',
   edited: 'Recently edited',
+  viewed: 'Recently viewed',
   'not-cooked': 'Not cooked lately',
   cooked: 'Recently cooked',
   liked: 'Best liked',
@@ -56,6 +57,7 @@ const comparers: Record<Exclude<ListOrder, 'pantry' | 'expiring'>, (a: RecipeLis
   newest: (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
   // A copy kept on the device from before the list said when a recipe was saved has only the day it was added.
   edited: (a, b) => Date.parse(b.updatedAt ?? b.createdAt) - Date.parse(a.updatedAt ?? a.createdAt),
+  viewed: (a, b) => compareAbsentLast(a.lastViewedAt, b.lastViewedAt, (x, y) => Date.parse(y) - Date.parse(x)),
   'not-cooked': (a, b) => compareAbsentLast(a.lastCookedOn, b.lastCookedOn, compareDates),
   cooked: (a, b) => compareAbsentLast(a.lastCookedOn, b.lastCookedOn, (x, y) => compareDates(y, x)),
   liked: (a, b) => sumVerdictPoints(b) - sumVerdictPoints(a),

@@ -32,6 +32,7 @@ public static class RecipesHandlers
         ICookbookRepository cookbooks,
         IHouseholdRepository households,
         IEaterRepository eaters,
+        IRecipeViewRepository views,
         CancellationToken cancellationToken
     )
     {
@@ -66,6 +67,11 @@ public static class RecipesHandlers
         var cookbookIds = (
             await cookbooks.ListMembershipsAsync(householdId, cancellationToken)
         ).ToLookup(m => m.RecipeId, m => m.CookbookId);
+        var viewed = await views.ListTimesAsync(
+            householdId,
+            query.Caller.AccountId,
+            cancellationToken
+        );
         var cooked = await RecipeListingCooking.AddCookingAsync(
             householdId,
             listed,
@@ -80,10 +86,28 @@ public static class RecipesHandlers
                 {
                     Photo = byRecipe.GetValueOrDefault(r.Id),
                     CookbookIds = cookbookIds.Contains(r.Id) ? [.. cookbookIds[r.Id]] : null,
+                    LastViewedAt = viewed.TryGetValue(r.Id, out var at) ? at : null,
                 }
             ),
         ]);
     }
+
+    public static async Task<Result<DateTimeOffset>> Handle(
+        RecordRecipeView command,
+        IRecipeViewRepository views,
+        TimeProvider clock,
+        CancellationToken cancellationToken
+    ) =>
+        await views.RecordAsync(
+            command.Caller.HouseholdId,
+            command.Caller.AccountId,
+            command.RecipeId,
+            clock.GetUtcNow(),
+            cancellationToken
+        )
+            is { } viewedAt
+            ? Result.Ok(viewedAt)
+            : Result.Fail<DateTimeOffset>(new NoSuchRecipe());
 
     public static async Task<IReadOnlyList<RecipeTagCount>> Handle(
         ListRecipeTags query,

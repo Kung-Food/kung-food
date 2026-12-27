@@ -40,7 +40,7 @@ const listSearchSorts = (requests: Request[]) =>
     .map((request) => new URL(request.url))
     .filter((url) => url.searchParams.has('q'))
     .map((url) => url.searchParams.get('sort'))
-const otherChoices = ['Name Z–A', 'Newest added', 'Recently edited', 'Not cooked lately', 'Recently cooked', 'Best liked', 'Quickest', 'Fewest to buy', 'Use soon']
+const otherChoices = ['Name Z–A', 'Newest added', 'Recently edited', 'Recently viewed', 'Not cooked lately', 'Recently cooked', 'Best liked', 'Quickest', 'Fewest to buy', 'Use soon']
 
 beforeEach(async () => {
   localStorage.clear()
@@ -53,7 +53,7 @@ afterEach(() => vi.unstubAllGlobals())
 describe('sorting the recipe list on a wide window', () => {
   beforeEach(() => stubViewport(1280))
 
-  it('offers ten orders from a button just before Filters that names the one in force', async () => {
+  it('offers eleven orders from a button just before Filters that names the one in force', async () => {
     const app = await open('/recipes')
     const button = app.root.querySelector<HTMLElement>('[data-sort-open]')!
 
@@ -160,6 +160,7 @@ describe('sorting the recipe list on a wide window', () => {
     await chooseOrder(app.root, 'quickest')
     await vi.waitFor(() => expect(readTitles(app.root)).toEqual(['Dal', 'Curry', 'Stew']))
     await chooseOrder(app.root, 'liked')
+    await chooseOrder(app.root, 'viewed')
     await app.settle()
     expect(listSearchSorts(app.requests)).toEqual([null])
 

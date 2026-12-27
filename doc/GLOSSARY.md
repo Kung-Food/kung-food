@@ -29,6 +29,7 @@ The words this project uses, each with one meaning. Plans and code use these nam
 
 | Term | Meaning |
 |---|---|
+| Recipe view | A person's last opening of one of their household's recipes, on the recipe page or in cook mode: only the time, private to them ([ADR 0206](decisions/0206-recently-viewed-is-kept-per-person.md)). |
 | Cook log entry | A record that a recipe was cooked: date, scale, note and a verdict per eater ([ADR 0045](decisions/0045-cook-log.md)). "Cook log" is the collection. |
 | Cookbook | A named, ordered collection of a household's recipes ([ADR 0041](decisions/0041-cookbooks.md)). A recipe can appear in many. |
 | Cookbook section | A named run of a cookbook's recipes; a recipe is in one section of the cookbook or in none. The recipes in no section come first, then each section, which is the cookbook's one order ([ADR 0101](decisions/0101-sections-in-a-cookbook.md)). |

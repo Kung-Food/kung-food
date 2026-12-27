@@ -210,3 +210,4 @@ A test fails when a file has no row or a row has no file.
 | [0203](0203-own-key-calls-are-outside-the-budget.md) | A call on a household's own key is marked, is held to neither the budget nor the ceiling, and counts towards neither | model | accepted |
 | [0204](0204-mobile-checks-apart-from-the-rest.md) | The mobile app has its own build targets and CI jobs, outside `Default` and `All`, and a change only to `src/mobile` runs no .NET or web job | mobile, platform | accepted |
 | [0205](0205-the-recipe-list-is-sorted-on-the-device-except-a-search.md) | The recipe list is sorted on the device from a Sort button; a search's name, added and edited orders are the server's, which choose the 200 matches kept | recipes, web | accepted |
+| [0206](0206-recently-viewed-is-kept-per-person.md) | Each person's last view of each recipe is kept on the server, private to them and tied to their membership, for a Recently viewed order | recipes, web, data | accepted |

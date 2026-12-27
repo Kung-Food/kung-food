@@ -11,6 +11,7 @@ namespace KungFood.Domain.Recipes;
 /// <param name="Verdicts">Each eater's newest verdict, in the household's order; null when there is none.</param>
 /// <param name="CookbookIds">The household's cookbooks that hold the recipe; null when there is none.</param>
 /// <param name="UpdatedAt">When the recipe was last saved; null in a cookbook's list.</param>
+/// <param name="LastViewedAt">When the person asking last opened the recipe; null when never, and in a cookbook's list.</param>
 public sealed record RecipeListing(
     Guid Id,
     string Title,
@@ -25,7 +26,8 @@ public sealed record RecipeListing(
     IReadOnlyList<ListedVerdict>? Verdicts = null,
     IReadOnlyList<Guid>? CookbookIds = null,
     RecipeYield? Yield = null,
-    DateTimeOffset? UpdatedAt = null
+    DateTimeOffset? UpdatedAt = null,
+    DateTimeOffset? LastViewedAt = null
 )
 {
     /// <summary>The total time, or when there is none but both parts are given, their sum. The sum is never stored.</summary>

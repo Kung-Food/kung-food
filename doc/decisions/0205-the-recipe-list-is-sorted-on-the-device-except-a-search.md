@@ -20,3 +20,5 @@ The recipe list was always by name, with two pantry orders in the Filters panel.
 2. A search asks the server again when its order becomes, or stops being, one of the four.
 3. The order is not remembered between visits.
 4. Renaming a tag saves every recipe that has it ([ADR 0072](0072-renaming-and-merging-tags.md)), so they all go to the top of Recently edited once the list is read again.
+
+Added later: see [ADR 0206](0206-recently-viewed-is-kept-per-person.md): an eleventh order, Recently viewed, after Recently edited, run on the device.

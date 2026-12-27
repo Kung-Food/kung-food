@@ -743,7 +743,7 @@ describe('the photo above the title', () => {
     return app
   }
   const findArea = (app: App) => app.root.querySelector<HTMLElement>('[data-import-photo]')!
-  const listSent = (app: App) => app.requests.filter((r) => r.method !== 'GET').map((r) => `${r.method} ${new URL(r.url).pathname}`)
+  const listSent = (app: App) => app.requests.filter((r) => r.method !== 'GET' && !r.url.endsWith('/view')).map((r) => `${r.method} ${new URL(r.url).pathname}`)
   const readSaved = async (app: App) => (await posted(app, recipes)[0]!.json()) as NewRecipe
   const chooseFile = async (app: App, name = 'mine.jpg') => {
     const input = findArea(app).querySelector<HTMLInputElement>('input[type="file"]')!

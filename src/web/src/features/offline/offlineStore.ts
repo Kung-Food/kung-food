@@ -67,6 +67,18 @@ export const writeOffline = (key: string, value: unknown, since = epoch) =>
     }
   })
 
+/** Replaces what is kept under the key, if anything is, with no other write in between. */
+export const changeOffline = <T>(key: string, change: (kept: T) => T, since = epoch) =>
+  runInTurn(async () => {
+    if (since !== epoch) return
+    try {
+      const kept = (await transact('readonly', (store) => store.get(key))) as T | undefined
+      if (kept !== undefined) await transact('readwrite', (store) => store.put(change(kept), key))
+    } catch {
+      // Without storage the app still works online.
+    }
+  })
+
 export const removeOffline = (key: string, since = epoch) =>
   runInTurn(async () => {
     if (since !== epoch) return

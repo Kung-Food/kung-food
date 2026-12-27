@@ -283,7 +283,7 @@ describe('the list of cooks', () => {
     expect(findPanel()!.querySelector<HTMLButtonElement>('[data-cook-log-save]')!.disabled).toBe(true)
     findForm()!.requestSubmit()
     await vi.waitFor(() => expect(readText(findForm())).toContain('Loading the household'))
-    expect(app.requests.some((request) => request.method === 'PUT')).toBe(false)
+    expect(app.requests.some((request) => request.method === 'PUT' && !request.url.endsWith('/view'))).toBe(false)
 
     answerEaters()
     await vi.waitFor(() => expect(findPanel()!.querySelector<HTMLButtonElement>('[data-cook-log-save]')!.disabled).toBe(false))

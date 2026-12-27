@@ -220,7 +220,7 @@ describe('a photo change in the editor', () => {
     )
   const recipeSaved = () => Response.json({ ...detail, version: 2 })
   const findSentRequests = (app: App) =>
-    app.requests.filter((r) => r.method !== 'GET').map((r) => `${r.method} ${new URL(r.url).pathname}`)
+    app.requests.filter((r) => r.method !== 'GET' && !r.url.endsWith('/view')).map((r) => `${r.method} ${new URL(r.url).pathname}`)
   const words = (app: App) => area(app).querySelector('[data-photo-pending-words]')!.textContent
   const jpeg = () => new File(['x'], 'soup.jpg', { type: 'image/jpeg' })
 

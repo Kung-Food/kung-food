@@ -13307,6 +13307,70 @@
         }
       }
     },
+    "/api/households/{householdId}/recipes/{recipeId}/view": {
+      "put": {
+        "tags": [
+          "Recipes"
+        ],
+        "summary": "Records that the signed-in person opened a recipe now.",
+        "description": "Only the person\u0027s own list carries the time, as \u0060lastViewedAt\u0060. One time is kept for each recipe, the latest.",
+        "operationId": "RecordRecipeView",
+        "parameters": [
+          {
+            "name": "householdId",
+            "in": "path",
+            "description": "The household\u0027s id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "recipeId",
+            "in": "path",
+            "description": "The recipe\u0027s id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The time now stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeViewDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nobody is signed in.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such household, or no such recipe in it.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/households/{householdId}/shared-cookbooks/accept": {
       "post": {
         "tags": [
@@ -24546,6 +24610,14 @@
             ],
             "description": "When it was last saved; the same as \u0060createdAt\u0060 until the first update. Absent in a cookbook\u0027s list.",
             "format": "date-time"
+          },
+          "lastViewedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the signed-in person last opened the recipe. Absent when they never did, and in a cookbook\u0027s list.",
+            "format": "date-time"
           }
         },
         "description": "One recipe in a list."
@@ -25099,6 +25171,20 @@
           }
         },
         "description": "One save of a recipe in its history."
+      },
+      "RecipeViewDetail": {
+        "required": [
+          "lastViewedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "lastViewedAt": {
+            "type": "string",
+            "description": "The time stored.",
+            "format": "date-time"
+          }
+        },
+        "description": "The signed-in person\u0027s last view of a recipe."
       },
       "SharedCookbookDetail": {
         "required": [

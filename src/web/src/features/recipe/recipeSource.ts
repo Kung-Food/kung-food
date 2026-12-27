@@ -9,6 +9,7 @@ import {
   listRecipeTags,
   listRecipes,
   putRecipePhoto,
+  recordRecipeView as putRecipeView,
   renameRecipeTag,
   restoreRecipeVersion,
   updateRecipe,
@@ -18,7 +19,7 @@ import {
   type RecipeUpdate,
 } from '@/api'
 import { useHouseholdStore } from '@/features/household/useHouseholdStore'
-import { getOfflineEpoch, readOffline, readOfflineWithPrefix, removeOffline, writeOffline } from '@/features/offline/offlineStore'
+import { changeOffline, getOfflineEpoch, readOffline, readOfflineWithPrefix, removeOffline, writeOffline } from '@/features/offline/offlineStore'
 import { searchKept } from './keptSearch'
 import { compareByTitle, type ListOrder } from './recipeOrder'
 import { announceRecipesChanged } from './recipesChange'
@@ -124,6 +125,7 @@ async function keepSaved(householdId: string, detail: RecipeDetail, since: numbe
     ...(shown === undefined ? {} : { totalMinutes: shown }),
     ...(before?.verdicts ? { verdicts: before.verdicts } : {}),
     ...(before?.cookbookIds ? { cookbookIds: before.cookbookIds } : {}),
+    ...(before?.lastViewedAt ? { lastViewedAt: before.lastViewedAt } : {}),
   }
   await writeOffline(`recipes:${householdId}`, [...list.filter((r) => r.id !== detail.id), item].sort(compareByTitle), since)
 }
@@ -173,6 +175,22 @@ export async function loadRecipe(recipeId: string) {
     `recipe:${householdId}:${recipeId}`,
     async () => (await getRecipe({ path: { householdId, recipeId } })).data,
   )
+}
+
+/** Tells the server the recipe was opened and writes the time to the list kept on this device; a failure is not told. */
+export async function recordRecipeView(recipeId: string) {
+  try {
+    const householdId = await useHouseholdStore().resolve()
+    const since = getOfflineEpoch()
+    const { data } = await putRecipeView({ path: { householdId, recipeId } })
+    await changeOffline<RecipeListItem[]>(
+      `recipes:${householdId}`,
+      (list) => list.map((r) => (r.id === recipeId ? { ...r, lastViewedAt: data.lastViewedAt } : r)),
+      since,
+    )
+  } catch {
+    // Opening a recipe does not depend on this.
+  }
 }
 
 /** Loads a recipe's versions from the server; history is not kept offline. */

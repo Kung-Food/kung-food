@@ -4374,6 +4374,10 @@ export type RecipeListItem = {
      * When it was last saved; the same as `createdAt` until the first update. Absent in a cookbook's list.
      */
     updatedAt?: null | string;
+    /**
+     * When the signed-in person last opened the recipe. Absent when they never did, and in a cookbook's list.
+     */
+    lastViewedAt?: null | string;
 };
 
 /**
@@ -4671,6 +4675,16 @@ export type RecipeVersionSummary = {
      * When it was saved.
      */
     savedAt: string;
+};
+
+/**
+ * The signed-in person's last view of a recipe.
+ */
+export type RecipeViewDetail = {
+    /**
+     * The time stored.
+     */
+    lastViewedAt: string;
 };
 
 /**
@@ -12947,6 +12961,44 @@ export type RestoreRecipeVersionResponses = {
 };
 
 export type RestoreRecipeVersionResponse = RestoreRecipeVersionResponses[keyof RestoreRecipeVersionResponses];
+
+export type RecordRecipeViewData = {
+    body?: never;
+    path: {
+        /**
+         * The household's id.
+         */
+        householdId: string;
+        /**
+         * The recipe's id.
+         */
+        recipeId: string;
+    };
+    query?: never;
+    url: '/api/households/{householdId}/recipes/{recipeId}/view';
+};
+
+export type RecordRecipeViewErrors = {
+    /**
+     * Nobody is signed in.
+     */
+    401: ProblemDetails;
+    /**
+     * There is no such household, or no such recipe in it.
+     */
+    404: ProblemDetails;
+};
+
+export type RecordRecipeViewError = RecordRecipeViewErrors[keyof RecordRecipeViewErrors];
+
+export type RecordRecipeViewResponses = {
+    /**
+     * The time now stored.
+     */
+    200: RecipeViewDetail;
+};
+
+export type RecordRecipeViewResponse = RecordRecipeViewResponses[keyof RecordRecipeViewResponses];
 
 export type AcceptCookbookShareData = {
     /**
