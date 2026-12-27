@@ -36,10 +36,12 @@ A [connected assistant](./connect.md) is billed to your own Claude or ChatGPT ac
 
 | Provider | What you enter | Model |
 |---|---|---|
-| Anthropic | API key | Chosen by Kung Food |
+| Anthropic | API key, and a model name if you want another model | `claude-haiku-5-5` unless you name one |
 | OpenAI | Model name, API key | The one you name |
-| Amazon Bedrock | Region, a Bedrock API key (not an AWS access key pair) | Chosen by Kung Food |
+| Amazon Bedrock | Region, a Bedrock API key (not an AWS access key pair), and a model name if you want another model | `global.anthropic.claude-haiku-5-5` unless you name one |
 | Another service (OpenAI-compatible) | Address, model name, and an API key if the service needs one | The one you name |
+
+For Bedrock, name an inference profile ID such as `global.anthropic.claude-sonnet-5-6`. Most regions refuse a Claude model ID without its `global.` or regional prefix.
 
 A model you name has to support structured output, and image input to read photos. PDF files are never sent to an OpenAI-compatible service, so it can't read scanned PDFs.
 

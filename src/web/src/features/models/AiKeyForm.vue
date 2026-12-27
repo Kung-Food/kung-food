@@ -48,7 +48,8 @@ watch(provider, (chosen) => {
 const options = computed(() => (provider.value === '' ? [text.chooseProviderOption, ...text.providerOptions] : text.providerOptions))
 const takesAddress = computed(() => provider.value === 'OpenAICompatible')
 const takesRegion = computed(() => provider.value === 'Bedrock')
-const takesModel = computed(() => provider.value === 'OpenAI' || provider.value === 'OpenAICompatible')
+const needsModel = computed(() => provider.value === 'OpenAI' || provider.value === 'OpenAICompatible')
+const modelHint = computed(() => (provider.value === '' ? undefined : text.describeSuggestedModel(provider.value)))
 // Saving a service that has a key with none typed would remove that key; another owner can change it while this form is open.
 const keyRetyped = computed(() => provider.value === 'OpenAICompatible' && [opened, props.stored].some((kept) => kept?.provider === 'OpenAICompatible' && kept.hasKey))
 const keyOptional = computed(() => provider.value === 'OpenAICompatible' && !keyRetyped.value)
@@ -63,7 +64,7 @@ const complete = computed(
     provider.value !== '' &&
     (!takesAddress.value || !!address.value.trim()) &&
     (!takesRegion.value || !!region.value.trim()) &&
-    (!takesModel.value || !!model.value.trim()) &&
+    (!needsModel.value || !!model.value.trim()) &&
     (keyOptional.value || !!key.value.trim()),
 )
 
@@ -77,7 +78,7 @@ async function save() {
       key: key.value.trim() || undefined,
       address: takesAddress.value ? address.value.trim() : undefined,
       region: takesRegion.value ? region.value.trim() : undefined,
-      model: takesModel.value ? model.value.trim() : undefined,
+      model: model.value.trim() || undefined,
     })
     toast.say(text.savedToast)
     saved()
@@ -92,7 +93,7 @@ async function save() {
 async function showRefusal(error: unknown) {
   const { message } = toFailure(error)
   const invalid = error instanceof ApiProblem && error.type === 'urn:kungfood:problem:model-key-invalid'
-  const drawn: Record<Field, boolean> = { key: true, address: takesAddress.value, region: takesRegion.value, model: takesModel.value }
+  const drawn: Record<Field, boolean> = { key: true, address: takesAddress.value, region: takesRegion.value, model: provider.value !== '' }
   const field = invalid ? (error.field as Field) : undefined
   // The button is in the panel's foot, outside the form.
   const findSaveButton = () => document.querySelector<HTMLElement>('[data-ai-key-save]')
@@ -117,7 +118,7 @@ async function showRefusal(error: unknown) {
       <AppSelect v-model="provider" class="[&_select]:pr-0 [&_select]:pl-1" :label="text.providerLabel" :options="options" name="model-provider" :disabled="locked" />
       <AppField v-if="takesAddress" v-model="address" :label="text.addressLabel" type="url" :placeholder="text.addressPlaceholder" name="model-address" autocomplete="off" :error="errors.address" :disabled="locked" />
       <AppField v-if="takesRegion" v-model="region" :label="text.regionLabel" :placeholder="text.regionPlaceholder" name="model-region" autocomplete="off" :error="errors.region" :disabled="locked" />
-      <AppField v-if="takesModel" v-model="model" :label="text.modelLabel" name="model-name" autocomplete="off" :error="errors.model" :disabled="locked" />
+      <AppField v-if="provider !== ''" v-model="model" :label="text.modelLabel" name="model-name" autocomplete="off" :help="modelHint" :error="errors.model" :disabled="locked" />
       <AppField v-model="key" :label="text.keyLabel" type="password" :reveal-name="text.keyRevealName" name="model-api-key" autocomplete="new-password" :help="keyHint" :error="errors.key" :disabled="locked" />
     </form>
     <PanelFoot>

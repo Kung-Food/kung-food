@@ -343,24 +343,38 @@ public class HouseholdModelKeys
     }
 
     [Test]
-    [Arguments(Provider.OpenAI, null)]
-    [Arguments(Provider.OpenAICompatible, Address)]
-    public async Task OpenAI_and_a_compatible_service_take_the_model_the_household_names(
+    [Arguments(Provider.Anthropic, null, null)]
+    [Arguments(Provider.OpenAI, null, null)]
+    [Arguments(Provider.Bedrock, Region, null)]
+    [Arguments(Provider.OpenAICompatible, null, Address)]
+    public async Task Every_provider_takes_the_model_the_household_names(
         Provider provider,
+        string? region,
         string? address
     )
     {
-        var problem = MakeWithModel(provider, Key, null, address, $" {Model}\n", out var made);
+        var problem = MakeWithModel(provider, Key, region, address, $" {Model}\n", out var made);
 
         await Assert.That(problem).IsNull();
         await Assert.That(made!.Model).IsEqualTo(Model);
     }
 
     [Test]
+    [Arguments(Provider.Anthropic, null)]
+    [Arguments(Provider.Bedrock, Region)]
+    public async Task Anthropic_and_Bedrock_need_no_model(Provider provider, string? region)
+    {
+        var problem = MakeWithModel(provider, Key, region, null, "  ", out var made);
+
+        await Assert.That(problem).IsNull();
+        await Assert.That(made!.Model).IsNull();
+    }
+
+    [Test]
     [Arguments(Provider.OpenAI, null, null, null, ModelKeyProblemReason.Missing)]
     [Arguments(Provider.OpenAICompatible, null, Address, "  ", ModelKeyProblemReason.Missing)]
-    [Arguments(Provider.Anthropic, null, null, Model, ModelKeyProblemReason.NotUsed)]
-    [Arguments(Provider.Bedrock, Region, null, Model, ModelKeyProblemReason.NotUsed)]
+    [Arguments(Provider.Anthropic, null, null, "some model", ModelKeyProblemReason.Malformed)]
+    [Arguments(Provider.Bedrock, Region, null, "some model", ModelKeyProblemReason.Malformed)]
     [Arguments(Provider.OpenAI, null, null, "some model", ModelKeyProblemReason.Malformed)]
     [Arguments(Provider.OpenAI, null, null, "modèle", ModelKeyProblemReason.Malformed)]
     public async Task A_wrong_model_is_named_with_why(

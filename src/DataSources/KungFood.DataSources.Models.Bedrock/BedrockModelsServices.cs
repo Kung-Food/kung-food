@@ -58,7 +58,14 @@ public static class BedrockModelsServices
                             HttpClientFactory = http,
                             MaxErrorRetry = 0,
                         }
-                    ).AsIChatClient();
+                    ).AsIChatClient(
+                        null,
+                        // The other mode forces a tool, which Claude Opus and Sonnet from 5.5 on refuse.
+                        key.Model
+                            is null
+                            ? BedrockStructuredOutputMode.SyntheticTool
+                            : BedrockStructuredOutputMode.Native
+                    );
             }
         );
         builder.Services.AddKeyedSingleton<Func<Exception, HouseholdModelKeyFault?>>(
@@ -73,9 +80,17 @@ public static class BedrockModelsServices
             {
                 401 or 403 => HouseholdModelKeyFault.Refused,
                 402 => HouseholdModelKeyFault.OutOfCredit,
+                404 => HouseholdModelKeyFault.NotFound,
+                400
+                    when Mentions(failure, "model identifier is invalid")
+                        || Mentions(failure, "on-demand throughput") =>
+                    HouseholdModelKeyFault.NotFound,
                 _ => null,
             }
             : null;
+
+    private static bool Mentions(AmazonServiceException failure, string words) =>
+        failure.Message.Contains(words, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Registers the Bedrock chat client from the <c>Models:Bedrock</c> section. Nothing is read from AWS until a call is made.

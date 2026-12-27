@@ -172,7 +172,7 @@ public class AskingWithAHouseholdsKey
     [Test]
     [Arguments(HouseholdModelProvider.Anthropic, "claude-haiku-5-5")]
     [Arguments(HouseholdModelProvider.Bedrock, "global.anthropic.claude-haiku-5-5")]
-    public async Task Anthropic_and_Bedrock_use_the_built_in_route_whatever_the_operator_routes(
+    public async Task With_no_model_named_Anthropic_and_Bedrock_use_the_built_in_route_whatever_the_operator_routes(
         HouseholdModelProvider provider,
         string model
     )
@@ -195,19 +195,51 @@ public class AskingWithAHouseholdsKey
     }
 
     [Test]
-    public async Task A_model_the_household_names_is_asked_for_and_costs_nothing()
+    [Arguments(HouseholdModelProvider.Anthropic)]
+    [Arguments(HouseholdModelProvider.OpenAI)]
+    [Arguments(HouseholdModelProvider.Bedrock)]
+    public async Task A_model_the_household_names_is_asked_for_and_costs_nothing(
+        HouseholdModelProvider provider
+    )
     {
-        var network = new RecordingHandler(ProviderReplies.Build(HouseholdModelProvider.OpenAI));
-        var gateway = HouseholdGatewayHost.Create(HouseholdModelProvider.OpenAI, network);
+        const string Named = "household-model-2";
+        var network = new RecordingHandler(
+            provider == HouseholdModelProvider.Bedrock
+                ? ProviderReplies.BuildBedrockText()
+                : ProviderReplies.Build(provider)
+        );
+        var gateway = HouseholdGatewayHost.Create(provider, network);
 
         var outcome = await gateway.AskDishAsync(
-            HouseholdGatewayHost.MakeKey(HouseholdModelProvider.OpenAI)
+            HouseholdGatewayHost.MakeKey(provider, model: Named)
         );
 
-        await Assert.That(outcome.Usage!.Model).IsEqualTo("household/model-1");
+        await Assert.That(outcome.Usage!.Model).IsEqualTo(Named);
         await Assert.That(outcome.Usage.InputTokens).IsEqualTo(1_000_000);
         await Assert.That(outcome.Usage.CostUsd).IsEqualTo(0m);
-        await Assert.That(network.Requests.Single().Body).Contains("household/model-1");
+        // Bedrock takes the model in the address, the others in the body.
+        var request = network.Requests.Single();
+        await Assert.That($"{request.Address} {request.Body}").Contains(Named);
+    }
+
+    /// <summary>Claude Opus and Sonnet from 5.5 on refuse a request that forces a tool.</summary>
+    [Test]
+    public async Task A_model_named_on_Bedrock_is_sent_the_schema_and_no_forced_tool()
+    {
+        var network = new RecordingHandler(ProviderReplies.BuildBedrockText());
+        var gateway = HouseholdGatewayHost.Create(HouseholdModelProvider.Bedrock, network);
+
+        var outcome = await gateway.AskDishAsync(
+            HouseholdGatewayHost.MakeKey(
+                HouseholdModelProvider.Bedrock,
+                model: "global.anthropic.claude-opus-5-6"
+            )
+        );
+
+        await Assert.That(outcome.Answer!.Value.Title).IsEqualTo("Pancakes");
+        var body = network.Requests.Single().Body;
+        await Assert.That(body).Contains("json_schema");
+        await Assert.That(body).DoesNotContain("toolChoice");
     }
 
     [Test]

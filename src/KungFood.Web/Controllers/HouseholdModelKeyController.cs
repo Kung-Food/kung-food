@@ -213,8 +213,6 @@ public sealed class HouseholdModelKeyController(IMessageBus bus) : ControllerBas
                 "That address does not lead to a public web server.",
             (ModelKeyField.Model, ModelKeyProblemReason.Missing) =>
                 "This provider needs a model name.",
-            (ModelKeyField.Model, ModelKeyProblemReason.NotUsed) =>
-                "Only OpenAI and an OpenAI-compatible service take a model name.",
             (ModelKeyField.Model, ModelKeyProblemReason.TooLong) =>
                 "A model name is at most 200 characters.",
             (ModelKeyField.Model, ModelKeyProblemReason.Malformed) =>

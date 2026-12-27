@@ -64,7 +64,8 @@ internal static class HouseholdGatewayHost
     public static HouseholdModelKey MakeKey(
         HouseholdModelProvider provider,
         string? key = Key,
-        string? address = null
+        string? address = null,
+        string? model = null
     )
     {
         var problem = HouseholdModelKey.TryMake(
@@ -72,9 +73,14 @@ internal static class HouseholdGatewayHost
             key is null ? null : new ModelKeySecret(key),
             provider == HouseholdModelProvider.Bedrock ? "eu-west-1" : null,
             address,
-            provider is HouseholdModelProvider.OpenAI or HouseholdModelProvider.OpenAICompatible
-                ? "household/model-1"
-                : null,
+            model
+                ?? (
+                    provider
+                        is HouseholdModelProvider.OpenAI
+                            or HouseholdModelProvider.OpenAICompatible
+                        ? "household/model-1"
+                        : null
+                ),
             out var made
         );
         return made ?? throw new InvalidOperationException($"{problem!.Field} is {problem.Reason}");
