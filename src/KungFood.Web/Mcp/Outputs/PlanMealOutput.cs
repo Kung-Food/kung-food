@@ -8,6 +8,7 @@ namespace KungFood.Web.Mcp.Outputs;
 /// <param name="Verdicts">For a cooked meal, each eater's verdict such as "Sam: loved".</param>
 /// <param name="FoodConflicts">Foods in the recipe that one of the meal's eaters does not eat, such as "Sam: peanuts (allergy)".</param>
 /// <param name="RecipeDeleted">True when the recipe was deleted since it was planned; the title is the one kept.</param>
+/// <param name="PutOnShoppingList">True when the meal was put on the shopping list at the scale it has now; its items may have been bought or removed since.</param>
 internal sealed record PlanMealOutput(
     Guid Id,
     string Kind,
@@ -20,5 +21,6 @@ internal sealed record PlanMealOutput(
     string Outcome,
     IReadOnlyList<string> Verdicts,
     IReadOnlyList<string> FoodConflicts,
-    bool RecipeDeleted
+    bool RecipeDeleted,
+    bool PutOnShoppingList
 );

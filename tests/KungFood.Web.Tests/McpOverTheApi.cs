@@ -32,6 +32,7 @@ public class McpOverTheApi
         "get_shopping_list",
         "get_week_plan",
         "list_cookbooks",
+        "preview_week_shopping",
         "propose_week_plan",
         "search_recipes",
         "validate_week_plan",
@@ -500,6 +501,10 @@ public class McpOverTheApi
             "Double batch",
             new Rational(2)
         );
+        pancakes = pancakes with
+        {
+            Meal = pancakes.Meal with { ShoppedScale = pancakes.Meal.Scale },
+        };
         var pizza = CreateMealView(
             Wednesday.AddDays(1),
             PlannedMealKind.EatingOut,
@@ -532,6 +537,14 @@ public class McpOverTheApi
         await Assert.That(answer.Text).Contains("Wednesday 2026-12-09");
         await Assert.That(answer.Text).Contains("Pancakes");
         await Assert.That(answer.Text).Contains("Eating out");
+        await Assert.That(meal.GetProperty("putOnShoppingList").GetBoolean()).IsTrue();
+        await Assert
+            .That(days[3].GetProperty("meals")[0].GetProperty("putOnShoppingList").GetBoolean())
+            .IsFalse();
+        await Assert
+            .That(answer.Text)
+            .Contains($"; put on the shopping list [meal id {pancakes.Meal.Id}]");
+        await Assert.That(answer.Text).Contains($"[meal id {pizza.Meal.Id}]");
     }
 
     [Test]

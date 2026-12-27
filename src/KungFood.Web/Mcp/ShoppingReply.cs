@@ -36,7 +36,7 @@ internal static class ShoppingReply
             [.. view.Item.Contributions.Select(c => c.RecipeTitle).OfType<string>().Distinct()]
         );
 
-    private static string? FormatAmount(ShoppingAmount amount) =>
+    internal static string? FormatAmount(ShoppingAmount amount) =>
         amount.Parts.Count == 0
             ? null
             : (amount.Estimate ? "~" : "")
@@ -49,7 +49,7 @@ internal static class ShoppingReply
                     )
                 );
 
-    private static string SplitPascalCase(string name) =>
+    internal static string SplitPascalCase(string name) =>
         string.Concat(name.Select((c, i) => i > 0 && char.IsUpper(c) ? $" {c}" : c.ToString()));
 
     public static string FormatText(ShoppingListOutput list)

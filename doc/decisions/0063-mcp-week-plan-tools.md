@@ -35,3 +35,5 @@ Planning and shopping are different trust. A member may want an assistant to add
 4. The food check is the app's: only the ingredient lines the catalogue recognises, and a conflict is a warning.
 5. `propose_week_plan` takes "today" from the server's UTC date, as `get_week_plan` takes the current week; near midnight for a household far from UTC a day may be offered that has passed. A person can name `days`.
 6. A refused call from a token without the permission is a protocol error, not a tool error ([0062](0062-mcp-shopping-list-changes.md)).
+
+Added later: see [ADR 0211](0211-mcp-puts-a-week-on-the-shopping-list.md): a tool puts the week on the shopping list, and each meal says whether it was put on it.

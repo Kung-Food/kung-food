@@ -411,13 +411,21 @@ public static class PlanningHandlers
             return Result.Fail<WeekAddedToShoppingList>(new WeekInvalid(problem));
 
         var plan = await plans.GetAsync(householdId, command.Monday, cancellationToken);
-        if (command.MealIds.Any(id => WeekPlanRules.Find(plan, id) is null))
+        if (command.MealIds?.Any(id => WeekPlanRules.Find(plan, id) is null) == true)
             return Result.Fail<WeekAddedToShoppingList>(new NoSuchPlannedMeal());
 
+        var mealIds = await DecideMealIdsAsync(
+            plan,
+            command.MealIds,
+            command.From,
+            householdId,
+            cookLog,
+            cancellationToken
+        );
         var catalogue = await foods.GetAsync(cancellationToken);
         var found = await FindMealRecipesAsync(
             plan,
-            command.MealIds,
+            mealIds,
             householdId,
             recipes,
             cancellationToken
@@ -436,7 +444,7 @@ public static class PlanningHandlers
         );
         var shopped = WeekShopping.FindMealScales(
             plan,
-            command.MealIds,
+            mealIds,
             [.. found.Select(f => f.Recipe.Id)]
         );
 
@@ -471,9 +479,9 @@ public static class PlanningHandlers
         );
         return Result.Ok(
             new WeekAddedToShoppingList(
-                shares.Count,
+                DescribeRecipesToShop(plan, mealIds, found),
                 replaced,
-                kept.Version,
+                ShoppingListRules.BuildView(kept, catalogue),
                 await BuildWeekPlanViewAsync(
                     marked!,
                     householdId,
@@ -497,6 +505,7 @@ public static class PlanningHandlers
         IPantryRepository pantry,
         IRecipeRepository recipes,
         IFoodCatalogue foods,
+        ICookLogRepository cookLog,
         TimeProvider clock,
         CancellationToken cancellationToken
     )
@@ -506,7 +515,7 @@ public static class PlanningHandlers
             return Result.Fail<WeekShoppingPreview>(new WeekInvalid(problem));
 
         var plan = await plans.GetAsync(householdId, query.Monday, cancellationToken);
-        if (query.MealIds.Any(id => WeekPlanRules.Find(plan, id) is null))
+        if (query.MealIds?.Any(id => WeekPlanRules.Find(plan, id) is null) == true)
             return Result.Fail<WeekShoppingPreview>(new NoSuchPlannedMeal());
         Recipe? held = null;
         if (query.RecipeId is { } heldId)
@@ -519,14 +528,23 @@ public static class PlanningHandlers
         var catalogue = await foods.GetAsync(cancellationToken);
         var kept = await pantry.GetAsync(householdId, cancellationToken);
         var leaveOutFrom = query.LeaveOutPantry ? kept : null;
+        var mealIds = await DecideMealIdsAsync(
+            plan,
+            query.MealIds,
+            query.From,
+            householdId,
+            cookLog,
+            cancellationToken
+        );
+        var found = await FindMealRecipesAsync(
+            plan,
+            mealIds,
+            householdId,
+            recipes,
+            cancellationToken
+        );
         var (shares, leftOut) = await BuildRecipeSharesAsync(
-            await FindMealRecipesAsync(
-                plan,
-                query.MealIds,
-                householdId,
-                recipes,
-                cancellationToken
-            ),
+            found,
             leaveOutFrom,
             [],
             householdId,
@@ -568,7 +586,13 @@ public static class PlanningHandlers
                 ),
                 PantryRules.FindOnHandFoods(kept).Count > 0
                     || PantryRules.FindOnHandOwnKeys(kept).Count > 0,
-                leftOut
+                leftOut,
+                DescribeRecipesToShop(plan, mealIds, found),
+                [
+                    .. shares
+                        .Select(s => s.RecipeId)
+                        .Where(id => ShoppingListRules.HasRecipe(before, id)),
+                ]
             )
         );
     }
@@ -1033,6 +1057,60 @@ public static class PlanningHandlers
                 cancellationToken
             )
         );
+    }
+
+    /// <summary>The named meals as they are; with none named, the meals still to put on the list.</summary>
+    private static async Task<IReadOnlyList<Guid>> DecideMealIdsAsync(
+        WeekPlan plan,
+        IReadOnlyList<Guid>? named,
+        DateOnly? from,
+        Guid householdId,
+        ICookLogRepository cookLog,
+        CancellationToken cancellationToken
+    )
+    {
+        if (named is not null)
+            return named;
+        var recipeMeals = plan
+            .Meals.Where(m => m.Kind == PlannedMealKind.Recipe)
+            .Select(m => m.Id)
+            .ToList();
+        var cooked =
+            recipeMeals.Count > 0
+                ? (
+                    await cookLog.ListForPlannedMealsAsync(
+                        householdId,
+                        recipeMeals,
+                        cancellationToken
+                    )
+                )
+                    .Select(e => e.PlannedMealId)
+                    .OfType<Guid>()
+                    .ToHashSet()
+                : [];
+        return WeekShopping.FindMealsToPutOn(plan, from, cooked);
+    }
+
+    /// <summary>Each found recipe with its title, its scale and its meals among <paramref name="mealIds"/>.</summary>
+    private static IReadOnlyList<WeekRecipeToShop> DescribeRecipesToShop(
+        WeekPlan plan,
+        IReadOnlyList<Guid> mealIds,
+        IReadOnlyList<(Recipe Recipe, Rational Scale)> found
+    )
+    {
+        var meals = plan
+            .Meals.Where(m => m.Kind == PlannedMealKind.Recipe && mealIds.Contains(m.Id))
+            .ToLookup(m => m.RecipeId);
+        return
+        [
+            .. found.Select(f => new WeekRecipeToShop(
+                f.Recipe.Id,
+                f.Recipe.Title,
+                f.Scale,
+                [.. meals[f.Recipe.Id].Select(m => m.Day).Distinct().Order()],
+                [.. meals[f.Recipe.Id].Select(m => m.Id)]
+            )),
+        ];
     }
 
     /// <summary>The recipes of the named meals that the household still has, each at the sum of its meals' scales.</summary>

@@ -18,9 +18,9 @@ internal static class WeekPlanMapping
 
     public static WeekAddedToShoppingListDetail ToDetail(this WeekAddedToShoppingList added) =>
         new(
-            added.RecipesAdded,
+            added.Recipes.Count,
             added.ReplacedRecipeIds,
-            added.ShoppingListVersion,
+            added.List.Version,
             added.Week.ToDetail(),
             [.. added.LeftOut.Select(f => new LeftOutFoodDetail(f.Name, f.Low))]
         );
