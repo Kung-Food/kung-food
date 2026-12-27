@@ -3,7 +3,7 @@ import type { Config } from '@docusaurus/types';
 import type { ScalarOptions } from '@scalar/docusaurus';
 import { themes as prismThemes } from 'prism-react-renderer';
 
-const repository = 'https://github.com/chrisdrobison/kung-food';
+const repository = 'https://github.com/Kung-Food/kung-food';
 const scalarVersion = '1.89.0';
 
 const config: Config = {

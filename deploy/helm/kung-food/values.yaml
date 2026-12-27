@@ -8,12 +8,12 @@ host: localhost
 origin: ""
 
 image:
-  repository: ghcr.io/chrisdrobison/kung-food
+  repository: ghcr.io/kung-food/kung-food
   # Empty means the chart's appVersion. The migrator always runs the same tag.
   tag: ""
   pullPolicy: IfNotPresent
 migratorImage:
-  repository: ghcr.io/chrisdrobison/kung-food-migrator
+  repository: ghcr.io/kung-food/kung-food-migrator
 imagePullSecrets: []
 
 # Any other setting of the API, by environment variable name, such as Admin__FirstAdminEmail: you@example.com

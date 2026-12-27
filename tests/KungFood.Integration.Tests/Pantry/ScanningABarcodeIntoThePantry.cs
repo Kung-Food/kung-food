@@ -64,7 +64,7 @@ public class ScanningABarcodeIntoThePantry
         await Assert.That((await App.GetPantryAsync(sam)).Version).IsEqualTo(before);
         var asked = OpenFoodFacts.GetRequestsFor(code).Single();
         await Assert.That(asked.UserAgent).StartsWith("KungFood/");
-        await Assert.That(asked.UserAgent).EndsWith("(https://github.com/chrisdrobison/kung-food)");
+        await Assert.That(asked.UserAgent).EndsWith("(https://github.com/Kung-Food/kung-food)");
         await Assert
             .That(asked.PathAndQuery)
             .IsEqualTo(

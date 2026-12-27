@@ -11,7 +11,7 @@ One session delivers one slice: one issue, one branch, one pull request. The ses
 
 ## 1. Pick
 
-Skip this when the user named the work. Otherwise take the next slice of a large open epic (label `epic`, GitHub project 3) over small "Not built" leftovers, which wait until the user asks. If several epics are open, recommend one and ask.
+Skip this when the user named the work. Otherwise take the next slice of a large open epic (label `epic`, GitHub project 1 of the Kung-Food organization) over small "Not built" leftovers, which wait until the user asks. If several epics are open, recommend one and ask.
 
 Done when the user has named or agreed the work.
 

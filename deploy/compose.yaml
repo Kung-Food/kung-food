@@ -50,7 +50,7 @@ services:
         || aws --endpoint-url http://blobstore:7070 s3api create-bucket --bucket blobs
 
   migrator:
-    image: ghcr.io/chrisdrobison/kung-food-migrator:${KUNG_FOOD_TAG:?Set KUNG_FOOD_TAG in .env}
+    image: ghcr.io/kung-food/kung-food-migrator:${KUNG_FOOD_TAG:?Set KUNG_FOOD_TAG in .env}
     depends_on:
       postgres:
         condition: service_healthy
@@ -59,7 +59,7 @@ services:
       AppRole__Password: ${KUNGFOOD_APP_PASSWORD:?Set KUNGFOOD_APP_PASSWORD in .env}
 
   api:
-    image: ghcr.io/chrisdrobison/kung-food:${KUNG_FOOD_TAG}
+    image: ghcr.io/kung-food/kung-food:${KUNG_FOOD_TAG}
     restart: unless-stopped
     depends_on:
       migrator:
