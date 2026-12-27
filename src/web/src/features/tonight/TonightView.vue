@@ -214,6 +214,7 @@ async function reloadAfterSheet() {
       :title="picking.old ? `Swap ${getMealName(picking.old)}` : undefined"
       :meals="readWeekFor(picking)?.meals ?? []"
       :fits="fits"
+      :online="!offline"
       :add="(meal) => keep(picking!, meal)"
       @leftovers="((leftovers = picking), (picking = null))"
       @update:open="(now) => !now && (picking = null)"

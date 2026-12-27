@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import type { NewPlannedMeal, PlannedMealDetail, RecipeListItem } from '@/api'
 import type { FitFacts } from '@/features/pantry/pantryFit'
 import { formatRecipeLine } from '@/features/recipe/recipeLine'
@@ -16,6 +16,7 @@ import { useMediaQuery } from '@/ui/useMediaQuery'
 import MealPicture from './MealPicture.vue'
 import { compareByPlace, findLeftoverSources } from './plannedMeals'
 import { describeShelfFit, filterByChip, listShelfChips, sortForDinner, type ShelfChip } from './planShelf'
+import { needsConnection } from './planningSource'
 import { formatDayInWords, formatShortDay, getTodayDate } from './weekDates'
 
 const props = defineProps<{
@@ -23,6 +24,7 @@ const props = defineProps<{
   /** Every meal of the week, for the meals leftovers can be of and the days a recipe is already on. */
   meals: PlannedMealDetail[]
   fits: ReadonlyMap<string, FitFacts> | null
+  online: boolean
   /** Instead of "Add a meal". */
   title?: string
   /** Stands beside the page on a wide screen, so another day can be chosen while it is open. */
@@ -39,8 +41,10 @@ const mouse = useMediaQuery('(hover: hover) and (pointer: fine)')
 const canLeftovers = computed(() => findLeftoverSources(props.meals, props.day).length > 0)
 
 const { draft, text, rows, loading, loadFailure } = useRecipePicker(open)
-const chip = ref<ShelfChip>('all')
+const chosenChip = ref<ShelfChip>('all')
 const chips = computed(() => listShelfChips(props.fits))
+/** The chosen chip while it is offered, else All. */
+const chip = computed(() => (chips.value.some((each) => each.value === chosenChip.value) ? chosenChip.value : 'all'))
 const shown = computed(() => filterByChip(text.value ? rows.value : sortForDinner(rows.value, props.fits), chip.value, props.fits))
 const none = computed(() => !text.value && rows.value.length === 0)
 
@@ -62,11 +66,17 @@ const findFirstFocus = () => (mouse.value ? top.value?.querySelector<HTMLElement
 
 const working = ref(false)
 
+const announcement = ref('')
+watch(
+  () => props.day,
+  (day) => (announcement.value = `Adding to ${formatDayInWords(day)}`),
+)
+
 async function choose(meal: NewPlannedMeal) {
   if (working.value) return
   working.value = true
   try {
-    if (await props.add(meal)) open.value = false
+    if ((await props.add(meal)) && props.day === meal.day) open.value = false
   } finally {
     working.value = false
   }
@@ -84,14 +94,17 @@ async function choose(meal: NewPlannedMeal) {
     :focus-on-open="findFirstFocus"
     :focus-after-close="focusAfterClose"
   >
-    <div :aria-busy="working" data-plan-add-panel>
-      <div ref="top" class="sticky -top-1 z-10 -mx-5 -mt-1 space-y-2.5 border-b border-line bg-default px-5 pt-1 pb-3">
+    <template #bar>
+      <div ref="top" class="space-y-2.5">
         <AppSearchField v-model="draft" label="Search recipes" placeholder="Search recipes" hide-label :maxlength="pickerSearchMaxLength" data-plan-add-search @clear="draft = ''" />
         <div class="flex flex-wrap gap-1.5" role="group" aria-label="Narrow the recipes">
-          <AppToggleChip v-for="each in chips" :key="each.value" :label="each.label" :pressed="chip === each.value" :data-plan-add-chip="each.value" @toggle="chip = each.value" />
+          <AppToggleChip v-for="each in chips" :key="each.value" :label="each.label" :pressed="chip === each.value" :data-plan-add-chip="each.value" @toggle="chosenChip = each.value" />
         </div>
+        <p v-if="!online" class="text-sm text-ink-muted" data-plan-add-offline>{{ needsConnection }}</p>
       </div>
-
+    </template>
+    <div :aria-busy="working" data-plan-add-panel>
+      <p class="sr-only" role="status" aria-live="polite">{{ announcement }}</p>
       <AppAlert v-if="loadFailure" class="mt-3">{{ loadFailure.message }}</AppAlert>
       <p v-else-if="loading" class="pt-3 text-ink-muted">Loading recipes…</p>
       <div v-else-if="none" class="space-y-3 pt-3">
@@ -104,7 +117,8 @@ async function choose(meal: NewPlannedMeal) {
           <li>
             <button
               type="button"
-              class="flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-lg p-2 text-left hover:bg-tint"
+              class="flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-lg p-2 text-left hover:bg-tint disabled:cursor-default disabled:opacity-60"
+              :disabled="!online"
               :data-recipe-id="recipe.id"
               data-plan-add-result
               @click="choose({ day, kind: 'Recipe', recipeId: recipe.id })"
@@ -130,8 +144,8 @@ async function choose(meal: NewPlannedMeal) {
       <AppInfo v-if="!canLeftovers" label="About leftovers" data-plan-leftovers-why>
         <p>Leftovers can be planned for a meal earlier in the same week.</p>
       </AppInfo>
-      <AppButton variant="secondary" label="Leftovers" :disabled="working || !canLeftovers" data-plan-add-leftovers @click="emit('leftovers')" />
-      <AppButton variant="secondary" label="Eating out" :disabled="working" data-plan-add-eating-out @click="choose({ day, kind: 'EatingOut' })" />
+      <AppButton variant="secondary" label="Leftovers" :disabled="!online || working || !canLeftovers" data-plan-add-leftovers @click="emit('leftovers')" />
+      <AppButton variant="secondary" label="Eating out" :disabled="!online || working" data-plan-add-eating-out @click="choose({ day, kind: 'EatingOut' })" />
     </template>
   </AppSidePanel>
 </template>

@@ -107,7 +107,9 @@ const ui = computed(() => ({
   close: slots.picture
     ? 'absolute! top-3! end-3! z-10 size-11 justify-center rounded-full bg-surface text-ink shadow-md hover:bg-tint'
     : 'kf-hit relative! top-auto! end-auto! min-h-(--kf-control-sm) min-w-(--kf-control-sm) shrink-0 justify-center',
-  body: 'p-0 px-5 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-0 sm:px-5 sm:pt-1 sm:pb-[max(1.25rem,env(safe-area-inset-bottom))]',
+  body: slots.bar
+    ? 'flex min-h-0 flex-col overflow-hidden p-0 sm:p-0'
+    : 'p-0 px-5 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-0 sm:px-5 sm:pt-1 sm:pb-[max(1.25rem,env(safe-area-inset-bottom))]',
   footer: 'flex-wrap justify-end gap-2 border-t border-line p-0 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-0 sm:px-5 sm:pt-3 sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]',
 }))
 
@@ -134,8 +136,19 @@ const stripFooter = 'flex-col items-stretch gap-0 p-0 sm:p-0'
       <slot name="actions" />
     </template>
     <template #body>
-      <span ref="top" hidden />
-      <slot />
+      <template v-if="$slots.bar">
+        <div class="shrink-0 border-b border-line px-5 pt-1 pb-3">
+          <slot name="bar" />
+        </div>
+        <div class="min-h-0 flex-1 overflow-y-auto px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]" data-panel-scroll>
+          <span ref="top" hidden />
+          <slot />
+        </div>
+      </template>
+      <template v-else>
+        <span ref="top" hidden />
+        <slot />
+      </template>
     </template>
     <template v-if="$slots.foot || $slots.strip" #footer>
       <template v-if="$slots.strip">

@@ -273,7 +273,10 @@ watch(shownMeal, (meal) => {
 })
 
 const focusAfterDinner = () => (shownId.value ? findMealButton(shownId.value) : null) ?? findAddButton(shownDay.value)
-const focusAfterAdd = () => findAddButton(addedTo)
+const focusAfterAdd = () => {
+  const button = findAddButton(addedTo)
+  return button?.matches(':disabled') ? heading.value : button
+}
 const focusAfterSuggest = () => root.value?.querySelector<HTMLElement>('[data-plan-suggest]')
 
 const recording = shallowRef<PlannedMealDetail | null>(null)
@@ -333,7 +336,7 @@ async function addMeal(meal: NewPlannedMeal) {
 
 async function addChosen(meal: NewPlannedMeal) {
   const added = await addWithUndo(meal)
-  if (added) await focusAdd(meal.day)
+  if (added && (adding.value ?? meal.day) === meal.day) await focusAdd(meal.day)
   return !!added
 }
 
@@ -718,6 +721,7 @@ const menuItems = computed<MenuItem[]>(() => {
         :day="adding"
         :meals="week?.meals ?? []"
         :fits="fits"
+        :online="!offline"
         :add="addChosen"
         :focus-after-close="focusAfterAdd"
         @leftovers="((problem = null), (leftovers = { day: adding! }), (adding = null))"
