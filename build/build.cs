@@ -21,7 +21,6 @@ Context.Environment.WorkingDirectory = root;
 var solution = "KungFood.slnx";
 var web = root.Combine("src/web");
 var site = root.Combine("doc/site");
-var mobile = root.Combine("src/mobile");
 var api = "src/KungFood.Web";
 
 // name of the target, test project, results folder
@@ -85,22 +84,6 @@ void Test(
 void Npm(string arguments, DirectoryPath? directory = null) =>
     Run(IsRunningOnWindows() ? "npm.cmd" : "npm", arguments, directory ?? web);
 
-void Fvm(string arguments) => Run(IsRunningOnWindows() ? "fvm.bat" : "fvm", arguments, mobile);
-
-/// <summary>Installs the Flutter version of src/mobile/.fvmrc and the packages of pubspec.lock, and fails when that file is out of date.</summary>
-void InstallMobile()
-{
-    Fvm("--fvm-skip-input install --skip-pub-get");
-    var lockFile = mobile.CombineWithFilePath("pubspec.lock").FullPath;
-    var locked = System.IO.File.ReadAllText(lockFile);
-    // --enforce-lockfile passes a package that only moved from transitive to direct.
-    Fvm("flutter pub get");
-    if (System.IO.File.ReadAllText(lockFile) != locked)
-        throw new CakeException(
-            "pub get changed pubspec.lock. Read its messages above and check the change before you commit it."
-        );
-}
-
 // The Integration and Acceptance tiers start the system themselves and fail beside one that is already running.
 void RefuseBesideARunningSystem()
 {
@@ -163,41 +146,6 @@ Task("Generate-Api")
     .Description("Regenerates the web app's API client from src/web/openapi.json.")
     .IsDependentOn("Web-Install")
     .Does(() => Npm("run generate:api"));
-
-Task("Mobile-Install")
-    .Description("Installs the pinned Flutter through FVM and the packages in src/mobile.")
-    .Does(InstallMobile);
-
-Task("Mobile-Checks")
-    .Description(
-        "Format, analyze and tests in src/mobile. An analyzer message of any level fails it."
-    )
-    .IsDependentOn("Mobile-Install")
-    .Does(() =>
-    {
-        // Not ".": dart format would read build/ too.
-        var folders = GetSubDirectories(mobile)
-            .Select(folder => folder.GetDirectoryName())
-            .Where(name => name != "build" && !name.StartsWith('.'));
-        Fvm($"dart format --output=none --set-exit-if-changed {string.Join(' ', folders)}");
-        Fvm("flutter analyze --no-pub --fatal-infos");
-        Fvm("flutter test --no-pub");
-    });
-
-Task("Mobile-Build-Android")
-    .Description("Builds the release Android app bundle.")
-    .IsDependentOn("Mobile-Install")
-    .Does(() => Fvm("flutter build appbundle --release --no-pub"));
-
-Task("Mobile-Build-Ios")
-    .Description("Builds the release iPhone app, unsigned. Needs a Mac with Xcode.")
-    .Does(() =>
-    {
-        if (!IsRunningOnMacOs())
-            throw new CakeException("Mobile-Build-Ios needs a Mac with Xcode.");
-        InstallMobile();
-        Fvm("flutter build ios --release --no-codesign --no-pub");
-    });
 
 Task("Docs-Install").Description("npm ci in doc/site.").Does(() => Npm("ci", site));
 

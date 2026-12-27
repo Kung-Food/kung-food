@@ -1,6 +1,6 @@
 # 0202: A Flutter app for iPhone and Android beside the web app
 
-Date: 2026-12-26. Status: accepted.
+Date: 2026-12-26. Status: accepted. Added later: see [ADR 0214](0214-the-mobile-app-has-its-own-repository.md); the app is in its own repository.
 
 ## Context
 
