@@ -216,5 +216,6 @@ A test fails when a file has no row or a row has no file.
 | [0209](0209-mcp-search-answers-in-pages-with-times.md) | MCP `search_recipes` answers in pages with a total, and gives each recipe's time | mcp, recipes | accepted |
 | [0210](0210-a-nights-time-limit-uses-the-shown-time.md) | The planner's time limit uses the total time or, with none, prep plus cook | planning | accepted |
 | [0211](0211-mcp-puts-a-week-on-the-shopping-list.md) | MCP `add_week_to_shopping_list` puts a planned week on the shopping list in one step, and `preview_week_shopping` shows it first | mcp, planning, shopping | accepted |
+| [0212](0212-mcp-changes-planned-meals.md) | MCP `update_week_plan` changes, moves and removes planned meals in one call, behind its own permission; removals need confirmation | mcp, planning, accounts | accepted |
 | [0213](0213-the-repository-belongs-to-an-organization.md) | The repository, its images and its board belong to the Kung-Food organization; the old packages stay as they are | platform | accepted |
 | [0214](0214-the-mobile-app-has-its-own-repository.md) | The mobile app has its own repository, `Kung-Food/mobile`; server work for it stays here, and it pins copies of the files it needs | mobile, platform | accepted |

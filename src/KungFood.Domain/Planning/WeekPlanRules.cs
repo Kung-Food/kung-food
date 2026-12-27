@@ -193,18 +193,20 @@ public static class WeekPlanRules
     /// The first thing wrong with the plan's leftovers, or null when all are right: each is of a recipe meal of the plan and
     /// follows it, on a later day or later in the same day.
     /// </summary>
-    public static LeftoversProblem? FindLeftoversProblem(WeekPlan plan)
+    public static LeftoversProblem? FindLeftoversProblem(WeekPlan plan) =>
+        plan
+            .Meals.Where(m => m.Kind == PlannedMealKind.Leftovers)
+            .Select(m => FindLeftoversProblem(plan, m))
+            .FirstOrDefault(problem => problem is not null);
+
+    /// <summary>What is wrong with one leftovers meal of the plan, or null when nothing is.</summary>
+    public static LeftoversProblem? FindLeftoversProblem(WeekPlan plan, PlannedMeal leftovers)
     {
-        foreach (var meal in plan.Meals.Where(m => m.Kind == PlannedMealKind.Leftovers))
-        {
-            if (meal.LeftoversOf is not { } sourceId || Find(plan, sourceId) is not { } source)
-                return LeftoversProblem.SourceMissing;
-            if (source.Kind != PlannedMealKind.Recipe)
-                return LeftoversProblem.SourceNotRecipe;
-            if (!Follows(meal, source))
-                return LeftoversProblem.BeforeSource;
-        }
-        return null;
+        if (leftovers.LeftoversOf is not { } sourceId || Find(plan, sourceId) is not { } source)
+            return LeftoversProblem.SourceMissing;
+        if (source.Kind != PlannedMealKind.Recipe)
+            return LeftoversProblem.SourceNotRecipe;
+        return Follows(leftovers, source) ? null : LeftoversProblem.BeforeSource;
     }
 
     /// <summary>

@@ -16,7 +16,8 @@ public sealed class ConnectClaudeJourney(Device device)
         bool canChangeTheShoppingList = false,
         bool canChangeTheMealPlan = false,
         bool canChangeRecipes = false,
-        bool canChangeTheCookLog = false
+        bool canChangeTheCookLog = false,
+        bool canChangePlannedMeals = false
     )
     {
         await OpenTokensAsync();
@@ -27,6 +28,8 @@ public sealed class ConnectClaudeJourney(Device device)
             await dialog.Locator("[data-mcp-permission-shopping]").ClickAsync();
         if (canChangeTheMealPlan)
             await dialog.Locator("[data-mcp-permission-plan]").ClickAsync();
+        if (canChangePlannedMeals)
+            await dialog.Locator("[data-mcp-permission-planned-meals]").ClickAsync();
         if (canChangeRecipes)
             await dialog.Locator("[data-mcp-permission-recipes]").ClickAsync();
         if (canChangeTheCookLog)
@@ -102,6 +105,35 @@ public sealed class ConnectClaudeJourney(Device device)
             "commit_week_plan",
             new { date = wednesday, meals = new[] { new { day = wednesday, recipeId } } }
         );
+    }
+
+    /// <summary>Moves this week's meal of that title to Friday, finding its id with the assistant's own read.</summary>
+    public async Task MoveToFridayWithTheTokenAsync(string title)
+    {
+        var friday = await device.Page.EvaluateAsync<string>(
+            """
+            () => {
+              const day = new Date();
+              const friday = new Date(day.getFullYear(), day.getMonth(), day.getDate() - ((day.getDay() + 6) % 7) + 4);
+              const pad = (n) => String(n).padStart(2, '0');
+              return `${friday.getFullYear()}-${pad(friday.getMonth() + 1)}-${pad(friday.getDate())}`;
+            }
+            """
+        );
+        var plan = await CallAsync("get_week_plan", new { date = friday });
+        var mealId = plan.GetProperty("structuredContent")
+            .GetProperty("days")
+            .EnumerateArray()
+            .SelectMany(d => d.GetProperty("meals").EnumerateArray())
+            .Single(m => m.GetProperty("title").GetString() == title)
+            .GetProperty("id")
+            .GetString();
+        var updated = await CallAsync(
+            "update_week_plan",
+            new { date = friday, changes = new[] { new { mealId, day = friday } } }
+        );
+        if (!updated.GetProperty("structuredContent").GetProperty("changed").GetBoolean())
+            throw new Exception($"The week was not changed: {updated}");
     }
 
     /// <summary>Logs a cook for today, finding recipe and eater with assistant tools.</summary>

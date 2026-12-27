@@ -92,6 +92,7 @@ public class McpSavingARecipeOverTheApi
                 ["add_week_to_shopping_list", "update_shopping_list"]
             ),
             ("plan", AccessTokenPermissions.ChangeWeekPlan, ["commit_week_plan"]),
+            ("planned meals", AccessTokenPermissions.ChangePlannedMeals, ["update_week_plan"]),
             (
                 "recipes",
                 AccessTokenPermissions.ChangeRecipes,
@@ -125,6 +126,7 @@ public class McpSavingARecipeOverTheApi
                     "save_recipe",
                     "set_recipe_tags",
                     "update_shopping_list",
+                    "update_week_plan",
                 ]
             ),
         };

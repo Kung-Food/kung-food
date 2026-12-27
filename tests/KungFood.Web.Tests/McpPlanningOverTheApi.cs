@@ -691,7 +691,7 @@ public class McpPlanningOverTheApi
         await Assert.That(hints.GetProperty("destructiveHint").GetBoolean()).IsFalse();
         await Assert.That(hints.GetProperty("idempotentHint").GetBoolean()).IsFalse();
         await Assert.That(hints.GetProperty("openWorldHint").GetBoolean()).IsFalse();
-        await Assert.That(tool.GetProperty("description").GetString()).Contains("never moves");
+        await Assert.That(tool.GetProperty("description").GetString()).Contains("update_week_plan");
         await Assert.That(tool.TryGetProperty("outputSchema", out _)).IsTrue();
         var input = tool.GetProperty("inputSchema").ToString();
         await Assert

@@ -40,6 +40,14 @@ internal static class McpHosting
                         new McpPermissionRequirement(AccessTokenPermissions.ChangeWeekPlan)
                     )
             )
+            .AddPolicy(McpAccessPolicy.ChangePlannedMeals, policy =>
+                policy
+                    .AddAuthenticationSchemes(AccessTokenAuthenticationHandler.SchemeName)
+                    .RequireAuthenticatedUser()
+                    .AddRequirements(
+                        new McpPermissionRequirement(AccessTokenPermissions.ChangePlannedMeals)
+                    )
+            )
             .AddPolicy(McpAccessPolicy.ChangeRecipes, policy =>
                 policy
                     .AddAuthenticationSchemes(AccessTokenAuthenticationHandler.SchemeName)
@@ -69,7 +77,8 @@ internal static class McpHosting
                 options.ServerInstructions =
                     "Kung Food is a household's recipes, cookbooks, meal plan and shopping list. Most tools only read and change nothing; get_planning_context, propose_week_plan, validate_week_plan and preview_week_shopping read and save nothing. "
                     + "update_shopping_list, listed only for a token made to change the shopping list, adds, checks off and removes items; it removes only when the person has agreed. "
-                    + "commit_week_plan, listed only for a token made to change the meal plan, adds meals to a week and never moves or removes one, and refuses a meal with an allergy conflict, so check a plan with validate_week_plan first; add only what the person has agreed to. "
+                    + "commit_week_plan, listed only for a token made to add to the meal plan, only adds meals to a week, and refuses a meal with an allergy conflict, so check a plan with validate_week_plan first; add only what the person has agreed to. "
+                    + "update_week_plan, listed only for a token made to change planned meals, moves, changes and removes meals of a week, all or nothing; it removes only when the person has agreed, and does not change the shopping list. "
                     + "add_week_to_shopping_list, listed only for a token made to change the shopping list, puts the recipes of planned meals on the shopping list in one step, each item linked to its recipes, so use it after commit_week_plan and not update_shopping_list for the ingredients of planned meals, except a food left off for the pantry that the person wants to buy. "
                     + "save_recipe, listed only for a token made to add and change recipes, makes a recipe from ingredient lines as a cook would write them, which the server reads, or replaces a whole recipe you read with get_recipe; every change is kept as a version the person can restore, and it never deletes a recipe or touches its photo. "
                     + "set_recipe_tags, listed only for a token made to add and change recipes, changes only a recipe's tags, so use it and not save_recipe for tags. "

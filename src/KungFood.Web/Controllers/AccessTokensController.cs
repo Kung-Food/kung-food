@@ -118,7 +118,7 @@ public sealed class AccessTokensController(IMessageBus bus) : ControllerBase
             AccessTokenPermissionInvalid => StatusCode(
                 Problems.AccessTokenPermissionInvalid.Status,
                 Problems.AccessTokenPermissionInvalid.CreateProblemDetails(
-                    "A token's permissions are any of ChangeShoppingList, ChangeWeekPlan, ChangeRecipes and ChangeCookLog, each once."
+                    "A token's permissions are any of ChangeShoppingList, ChangeWeekPlan, ChangePlannedMeals, ChangeRecipes and ChangeCookLog, each once."
                 )
             ),
             AccessTokenLifetimeInvalid => StatusCode(

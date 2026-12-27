@@ -19,6 +19,8 @@ namespace KungFood.Web.Mcp;
 internal sealed class PlanTools(IMessageBus bus, IHttpContextAccessor http, TimeProvider clock)
 {
     private const int MaxMeals = 21;
+    private const string UnreadableMealId =
+        "mealId is not a meal id; use the ids get_week_plan gives.";
     private const string OutsideWeeks =
         "That date is outside the weeks the plan can hold (1900 to 2999).";
     private const string MealIdsDescription =
@@ -38,7 +40,7 @@ internal sealed class PlanTools(IMessageBus bus, IHttpContextAccessor http, Time
     )]
     [Description(
         "Reads the household's meal plan for one week, Monday to Sunday: for each day the meals with their titles, who eats, the scale, any note, "
-            + "how it went (cooked with each eater's verdict, or not cooked), any food a meal's eaters do not eat, whether it was put on the shopping list, and its meal id for add_week_to_shopping_list. Weeks start on Monday. Read-only."
+            + "how it went (cooked with each eater's verdict, or not cooked), any food a meal's eaters do not eat, whether it was put on the shopping list, and its meal id for update_week_plan and add_week_to_shopping_list. Weeks start on Monday. Read-only."
     )]
     public async Task<CallToolResult> GetWeekPlan(
         [Description(
@@ -476,7 +478,7 @@ internal sealed class PlanTools(IMessageBus bus, IHttpContextAccessor http, Time
             + "If any entry cannot be added, nothing is added and the answer names each refused entry and why. "
             + "A meal whose eaters include someone allergic to a food in its recipe (as far as the catalogue recognises the lines) is refused, and the answer names the eater and the food; call validate_week_plan first to see this and the warnings. "
             + "On success it answers what was added and the week as it now stands, with any food a meal's eaters avoid, shown and never a reason to refuse. "
-            + "It only adds: it never moves, changes or removes a meal, and a recipe may be added once per call. Add only what the person has agreed to; ask first when unsure."
+            + "It only adds: to move, change or remove a planned meal use update_week_plan. A recipe may be added once per call. Add only what the person has agreed to; ask first when unsure."
     )]
     public async Task<CallToolResult> CommitWeekPlan(
         [Description("Any date in the week to add to, as yyyy-MM-dd.")] string date,
@@ -569,6 +571,118 @@ internal sealed class PlanTools(IMessageBus bus, IHttpContextAccessor http, Time
             WeekInvalid => McpReply.Error(OutsideWeeks),
             var other => McpReply.Error(other.Message),
         };
+    }
+
+    [McpServerTool(
+        Name = "update_week_plan",
+        Title = "Change a week's planned meals",
+        ReadOnly = false,
+        Destructive = true,
+        Idempotent = false,
+        OpenWorld = false,
+        OutputSchemaType = typeof(Outputs.WeekPlanUpdateOutput),
+        UseStructuredContent = true
+    )]
+    [Authorize(Policy = McpAccessPolicy.ChangePlannedMeals)]
+    [Description(
+        "Moves, changes and removes meals already planned in one week, 1 to 21 meals in one call that is all or nothing: if any cannot be done, nothing changes and the answer says why. "
+            + "Each of changes names a meal by its id from get_week_plan and gives any of day (of the same week), scale, eaterIds and note; what it leaves out stays as it is. "
+            + "removeMealIds takes meals off the week, with their leftovers. A call that removes changes nothing, its other changes included, unless confirm is true: ask the person first. "
+            + "It refuses to add an eater who is allergic to a food in the meal's recipe. It does not change the shopping list; the answer says what to do for a meal that was put on it. "
+            + "It cannot move a meal to another week or change its recipe: to replace a dinner, remove it here and add the new one with commit_week_plan. Change only what the person has agreed to."
+    )]
+    public async Task<CallToolResult> UpdatePlannedMeals(
+        [Description("Any date in the week to change, as yyyy-MM-dd.")] string date,
+        [Description("The meals to change, each named once.")]
+            IReadOnlyList<PlannedMealChangeEntry>? changes = null,
+        [Description("The ids of the meals to take off the week.")]
+            IReadOnlyList<string>? removeMealIds = null,
+        [Description("True only when the person agreed to the removals.")] bool confirm = false,
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (!DateOnly.TryParseExact(date?.Trim(), "yyyy-MM-dd", out var anchor))
+            return McpReply.Error(
+                "date must be a calendar date written yyyy-MM-dd, such as 2026-12-14."
+            );
+        var monday = WeekPlanRules.GetMonday(anchor);
+
+        List<PlannedMealChange> read = [];
+        List<Guid> removals = [];
+        List<RefusedMealChangeOutput> unreadable = [];
+        foreach (var entry in changes ?? [])
+        {
+            var (change, reason) = ReadPlannedMealChange(entry);
+            if (change is null)
+                unreadable.Add(new RefusedMealChangeOutput(entry?.MealId, reason!));
+            else
+                read.Add(change);
+        }
+        foreach (var text in removeMealIds ?? [])
+        {
+            if (Guid.TryParse(text, out var id))
+                removals.Add(id);
+            else
+                unreadable.Add(new RefusedMealChangeOutput(text, UnreadableMealId));
+        }
+        if (unreadable.Count > 0)
+            return WeekPlanUpdateReply.ReplyWithRefusals(unreadable);
+
+        var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+        var updated = await bus.InvokeAsync<Result<WeekPlanUpdate>>(
+            new UpdateWeekPlan(
+                http.HttpContext!.GetCaller(),
+                monday,
+                read,
+                removals,
+                today,
+                confirm
+            ),
+            cancellationToken
+        );
+        if (updated.IsSuccess)
+            return WeekPlanUpdateReply.ReplyWithUpdate(updated.Value, today);
+        return updated.Errors[0] switch
+        {
+            PlannedMealChangesRefused refusal => WeekPlanUpdateReply.ReplyWithRefusals([
+                .. refusal.Refusals.Select(r => WeekPlanUpdateReply.DescribeRefusedMeal(r, monday)),
+            ]),
+            PlannedMealCountInvalid count => McpReply.Error(
+                $"A call names 1 to {count.Max} meals in changes and removeMealIds together. Nothing was changed."
+            ),
+            WeekInvalid => McpReply.Error(OutsideWeeks),
+            var other => McpReply.Error(other.Message),
+        };
+    }
+
+    /// <summary>Reads the ids and the day of one entry, or why they cannot be read.</summary>
+    private static (PlannedMealChange? Change, string? Reason) ReadPlannedMealChange(
+        PlannedMealChangeEntry? entry
+    )
+    {
+        if (entry is null)
+            return (null, "the entry is empty; give a mealId and what to change.");
+        if (!Guid.TryParse(entry.MealId, out var mealId))
+            return (null, UnreadableMealId);
+        DateOnly? day = null;
+        if (entry.Day is not null)
+        {
+            if (!DateOnly.TryParseExact(entry.Day.Trim(), "yyyy-MM-dd", out var parsed))
+                return (null, "day must be a calendar date written yyyy-MM-dd.");
+            day = parsed;
+        }
+        if (entry.EaterIds?.Any(e => !Guid.TryParse(e, out _)) == true)
+            return (null, "an eater id is not an id; use the ids get_week_plan gives.");
+        return (
+            new PlannedMealChange(
+                mealId,
+                day,
+                entry.Scale,
+                entry.EaterIds?.Select(Guid.Parse).ToList(),
+                entry.Note
+            ),
+            null
+        );
     }
 
     [McpServerTool(

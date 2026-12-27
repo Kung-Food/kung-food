@@ -20,16 +20,28 @@ Feature: Connecting Claude
     And I open my shopping list
     Then the shopping list shows "oat milk"
 
-  Scenario: A token made to change the meal plan adds a meal that the plan page then shows
+  Scenario: A token made to add to the meal plan adds a meal that the plan page then shows
     Given "Casey Cook" has created an account and is signed in
     And my household has a recipe "Lentil soup" with the ingredient "lentils" and the step "Simmer."
     When I open my account
-    And I make an access token named "Planning helper" that can change the meal plan
+    And I make an access token named "Planning helper" that can add to the meal plan
     Then asking the MCP server for its tools with the token lists 11 tools
     When I ask the MCP server with the token to plan "Lentil soup" on a Wednesday of next week
     And I open my plan
     And I go to the next week of my plan
     Then "Wednesday" lists the meal "Lentil soup" for everyone
+
+  Scenario: A token made to change planned meals moves a planned meal that the plan page then shows on its new day
+    Given "Casey Cook" has created an account and is signed in
+    And my household has a recipe "Lentil soup" with the ingredient "lentils" and the step "Simmer."
+    When I open my plan
+    And I plan "Lentil soup" on "Wednesday"
+    And I open my account
+    And I make an access token named "Rearranging helper" that can change planned meals
+    Then asking the MCP server for its tools with the token lists 11 tools
+    When I ask the MCP server with the token to move "Lentil soup" to Friday of this week
+    And I open my plan
+    Then "Friday" lists the meal "Lentil soup" for everyone
 
   Scenario: A token made to add and change recipes saves a recipe that the recipe list and the recipe page then show with its assistant source
     Given "Casey Cook" has created an account and is signed in

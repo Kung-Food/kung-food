@@ -348,7 +348,13 @@ public class OAuthOverTheApi
             .IsEquivalentTo(["header"]);
         await Assert
             .That(meta.GetProperty("scopes_supported").EnumerateArray().Select(e => e.GetString()!))
-            .IsEquivalentTo(["shopping:write", "plan:write", "recipes:write", "cooklog:write"]);
+            .IsEquivalentTo([
+                "shopping:write",
+                "plan:write",
+                "plan:edit",
+                "recipes:write",
+                "cooklog:write",
+            ]);
     }
 
     [Test]

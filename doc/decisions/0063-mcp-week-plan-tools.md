@@ -37,3 +37,5 @@ Planning and shopping are different trust. A member may want an assistant to add
 6. A refused call from a token without the permission is a protocol error, not a tool error ([0062](0062-mcp-shopping-list-changes.md)).
 
 Added later: see [ADR 0211](0211-mcp-puts-a-week-on-the-shopping-list.md): a tool puts the week on the shopping list, and each meal says whether it was put on it.
+
+Added later: see [ADR 0212](0212-mcp-changes-planned-meals.md): `update_week_plan` moves, changes and removes planned meals, behind its own permission; `commit_week_plan` still only adds.

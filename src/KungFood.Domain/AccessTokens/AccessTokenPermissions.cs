@@ -9,4 +9,5 @@ public enum AccessTokenPermissions
     ChangeWeekPlan = 2,
     ChangeRecipes = 4,
     ChangeCookLog = 8,
+    ChangePlannedMeals = 16,
 }
