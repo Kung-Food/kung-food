@@ -8,8 +8,8 @@ const judge = (...verdicts: ('Loved' | 'Liked' | 'Tolerated' | 'Refused')[]) =>
   verdicts.map((verdict, at) => ({ eaterId: `${at}`, eaterName: `${at}`, verdict, cookedOn: '2026-11-01' }))
 
 describe('the order in the address', () => {
-  it('is any of the ten words, and nothing else', () => {
-    const words = ['name', 'name-desc', 'newest', 'edited', 'not-cooked', 'cooked', 'liked', 'quickest', 'pantry', 'expiring']
+  it('is any of the eleven words, and nothing else', () => {
+    const words = ['name', 'name-desc', 'newest', 'edited', 'viewed', 'not-cooked', 'cooked', 'liked', 'quickest', 'pantry', 'expiring']
 
     expect(words.map(parseOrderFromAddress)).toEqual(words)
     expect([parseOrderFromAddress('oldest'), parseOrderFromAddress(['name']), parseOrderFromAddress(undefined)]).toEqual([null, null, null])
@@ -45,6 +45,18 @@ describe('sorting the recipes', () => {
 
     expect(sortTitles(list, 'not-cooked')).toEqual(['March', 'May', 'never'])
     expect(sortTitles(list, 'cooked')).toEqual(['May', 'March', 'never'])
+  })
+
+  it('puts the last viewed first and never viewed last, equal ones as they came', () => {
+    const list = [
+      makeItem('never, first'),
+      makeItem('noon', { lastViewedAt: '2026-12-26T12:00:00Z' }),
+      makeItem('later', { lastViewedAt: '2026-12-26T12:00:00.5+00:00' }),
+      makeItem('never, second'),
+      makeItem('also noon', { lastViewedAt: '2026-12-26T12:00:00+00:00' }),
+    ]
+
+    expect(sortTitles(list, 'viewed')).toEqual(['later', 'noon', 'also noon', 'never, first', 'never, second'])
   })
 
   it('adds up the verdicts with the planner’s points, no verdict counting nothing', () => {

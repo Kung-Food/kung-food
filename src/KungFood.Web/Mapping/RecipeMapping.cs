@@ -164,7 +164,8 @@ internal static class RecipeMapping
                 ]
                 : null,
             listing.CookbookIds,
-            UpdatedAt: listing.UpdatedAt
+            UpdatedAt: listing.UpdatedAt,
+            LastViewedAt: listing.LastViewedAt
         );
 
     public static CreateRecipe ToCommand(this NewRecipe request, Domain.Households.Caller caller) =>

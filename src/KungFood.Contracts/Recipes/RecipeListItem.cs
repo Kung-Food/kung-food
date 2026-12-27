@@ -15,6 +15,7 @@ namespace KungFood.Contracts;
 /// <param name="CookbookIds">The household's cookbooks that hold the recipe. Absent when none does, and in a cookbook's list.</param>
 /// <param name="Shared">What the recipe is to the reader. Absent except in another household's cookbook.</param>
 /// <param name="UpdatedAt">When it was last saved; the same as <c>createdAt</c> until the first update. Absent in a cookbook's list.</param>
+/// <param name="LastViewedAt">When the signed-in person last opened the recipe. Absent when they never did, and in a cookbook's list.</param>
 public sealed record RecipeListItem(
     Guid Id,
     string Title,
@@ -35,5 +36,7 @@ public sealed record RecipeListItem(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         SharedRecipeMarksDetail? Shared = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        DateTimeOffset? UpdatedAt = null
+        DateTimeOffset? UpdatedAt = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        DateTimeOffset? LastViewedAt = null
 );

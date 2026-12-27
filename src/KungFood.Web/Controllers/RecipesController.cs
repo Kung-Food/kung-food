@@ -337,6 +337,30 @@ public sealed class RecipesController(IMessageBus bus) : ControllerBase
         return deleted.IsSuccess ? NoContent() : ToRefusal(deleted);
     }
 
+    /// <summary>Records that the signed-in person opened a recipe now.</summary>
+    /// <remarks>Only the person's own list carries the time, as `lastViewedAt`. One time is kept for each recipe, the latest.</remarks>
+    /// <param name="householdId">The household's id.</param>
+    /// <param name="recipeId">The recipe's id.</param>
+    /// <response code="200">The time now stored.</response>
+    /// <response code="401">Nobody is signed in.</response>
+    /// <response code="404">There is no such household, or no such recipe in it.</response>
+    [HttpPut("{recipeId:guid}/view", Name = "RecordRecipeView")]
+    [ProducesResponseType<RecipeViewDetail>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, Problems.ContentType)]
+    public async Task<ActionResult<RecipeViewDetail>> RecordView(
+        Guid householdId,
+        Guid recipeId,
+        CancellationToken cancellationToken
+    )
+    {
+        var recorded = await bus.InvokeAsync<Result<DateTimeOffset>>(
+            new RecordRecipeView(HttpContext.GetCaller(), recipeId),
+            cancellationToken
+        );
+        return recorded.IsSuccess ? Ok(new RecipeViewDetail(recorded.Value)) : ToRefusal(recorded);
+    }
+
     private ActionResult ToRefusal(ResultBase result)
     {
         switch (result.Errors[0])

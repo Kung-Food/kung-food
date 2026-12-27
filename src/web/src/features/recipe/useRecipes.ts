@@ -1,7 +1,7 @@
 import { ref, shallowRef } from 'vue'
 import type { RecipeDetail, RecipeListItem } from '@/api'
 import { recipeFromApi } from './recipeFromApi'
-import { type Failure, type LoadedCopy, toFailure, loadRecipe, loadRecipeList } from './recipeSource'
+import { type Failure, type LoadedCopy, toFailure, loadRecipe, loadRecipeList, recordRecipeView } from './recipeSource'
 import type { Recipe } from './recipeModel'
 
 function useLoaded<T, R>(load: () => Promise<LoadedCopy<T>>, map: (data: T) => R) {
@@ -34,5 +34,16 @@ export const useRecipeList = () => useLoaded<RecipeListItem[], RecipeListItem[]>
 /** The recipe as the API holds it, for the editor. */
 export const useRecipeDetail = (recipeId: string) => useLoaded(() => loadRecipe(recipeId), (detail: RecipeDetail) => detail)
 
-export const useRecipeRead =(recipeId: string) =>
-  useLoaded(() => loadRecipe(recipeId), (detail): Recipe => recipeFromApi(detail))
+/** A recipe as it is shown to be read; one view is recorded for it, once it has come from the server. */
+export function useRecipeRead(recipeId: string) {
+  let recorded = false
+  async function loadAndRecordView() {
+    const loaded = await loadRecipe(recipeId)
+    if (!recorded && !loaded.fromCache) {
+      recorded = true
+      void recordRecipeView(recipeId)
+    }
+    return loaded
+  }
+  return useLoaded(loadAndRecordView, (detail): Recipe => recipeFromApi(detail))
+}
