@@ -16,7 +16,7 @@ It has no built-in chatbot. AI is used in two places:
 
 Kung Food is in active development. Recipes, import, scaling, cook mode, export, the week plan, menus with a timeline for a special day, the shopping list and the MCP server have first versions. The pantry and shared cookbooks are in progress.
 
-The [roadmap](https://github.com/chrisdrobison/kung-food/blob/main/doc/plans/08-roadmap.md) tracks what is built.
+The [roadmap](https://github.com/Kung-Food/kung-food/blob/main/doc/plans/08-roadmap.md) tracks what is built.
 
 ## Principles
 
@@ -27,7 +27,7 @@ The [roadmap](https://github.com/chrisdrobison/kung-food/blob/main/doc/plans/08-
 5. **Low-maintenance pantry.** Pantry items are have, low or out by default; exact stock counts are optional.
 6. **Desktop and mobile.** Each has its own layout.
 
-See [vision and scope](https://github.com/chrisdrobison/kung-food/blob/main/doc/plans/00-vision-and-scope.md) for the background.
+See [vision and scope](https://github.com/Kung-Food/kung-food/blob/main/doc/plans/00-vision-and-scope.md) for the background.
 
 ## Terminology
 
@@ -43,7 +43,7 @@ These terms mean the same thing in the docs and the code.
 | Proposal | A change waiting for a person to accept it. Anything a model suggests arrives this way. |
 | Slice | One area of the system, such as Recipes or Shopping, with its own commands, queries and handlers. |
 
-The full [glossary](https://github.com/chrisdrobison/kung-food/blob/main/doc/GLOSSARY.md) is in the repository.
+The full [glossary](https://github.com/Kung-Food/kung-food/blob/main/doc/GLOSSARY.md) is in the repository.
 
 ## Next steps
 

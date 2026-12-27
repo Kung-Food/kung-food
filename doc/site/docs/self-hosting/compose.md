@@ -5,21 +5,21 @@ description: Start Kung Food on one machine with the compose file from the repos
 
 # Run it with Docker Compose
 
-[`deploy/compose.yaml`](https://github.com/chrisdrobison/kung-food/blob/main/deploy/compose.yaml) runs Postgres, a blob store, the migrator and the API. CI starts it with freshly built images on every change.
+[`deploy/compose.yaml`](https://github.com/Kung-Food/kung-food/blob/main/deploy/compose.yaml) runs Postgres, a blob store, the migrator and the API. CI starts it with freshly built images on every change.
 
 ## 1. Download the files
 
 ```bash
 mkdir kung-food && cd kung-food
-curl -fsSLO https://raw.githubusercontent.com/chrisdrobison/kung-food/main/deploy/compose.yaml
-curl -fsSL -o .env https://raw.githubusercontent.com/chrisdrobison/kung-food/main/deploy/.env.example
+curl -fsSLO https://raw.githubusercontent.com/Kung-Food/kung-food/main/deploy/compose.yaml
+curl -fsSL -o .env https://raw.githubusercontent.com/Kung-Food/kung-food/main/deploy/.env.example
 ```
 
 ## 2. Fill in `.env`
 
 Open `.env` and set:
 
-- `KUNG_FOOD_TAG`: the newest tag from the [releases page](https://github.com/chrisdrobison/kung-food/releases).
+- `KUNG_FOOD_TAG`: the newest tag from the [releases page](https://github.com/Kung-Food/kung-food/releases).
 - `KUNG_FOOD_HOST`: your domain, such as `recipes.example.com`.
 - Each secret: generate with `openssl rand -hex 32`.
 - Optionally, `SMTP_…` for password reset email. See [Email for password reset](../configuration/index.md#example-email-for-password-reset).

@@ -574,7 +574,7 @@ Task("Test-Compose")
         const string tag = "compose-check";
         const string origin = "http://localhost:18080";
         foreach (var reference in PublishImages(tag, "", ""))
-            Run("docker", $"tag {reference} ghcr.io/chrisdrobison/{reference}");
+            Run("docker", $"tag {reference} ghcr.io/kung-food/{reference}");
 
         string Secret() =>
             Convert

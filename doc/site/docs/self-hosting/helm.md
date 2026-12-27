@@ -5,11 +5,11 @@ description: Install Kung Food on a Kubernetes cluster with the Helm chart, with
 
 # Run it on Kubernetes with Helm
 
-The chart in [`deploy/helm/kung-food`](https://github.com/chrisdrobison/kung-food/tree/main/deploy/helm/kung-food) runs the API, the migrator, Postgres and a blob store. CI installs it on [k3s](https://k3s.io) with freshly built images on every change.
+The chart in [`deploy/helm/kung-food`](https://github.com/Kung-Food/kung-food/tree/main/deploy/helm/kung-food) runs the API, the migrator, Postgres and a blob store. CI installs it on [k3s](https://k3s.io) with freshly built images on every change.
 
 :::caution[Early days]
 
-The chart hasn't been run on a public cluster with a real domain and TLS, with a blob store other than its own, or through a restore from a backup. [Open an issue](https://github.com/chrisdrobison/kung-food/issues) if you hit a problem.
+The chart hasn't been run on a public cluster with a real domain and TLS, with a blob store other than its own, or through a restore from a backup. [Open an issue](https://github.com/Kung-Food/kung-food/issues) if you hit a problem.
 
 :::
 
@@ -21,9 +21,7 @@ The chart hasn't been run on a public cluster with a real domain and TLS, with a
 
 ## Installation
 
-The chart is published as `oci://ghcr.io/chrisdrobison/charts/kung-food`, together with the [container images](./index.md#container-images) it runs. Its version is the image tag as three numbers: chart `2026.1221.2` runs the images tagged `2026.12.21.2`. Helm installs the newest version unless you pass `--version`.
-
-The first published chart follows the next release. If Helm can't find it yet, install [from a clone](#from-a-clone).
+The chart is published as `oci://ghcr.io/kung-food/charts/kung-food`, together with the [container images](./index.md#container-images) it runs. Its version is the image tag as three numbers: chart `2026.1221.2` runs the images tagged `2026.12.21.2`. Helm installs the newest version unless you pass `--version`.
 
 ```bash
 kubectl create namespace kung-food
@@ -34,7 +32,7 @@ kubectl create namespace kung-food
 Every value has a default:
 
 ```bash
-helm install kung-food oci://ghcr.io/chrisdrobison/charts/kung-food --namespace kung-food
+helm install kung-food oci://ghcr.io/kung-food/charts/kung-food --namespace kung-food
 kubectl --namespace kung-food rollout status deployment/kung-food
 kubectl --namespace kung-food port-forward service/kung-food 8080:80
 ```
@@ -55,7 +53,7 @@ ingress:
 ```
 
 ```bash
-helm upgrade --install kung-food oci://ghcr.io/chrisdrobison/charts/kung-food \
+helm upgrade --install kung-food oci://ghcr.io/kung-food/charts/kung-food \
   --namespace kung-food --values values.yaml
 ```
 
@@ -74,7 +72,7 @@ The first account becomes the [instance admin](./admin/index.md). See [Create th
 With Git, install the chart in the repository, such as to change it:
 
 ```bash
-git clone --depth 1 https://github.com/chrisdrobison/kung-food.git && cd kung-food
+git clone --depth 1 https://github.com/Kung-Food/kung-food.git && cd kung-food
 helm dependency update deploy/helm/kung-food
 helm upgrade --install kung-food deploy/helm/kung-food --namespace kung-food
 ```
@@ -83,7 +81,7 @@ It may name older images than the ones you run. Set `image.tag` to at least your
 
 ## Values
 
-The commonly changed values. Choose the volume sizes before installing: Kubernetes refuses an upgrade that changes them. [`values.yaml`](https://github.com/chrisdrobison/kung-food/blob/main/deploy/helm/kung-food/values.yaml) lists all of them.
+The commonly changed values. Choose the volume sizes before installing: Kubernetes refuses an upgrade that changes them. [`values.yaml`](https://github.com/Kung-Food/kung-food/blob/main/deploy/helm/kung-food/values.yaml) lists all of them.
 
 | Value | Default | Purpose |
 |---|---|---|
@@ -222,9 +220,11 @@ The `blob-` keys are needed only with `blobstore.enabled`, and the `postgres-` k
 ## Upgrades
 
 1. [Back up](#backups) the database, the blobs and the Secret.
-2. Run `helm upgrade kung-food oci://ghcr.io/chrisdrobison/charts/kung-food --namespace kung-food`, with `--values values.yaml` if you use one. It takes the newest chart and, unless you set `image.tag`, the images made with it.
+2. Run `helm upgrade kung-food oci://ghcr.io/kung-food/charts/kung-food --namespace kung-food`, with `--values values.yaml` if you use one. It takes the newest chart and, unless you set `image.tag`, the images made with it.
 
 The API stops, the new migrator runs, then the new API starts. Migrations can't be rolled back except by restoring a backup, so `helm rollback` to an older image isn't supported.
+
+Chart `2026.1227.6` and earlier came from `oci://ghcr.io/chrisdrobison/charts/kung-food`. Newer charts and images are only under `ghcr.io/kung-food`. If your `values.yaml` sets `image.repository` or `migratorImage.repository`, change those too.
 
 The API always runs as a single replica: SignalR uses in-memory state.
 
@@ -246,7 +246,7 @@ The [`grant-admin` command](./admin/index.md#recovering-admin-access) runs in a 
 
 ```bash
 kubectl --namespace kung-food run grant-admin --rm --stdin --restart=Never \
-  --image=ghcr.io/chrisdrobison/kung-food-migrator:<tag> \
+  --image=ghcr.io/kung-food/kung-food-migrator:<tag> \
   --env="ConnectionStrings__kungfood=Host=kung-food-postgres;Database=kungfood;Username=postgres;Password=$(kubectl --namespace kung-food get secret kung-food-secrets --output jsonpath='{.data.postgres-password}' | base64 --decode)" \
   -- grant-admin ana@example.com
 ```

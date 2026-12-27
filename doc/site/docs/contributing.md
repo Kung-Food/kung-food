@@ -12,7 +12,7 @@ description: Set up Kung Food, run its checks and send a change.
 - [Docker](https://www.docker.com)
 - [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell)
 - [Aspire CLI](https://aspire.dev/get-started/install-cli/)
-- [FVM](https://fvm.app), for the [mobile app](https://github.com/chrisdrobison/kung-food/blob/main/src/mobile/README.md) only; its builds also need a JDK and the Android SDK, or Xcode
+- [FVM](https://fvm.app), for the [mobile app](https://github.com/Kung-Food/kung-food/blob/main/src/mobile/README.md) only; its builds also need a JDK and the Android SDK, or Xcode
 
 Start the system from the repository root:
 
@@ -56,10 +56,10 @@ CI runs only the jobs affected by the changed files. Docs changes from a branch 
 
 ## Project rules
 
-[`CLAUDE.md`](https://github.com/chrisdrobison/kung-food/blob/main/CLAUDE.md) holds the hard rules and commands for AI coding agents working in the repository, and is a useful reference for the project's conventions. The [architecture overview](https://github.com/chrisdrobison/kung-food/blob/main/doc/architecture/README.md) covers the same ground for people.
+[`CLAUDE.md`](https://github.com/Kung-Food/kung-food/blob/main/CLAUDE.md) holds the hard rules and commands for AI coding agents working in the repository, and is a useful reference for the project's conventions. The [architecture overview](https://github.com/Kung-Food/kung-food/blob/main/doc/architecture/README.md) covers the same ground for people.
 
 ## License
 
-Kung Food is licensed under the [GNU Affero General Public License v3.0](https://github.com/chrisdrobison/kung-food/blob/main/LICENSE). If you run a modified version as a network service, the license requires you to offer its source to that service's users.
+Kung Food is licensed under the [GNU Affero General Public License v3.0](https://github.com/Kung-Food/kung-food/blob/main/LICENSE). If you run a modified version as a network service, the license requires you to offer its source to that service's users.
 
-The mobile app in `src/mobile` has one [additional permission](https://github.com/chrisdrobison/kung-food/blob/main/src/mobile/LICENSE.md), for app stores. A contribution to `src/mobile` comes with that permission.
+The mobile app in `src/mobile` has one [additional permission](https://github.com/Kung-Food/kung-food/blob/main/src/mobile/LICENSE.md), for app stores. A contribution to `src/mobile` comes with that permission.
