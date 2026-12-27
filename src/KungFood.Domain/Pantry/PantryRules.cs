@@ -226,7 +226,7 @@ public static class PantryRules
             : ChangeStock(pantry, stockId, s => s with { FoodId = foodId, OwnName = null });
     }
 
-    /// <summary>Turns an own item into a catalogue food in another location, last there, as one change judged on that location.</summary>
+    /// <summary>Turns an own item into a catalogue food in another location, as one change judged on that location.</summary>
     public static PantryChange LinkAndMoveStock(
         HouseholdPantry pantry,
         Guid stockId,

@@ -416,7 +416,7 @@ public class McpThePantryOverTheApi
         await Assert
             .That(answer.Text)
             .Contains(
-                $"Fridge already lists Spinach (out, id {there.Id}); if they are the same thing, first set that item to what this one says, then remove this one."
+                $"Fridge already lists Spinach (out, id {there.Id}); if they are the same thing, ask how much there is now, set that item to it, then remove this one."
             )
             .And.DoesNotContain("foodId");
         var result = answer.Structured.GetProperty("results")[0];

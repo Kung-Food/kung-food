@@ -67,7 +67,7 @@ internal static class PantryUpdateReply
                 : null;
         if (outcome.LooksLikeThere is { } there)
             message +=
-                $" {outcome.Item!.Location} already lists {outcome.LooksLike!.Name} ({PantryReply.FormatDetails(PantryReply.BuildItem(there, outcome.LooksLike.Name))}, id {there.Id}); if they are the same thing, first set that item to what this one says, then remove this one.";
+                $" {outcome.Item!.Location} already lists {outcome.LooksLike!.Name} ({PantryReply.FormatDetails(PantryReply.BuildItem(there, outcome.LooksLike.Name))}, id {there.Id}); if they are the same thing, ask how much there is now, set that item to it, then remove this one.";
         else if (looksLike is not null)
             message +=
                 $" The catalogue has {looksLike.Name} (foodId {looksLike.FoodId}); to link this item to it, set the item with that foodId.";

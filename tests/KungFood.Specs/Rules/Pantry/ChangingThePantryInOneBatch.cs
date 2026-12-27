@@ -391,6 +391,32 @@ public class ChangingThePantryInOneBatch
     }
 
     [Test]
+    public async Task An_own_item_is_not_linked_and_moved_to_where_the_food_already_is()
+    {
+        var made = Apply(
+            Add("spinach", "Fridge"),
+            Add("organic spinach", "Cupboard", state: "low", amount: "500 g", useBy: "2026-12-18")
+        );
+        var own = made.Outcomes[1].Item!.Stock;
+        PantryBatchResult ApplyLink(string location) =>
+            PantryBatch.Apply(
+                made.Pantry,
+                [Set(own.Id, foodId: "spinach", location: location)],
+                Catalogue,
+                Guid.NewGuid
+            );
+
+        var refused = ApplyLink("Fridge");
+        var stays = ApplyLink("Cupboard");
+
+        await Assert.That(refused.Outcomes[0].Refusal).IsEqualTo(PantryBatchRefusal.AlreadyThere);
+        await Assert.That(refused.Pantry).IsEqualTo(made.Pantry);
+        await Assert
+            .That(stays.Pantry.Locations.SelectMany(l => l.Stock).Where(s => s.Id == own.Id))
+            .IsEquivalentTo([own with { FoodId = "spinach", OwnName = null }]);
+    }
+
+    [Test]
     public async Task The_offered_food_is_known_to_be_there_as_the_whole_batch_leaves_the_location()
     {
         var there = Apply(Add("organic spinach", "Fridge"), Add("spinach", "Fridge"));
