@@ -751,10 +751,7 @@ public static class PlanningHandlers
                 ? null
                 : await pantry.GetAsync(householdId, cancellationToken);
         var onHand = stocked is null ? null : PantryRules.FindOnHandFoods(stocked);
-        CandidateRecipe[] known =
-        [
-            .. listed.Select(r => new CandidateRecipe(r.Id, r.Title, r.TotalMinutes, r.Tags)),
-        ];
+        CandidateRecipe[] known = [.. listed.Select(CandidateRecipe.CreateFromListing)];
 
         var faulty = PlanCheck
             .Check(
@@ -838,7 +835,7 @@ public static class PlanningHandlers
             return Result.Fail<WeekPlanView>(new ProposalPicksInvalid(picks));
 
         var listed = (await recipes.ListAsync(householdId, cancellationToken: cancellationToken))
-            .Select(r => new CandidateRecipe(r.Id, r.Title, r.TotalMinutes))
+            .Select(CandidateRecipe.CreateFromListing)
             .ToList();
         var titles = listed.ToDictionary(r => r.Id, r => r.Title);
         var roster = await ReadRosterAsync(householdId, households, eaters, cancellationToken);
@@ -982,7 +979,7 @@ public static class PlanningHandlers
             );
 
         var listed = (await recipes.ListAsync(householdId, cancellationToken: cancellationToken))
-            .Select(r => new CandidateRecipe(r.Id, r.Title, r.TotalMinutes))
+            .Select(CandidateRecipe.CreateFromListing)
             .ToList();
         var roster = await ReadRosterAsync(householdId, households, eaters, cancellationToken);
         List<PlanCheckMeal> meals = [];

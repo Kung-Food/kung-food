@@ -172,6 +172,31 @@ public class CheckingAPlan
     }
 
     [Test]
+    public async Task Checking_a_plan_warns_of_prep_and_cook_time_over_the_days_limit_when_there_is_no_total()
+    {
+        var sam = await App.CreateHouseholdAsync();
+        var bake = await App.CreateRecipeWithTimesAsync(
+            sam,
+            "Bake",
+            new RecipeFactsInput(PrepMinutes: 20, CookMinutes: 40)
+        );
+
+        var checkedPlan = (
+            await Check(
+                sam,
+                [new ProposalPick(GetDay(1), bake.Id)],
+                new PlanDayBudget(GetDay(1), 30)
+            )
+        ).Value;
+
+        var fault = checkedPlan.Single().Faults.Single();
+        await Assert.That(fault.Blocking).IsFalse();
+        await Assert.That(fault.Fault.Kind).IsEqualTo(NightFaultKind.OverTime);
+        await Assert.That(fault.Fault.Minutes).IsEqualTo(60);
+        await Assert.That(fault.Fault.BudgetMinutes).IsEqualTo(30);
+    }
+
+    [Test]
     public async Task Checking_a_plan_with_a_recipe_the_household_lacks_or_a_limit_out_of_range_is_refused()
     {
         var sam = await App.CreateHouseholdAsync();

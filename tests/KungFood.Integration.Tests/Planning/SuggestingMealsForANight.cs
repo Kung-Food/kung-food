@@ -1,6 +1,7 @@
 using FluentResults;
 using KungFood.Application.Eaters;
 using KungFood.Application.Planning;
+using KungFood.Application.Recipes;
 using KungFood.Domain.CookLog;
 using KungFood.Domain.Eaters;
 using KungFood.Domain.Households;
@@ -62,6 +63,34 @@ public class SuggestingMealsForANight
         await Assert.That(open.Pick).IsNotNull();
         await Assert.That(open.BudgetMinutes).IsNull();
         await Assert.That(open.Eaters.Select(e => e.Id)).IsEquivalentTo([robin.Id]);
+    }
+
+    [Test]
+    public async Task A_recipe_with_no_total_time_is_held_to_a_nights_limit_by_its_prep_and_cook_time()
+    {
+        var sam = await App.CreateHouseholdAsync();
+        await App.CreateRecipeWithTimesAsync(
+            sam,
+            "Aa bake",
+            new RecipeFactsInput(PrepMinutes: 20, CookMinutes: 40)
+        );
+        await App.CreateRecipeWithTimesAsync(
+            sam,
+            "Bb eggs",
+            new RecipeFactsInput(PrepMinutes: 10, CookMinutes: 15)
+        );
+        await App.CreateRecipeWithTimesAsync(
+            sam,
+            "Cc rested dough",
+            new RecipeFactsInput(TotalMinutes: 90, PrepMinutes: 10, CookMinutes: 15)
+        );
+
+        var night = (
+            await Propose(sam, [GetDay(1)], new ProposalNightInput(GetDay(1), null, 30))
+        ).Value.Days.Single();
+
+        await Assert.That(GetTitles(night)).IsEquivalentTo(["Bb eggs"]);
+        await Assert.That(night.Pick!.Reasons).Contains("Ready in 25 minutes");
     }
 
     [Test]

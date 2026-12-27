@@ -4,7 +4,7 @@ namespace KungFood.Web.Mcp.Outputs;
 /// <param name="Blocking">True for an allergy, which commit_week_plan refuses; false for a warning.</param>
 /// <param name="EaterId">The eater it is about, for every kind but over-time.</param>
 /// <param name="Food">The food, for an allergy or an avoided food.</param>
-/// <param name="Minutes">The recipe's total time, for over-time.</param>
+/// <param name="Minutes">The recipe's time, for over-time: its total, or prep plus cook.</param>
 /// <param name="LimitMinutes">The day's limit, for over-time.</param>
 /// <param name="Message">The same fault in a sentence.</param>
 internal sealed record PlanFaultOutput(

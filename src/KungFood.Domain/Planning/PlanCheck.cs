@@ -27,7 +27,7 @@ public static class PlanCheck
                         meal.Eaters,
                         budgets.TryGetValue(meal.Day, out var budget) ? budget : null,
                         facts.FoodsByRecipe.TryGetValue(recipe.Id, out var foods) ? foods : [],
-                        recipe.TotalMinutes,
+                        recipe.Minutes,
                         [
                             .. facts.Verdicts.Where(v =>
                                 v.RecipeId == recipe.Id && meal.Eaters.Any(e => e.Id == v.EaterId)

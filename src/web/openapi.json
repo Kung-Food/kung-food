@@ -23573,7 +23573,7 @@
               "integer",
               "string"
             ],
-            "description": "The most minutes a recipe may take, 5 to 600; leave out for no limit. A recipe with no total time passes it but ranks lower.",
+            "description": "The most minutes a recipe may take, 5 to 600; leave out for no limit. A recipe\u0027s time is its total or, with none, prep plus cook when both are given; one with no time passes the limit but ranks lower.",
             "format": "int32"
           }
         },

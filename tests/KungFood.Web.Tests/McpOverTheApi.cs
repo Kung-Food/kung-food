@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Text.Json;
 using FluentResults;
 using KungFood.Application.AccessTokens;
 using KungFood.Application.Planning;
@@ -13,6 +14,7 @@ using KungFood.Domain.Planning;
 using KungFood.Domain.Recipes;
 using KungFood.Domain.Shopping;
 using KungFood.Kitchen;
+using TUnit.Assertions.Enums;
 
 namespace KungFood.Web.Tests;
 
@@ -45,6 +47,12 @@ public class McpOverTheApi
 
     private static RecipeListing CreateRecipeListing(string title, params string[] tags) =>
         new(Guid.NewGuid(), title, McpRecipeFixtures.Day, Tags: tags);
+
+    private static IEnumerable<string> ReadTitles(McpAnswer answer) =>
+        answer
+            .Structured.GetProperty("recipes")
+            .EnumerateArray()
+            .Select(r => r.GetProperty("title").GetString()!);
 
     private static PlannedMealView CreateMealView(
         DateOnly day,
@@ -216,6 +224,86 @@ public class McpOverTheApi
         await Assert.That(asked[1].Tags).IsNull();
         await Assert.That(desserts.Structured.GetProperty("count").GetInt32()).IsEqualTo(2);
         await Assert.That(one.Structured.GetProperty("count").GetInt32()).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Search_answers_in_pages_that_say_how_many_recipes_there_are_and_where_the_next_page_starts()
+    {
+        using var site = new McpSite();
+        var token = site.IssueToken();
+        site.Answer<ListRecipes>(
+            Result.Ok(
+                CreateListings(
+                    CreateRecipeListing("Apple pie"),
+                    CreateRecipeListing("Banana bread"),
+                    CreateRecipeListing("Carrot cake")
+                )
+            )
+        );
+
+        var first = await site.CallAsync(token, "search_recipes", new { limit = 2 });
+        var last = await site.CallAsync(token, "search_recipes", new { limit = 2, offset = 2 });
+        var past = await site.CallAsync(token, "search_recipes", new { offset = 3 });
+
+        await Assert
+            .That(ReadTitles(first))
+            .IsEquivalentTo(["Apple pie", "Banana bread"], CollectionOrdering.Matching);
+        await Assert.That(first.Structured.GetProperty("count").GetInt32()).IsEqualTo(2);
+        await Assert.That(first.Structured.GetProperty("total").GetInt32()).IsEqualTo(3);
+        await Assert.That(first.Structured.GetProperty("nextOffset").GetInt32()).IsEqualTo(2);
+        await Assert.That(first.Text).Contains("Recipes 1 to 2 of 3:");
+        await Assert.That(first.Text).Contains("offset 2");
+        await Assert.That(ReadTitles(last)).IsEquivalentTo(["Carrot cake"]);
+        await Assert.That(last.Text).Contains("3. Carrot cake");
+        await Assert
+            .That(last.Structured.GetProperty("nextOffset").ValueKind)
+            .IsEqualTo(JsonValueKind.Null);
+        await Assert.That(ReadTitles(past)).IsEmpty();
+        await Assert.That(past.Structured.GetProperty("count").GetInt32()).IsEqualTo(0);
+        await Assert
+            .That(past.Structured.GetProperty("nextOffset").ValueKind)
+            .IsEqualTo(JsonValueKind.Null);
+        await Assert.That(past.Structured.GetProperty("total").GetInt32()).IsEqualTo(3);
+        await Assert.That(past.Text).Contains("No more recipes: there are 3.");
+    }
+
+    [Test]
+    public async Task Search_gives_each_recipe_the_time_the_recipe_list_shows()
+    {
+        using var site = new McpSite();
+        var token = site.IssueToken();
+        site.Answer<ListRecipes>(
+            Result.Ok(
+                CreateListings(
+                    CreateRecipeListing("Bake") with
+                    {
+                        PrepMinutes = 20,
+                        CookMinutes = 40,
+                    },
+                    CreateRecipeListing("Untimed")
+                )
+            )
+        );
+
+        var answer = await site.CallAsync(token, "search_recipes");
+
+        var hits = answer.Structured.GetProperty("recipes");
+        await Assert.That(hits[0].GetProperty("minutes").GetInt32()).IsEqualTo(60);
+        await Assert.That(hits[1].GetProperty("minutes").ValueKind).IsEqualTo(JsonValueKind.Null);
+        await Assert.That(answer.Text).Contains("; 60 min");
+    }
+
+    [Test]
+    public async Task A_negative_offset_is_a_tool_error_and_asks_for_nothing()
+    {
+        using var site = new McpSite();
+        var token = site.IssueToken();
+
+        var answer = await site.CallAsync(token, "search_recipes", new { offset = -1 });
+
+        await Assert.That(answer.IsToolError).IsTrue();
+        await Assert.That(answer.Text).Contains("offset");
+        await Assert.That(site.FindSent<ListRecipes>()).IsEmpty();
     }
 
     [Test]

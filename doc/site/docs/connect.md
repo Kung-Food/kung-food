@@ -70,7 +70,7 @@ Every connection and token has read access. Write permissions are fixed when the
 
 | Tool | Description | Permission |
 |---|---|---|
-| `search_recipes` | Finds recipes by title, ingredients, notes, steps or tags, optionally in one cookbook. | — |
+| `search_recipes` | Finds recipes by title, ingredients, notes, steps or tags, optionally in one cookbook, with their times. Answers up to 50 at a time and says how many there are. | — |
 | `get_recipe` | Reads a recipe at an exact scale, number of servings or units. | — |
 | `list_cookbooks` | Lists the household's cookbooks. | — |
 | `get_cookbook` | Reads a cookbook's recipes in its order. | — |
