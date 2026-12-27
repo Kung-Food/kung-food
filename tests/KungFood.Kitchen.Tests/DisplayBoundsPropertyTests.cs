@@ -8,7 +8,19 @@ public class DisplayBoundsPropertyTests
     private static readonly Rational Eighth = new(1, 8);
     private static readonly Rational Quarter = new(1, 4);
     private static readonly Rational Half = new(1, 2);
-    private static readonly Rational ThreeQuarters = new(3, 4);
+    private static readonly Rational[] PartsOfOne =
+    [
+        new(1, 8),
+        new(1, 4),
+        new(1, 3),
+        new(3, 8),
+        new(1, 2),
+        new(5, 8),
+        new(2, 3),
+        new(3, 4),
+        new(7, 8),
+        1,
+    ];
 
     [Test]
     public void Us_volumes_are_within_tolerance_or_use_a_named_fallback_with_its_own_bound()
@@ -46,7 +58,7 @@ public class DisplayBoundsPropertyTests
     }
 
     [Test]
-    public void Counts_are_the_nearest_half_unless_they_are_a_quarter_or_three_quarters_and_never_zero_for_a_nonzero_amount()
+    public void Counts_are_the_nearest_eighth_or_third_under_one_and_the_nearest_half_from_one_and_never_zero_for_a_nonzero_amount()
     {
         KitchenGenerators
             .GenerateScenarios(u => u is null)
@@ -245,11 +257,12 @@ public class DisplayBoundsPropertyTests
             return IsZero(shown, null);
         }
         var rounded =
-            x <= Quarter ? d == Quarter
-            : x == ThreeQuarters ? d == ThreeQuarters
-            : (d * 2).Denominator.IsOne && GetAbsoluteValue(d - x) <= Quarter;
+            x < Rational.One
+                ? PartsOfOne.Contains(d)
+                    && PartsOfOne.All(part => GetAbsoluteValue(d - x) <= GetAbsoluteValue(part - x))
+                : (d * 2).Denominator.IsOne && GetAbsoluteValue(d - x) <= Quarter;
         return shown.Terms is [{ Unit: null }] && rounded && shown.IsExact == (d == x)
             ? null
-            : "a count is a quarter up to a quarter, three quarters when exactly that, and otherwise the nearest half";
+            : "a count is the nearest eighth or third under one, and otherwise the nearest half";
     }
 }

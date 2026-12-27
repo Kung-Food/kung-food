@@ -96,7 +96,7 @@ The test is: build the quantity from `input`, multiply it by `scale`, display it
 - A metric view of a volume under 1 tbsp (14.787 mL, exclusive) shows teaspoons, whatever unit the volume is stored in, with the US teaspoon rounding and no tablespoon or cup terms. See the `view-tsp-*`, `view-tbsp-*` and `mlv-*tsp*`, `mlv-14*` rows. From 1 tbsp up, metric steps follow the plan: mL 1 to 30, 5 to 100, 10 to 250, 25 above; g 1 to 10, 5 to 100, 10 to 500, 25 above. The band comes from the exact amount, the value rounds to the nearest step with halves up, and a rounded value of 1000 or more switches to L or kg (so 1000 mL shows as `1 L`). See the `*-band-edge` rows.
 - Litres and kilograms keep the same 25 step, so they can print `1.025 L`.
 - US weight: ¼ oz steps under 1 oz, ½ oz steps from 1 oz to 1 lb, whole ounces from 1 lb. Amounts on a quarter pound, and exact thirds of a pound, show in pounds (`¾ lb`, `⅓ lb`, `1⅓ lb`) whatever unit they were written in. Otherwise under a pound shows ounces and above shows `1 lb + 5 oz`. Under 1/8 oz is a pinch.
-- Counts of exactly ¼ or ¾ show as they are, and a nonzero count under ¼ shows ¼. Others round to the nearest half, halves up. A count that rounding changes is marked not exact. See the `count-*` rows.
+- Counts under 1 round to the nearest eighth or third, never to zero for a nonzero amount, so ⅛, ⅓ and ¾ show as they are. Counts from 1 round to the nearest half. Halfway rounds up. A count that rounding changes is marked not exact. See the `count-*` rows.
 
 ## Shopping rows
 
