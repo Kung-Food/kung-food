@@ -6,6 +6,7 @@ describe('formatFactor', () => {
   it.each([
     [3n, 2n, '1½×'],
     [3n, 4n, '¾×'],
+    [2n, 3n, '⅔×'],
     [2n, 1n, '2×'],
     [23n, 15n, 'about 1½× (23/15)'],
     [99n, 98n, 'about 1× (99/98)'],
@@ -20,7 +21,9 @@ describe('formatFactor', () => {
 describe('formatServingsInput', () => {
   it.each([
     [1n, 4n, '0.25'],
-    [1n, 3n, '0.5'],
+    [1n, 3n, '0.333'],
+    [2n, 3n, '0.667'],
+    [7n, 8n, '0.875'],
     [3n, 4n, '0.75'],
     [5n, 2n, '2.5'],
     [6n, 1n, '6'],
