@@ -7,7 +7,7 @@ import { formatMinutes } from '@/features/recipe/servings'
 import AppButton from '@/ui/AppButton.vue'
 import AppToggleChip from '@/ui/AppToggleChip.vue'
 import MealPicture from './MealPicture.vue'
-import { describeShelfFit, type ShelfChip } from './planShelf'
+import { describeShelfFit, listShelfChips, type ShelfChip } from './planShelf'
 
 const props = defineProps<{
   /** The cards, in their order. */
@@ -23,14 +23,7 @@ const props = defineProps<{
 const chip = defineModel<ShelfChip>('chip', { required: true })
 const emit = defineEmits<{ press: [recipe: RecipeListItem, byKeyboard: boolean]; dragStart: [recipe: RecipeListItem]; dragEnd: [] }>()
 
-const chips = computed(() => {
-  const all: { value: ShelfChip; label: string }[] = [
-    { value: 'all', label: 'All' },
-    { value: 'have', label: 'Have it all' },
-    { value: 'quick', label: '30 min or less' },
-  ]
-  return all.filter((each) => each.value !== 'have' || props.fits !== null)
-})
+const chips = computed(() => listShelfChips(props.fits))
 
 const describeFit = (id: string) => describeShelfFit(props.fits?.get(id))
 

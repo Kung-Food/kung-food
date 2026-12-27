@@ -231,8 +231,10 @@ describe('planning leftovers from Add a meal', () => {
     day(app, monday).querySelector<HTMLButtonElement>('[data-plan-add]')!.click()
     await vi.waitFor(() => expect(findDialog()!.querySelector('[data-plan-add-eating-out]')).not.toBeNull())
 
-    expect(findDialog()!.querySelector('[data-plan-add-leftovers]')).toBeNull()
-    expect(readText(inDialog('[data-plan-leftovers-hint]'))).toBe('Leftovers can be planned for a meal earlier in the same week.')
+    expect((inDialog('[data-plan-add-leftovers]') as HTMLButtonElement).disabled).toBe(true)
+    inDialog('[data-plan-leftovers-why]').click()
+    await vi.waitFor(() => expect(readText(document.querySelector('[data-info-content]'))).toBe('Leftovers can be planned for a meal earlier in the same week.'))
+    app.unmount()
   })
 
   it('offers a recipe meal planned on the same day', async () => {
@@ -242,7 +244,7 @@ describe('planning leftovers from Add a meal', () => {
 
     day(app, tuesday).querySelector<HTMLButtonElement>('[data-plan-add]')!.click()
 
-    await vi.waitFor(() => expect(findDialog()!.querySelector('[data-plan-add-leftovers]')).not.toBeNull())
+    await vi.waitFor(() => expect(findDialog()?.querySelector<HTMLButtonElement>('[data-plan-add-leftovers]')?.disabled).toBe(false))
   })
 })
 

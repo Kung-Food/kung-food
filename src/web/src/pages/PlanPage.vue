@@ -9,7 +9,7 @@ import { useOnline } from '@/features/export/useOnline'
 import { useRecipeFits } from '@/features/pantry/useRecipeFits'
 import LeftoversGoDialog from '@/features/planning/LeftoversGoDialog.vue'
 import { createMealSwaps } from '@/features/planning/mealSwaps'
-import PlanAddDialog from '@/features/planning/PlanAddDialog.vue'
+import PlanAddPanel from '@/features/planning/PlanAddPanel.vue'
 import PlanDay from '@/features/planning/PlanDay.vue'
 import PlanDinnerPanel from '@/features/planning/PlanDinnerPanel.vue'
 import PlanHeld from '@/features/planning/PlanHeld.vue'
@@ -113,15 +113,21 @@ const { fits } = useRecipeFits(ref(true))
 const people = computed(() => listPeople(recipes.value))
 const chooseTone = (eaterId: string) => chooseToneAfter(people.value, (week.value?.eaters ?? []).map((eater) => eater.id), eaterId)
 
-async function addRecipe(recipe: RecipeListItem, day: string) {
+/** Plans a meal, with an Undo that removes it; answers with the meal, or null when it was not kept. */
+async function addWithUndo(meal: NewPlannedMeal) {
   problem.value = null
-  const added = await plan.addAndFind({ day, kind: 'Recipe', recipeId: recipe.id })
-  if (!added) return
+  const added = await plan.addAndFind(meal)
+  if (!added) return null
   toast.offerUndo(
-    `${recipe.title} is planned for ${formatWeekdayNumber(day)}.`,
-    takeBack(() => planning.removeMeal(getMonday(day), added.id)),
+    `${getMealName(added)} is planned for ${formatWeekdayNumber(meal.day)}.`,
+    takeBack(() => planning.removeMeal(getMonday(meal.day), added.id)),
   )
-  await focusMeal(added.id)
+  return added
+}
+
+async function addRecipe(recipe: RecipeListItem, day: string) {
+  const added = await addWithUndo({ day, kind: 'Recipe', recipeId: recipe.id })
+  if (added) await focusMeal(added.id)
 }
 
 const swapAsked = shallowRef<{ recipe: RecipeListItem; old: PlannedMealDetail } | null>(null)
@@ -206,7 +212,10 @@ const shelf = computed(() => listShelf(recipes.value, planned.value, fits.value,
 const over = computed(() => !!week.value && getSuggestDisabledReason(week.value, today.value) !== null)
 const shelfShown = computed(() => status.value === 'ready' && !offline.value && !over.value && recipeList.status.value === 'ready')
 
-// One panel at a time: the meal's or Suggest a dinner.
+// One panel at a time: the meal's, Suggest a dinner, Add a meal or the shopping.
+const adding = ref<string | null>(null)
+/** The day last added to, which the panel's closing sends focus back to. */
+let addedTo = ''
 const shownId = ref<string | null>(null)
 const dinnerOpen = ref(false)
 const shownDay = ref('')
@@ -232,6 +241,7 @@ const draft = useMealDraft(() => shownMeal.value, saveMeal)
 watch(dinnerOpen, (now) => !now && void draft.flush())
 
 function openDinner(meal: PlannedMealDetail) {
+  adding.value = null
   suggestOpen.value = false
   shownId.value = meal.id
   shownDay.value = meal.day
@@ -239,7 +249,17 @@ function openDinner(meal: PlannedMealDetail) {
   dinnerOpen.value = true
 }
 
+function openAdd(day: string) {
+  dinnerOpen.value = false
+  suggestOpen.value = false
+  shopOpen.value = false
+  problem.value = null
+  addedTo = day
+  adding.value = day
+}
+
 function openSuggest() {
+  adding.value = null
   dinnerOpen.value = false
   shopOpen.value = false
   problem.value = null
@@ -253,6 +273,10 @@ watch(shownMeal, (meal) => {
 })
 
 const focusAfterDinner = () => (shownId.value ? findMealButton(shownId.value) : null) ?? findAddButton(shownDay.value)
+const focusAfterAdd = () => {
+  const button = findAddButton(addedTo)
+  return button?.matches(':disabled') ? heading.value : button
+}
 const focusAfterSuggest = () => root.value?.querySelector<HTMLElement>('[data-plan-suggest]')
 
 const recording = shallowRef<PlannedMealDetail | null>(null)
@@ -260,6 +284,7 @@ const recording = shallowRef<PlannedMealDetail | null>(null)
 function recordMeal(meal: PlannedMealDetail) {
   shownId.value = meal.id
   shownDay.value = meal.day
+  adding.value = null
   dinnerOpen.value = false
   recording.value = meal
 }
@@ -269,7 +294,6 @@ async function skipRecorded() {
 }
 
 const moving = shallowRef<PlannedMealDetail | null>(null)
-const adding = ref<string | null>(null)
 const leftovers = ref<{ day?: string; source?: PlannedMealDetail } | null>(null)
 const removing = shallowRef<PlannedMealDetail | null>(null)
 
@@ -310,6 +334,12 @@ async function addMeal(meal: NewPlannedMeal) {
   return !!kept
 }
 
+async function addChosen(meal: NewPlannedMeal) {
+  const added = await addWithUndo(meal)
+  if (added && (adding.value ?? meal.day) === meal.day) await focusAdd(meal.day)
+  return !!added
+}
+
 /** Plans what the Suggest panel chose, with an Undo that removes it. */
 async function addPicks(picks: ProposalPickRequest[], words: string) {
   problem.value = null
@@ -345,13 +375,14 @@ const { list: shownList, count: toBuyCount, marked } = weekShopping
 const addsWords = computed(() => (weekShopping.adds.value === null ? null : formatAddsWords(weekShopping.adds.value)))
 const putOnWords = computed(() => (weekShopping.toPutOn.value > 0 ? formatPutOnWords(weekShopping.toPutOn.value) : null))
 const strip = computed(() => (shownList.value ? { line: addsWords.value ?? putOnWords.value, count: toBuyCount.value } : null))
-const columnShown = computed(() => wide.value && status.value === 'ready' && !dinnerOpen.value && !suggestOpen.value && !shopOpen.value)
+const columnShown = computed(() => wide.value && status.value === 'ready' && !dinnerOpen.value && !suggestOpen.value && !shopOpen.value && !adding.value)
 
 /** What opened the shopping panel, for focus to go back to. */
 let shopFrom: 'header' | 'column' | 'row' | 'menu' = 'header'
 
 function openShop(from: typeof shopFrom) {
   shopFrom = from
+  adding.value = null
   dinnerOpen.value = false
   suggestOpen.value = false
   problem.value = null
@@ -393,6 +424,7 @@ async function loadPrevious() {
 }
 
 watch(monday, () => {
+  adding.value = null
   dinnerOpen.value = false
   suggestOpen.value = false
   suggestShown.value = false
@@ -556,7 +588,7 @@ const menuItems = computed<MenuItem[]>(() => {
                 :draggable="mouse && !offline"
                 :placing="placing"
                 :choose-tone="chooseTone"
-                @add="((problem = null), (adding = day))"
+                @add="openAdd(day)"
                 @open="openDinner"
                 @record="recordMeal"
               />
@@ -682,12 +714,16 @@ const menuItems = computed<MenuItem[]>(() => {
       />
 
       <CalendarFeedDialog v-if="feedOpen" v-model:open="feedOpen" />
-      <PlanAddDialog
+      <PlanAddPanel
         v-if="adding"
         :open="true"
+        beside
         :day="adding"
         :meals="week?.meals ?? []"
-        :add="addMeal"
+        :fits="fits"
+        :online="!offline"
+        :add="addChosen"
+        :focus-after-close="focusAfterAdd"
         @leftovers="((problem = null), (leftovers = { day: adding! }), (adding = null))"
         @update:open="(now) => !now && (adding = null)"
       />

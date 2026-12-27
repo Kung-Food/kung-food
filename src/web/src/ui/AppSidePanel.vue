@@ -13,9 +13,13 @@ const props = defineProps<{
   descriptionTone?: 'bad' | 'caution' | 'muted'
   /** From 80rem the panel stands beside the page, which makes room for it and stays in use. */
   beside?: boolean
+  /** As a sheet it keeps its full height however little it holds, so a list that narrows does not move it. */
+  tall?: boolean
   portal?: string
   /** Names what the panel shows; when it changes, the panel starts at the top again. */
   contentKey?: string
+  /** Where focus goes when the panel opens, instead of to its first control; return nothing to use the default. */
+  focusOnOpen?: () => HTMLElement | null | undefined
   /** Where focus goes when the panel closes, instead of back to what opened it; return nothing to use the default. */
   focusAfterClose?: () => Pick<HTMLElement, 'focus'> | null | undefined
 }>()
@@ -60,11 +64,20 @@ function returnFocus(event: Event) {
   target.focus()
 }
 
+/** Puts focus where the panel's owner asks when it opens. */
+function placeFocus(event: Event) {
+  const target = props.focusOnOpen?.()
+  if (!target) return
+  event.preventDefault()
+  target.focus()
+}
+
 const descriptionTones = { bad: 'font-semibold text-tone-bad-ink', caution: 'font-semibold text-tone-caution-ink', muted: 'text-ink-muted' }
 
 const slots = useSlots()
 
 const content = computed(() => ({
+  onOpenAutoFocus: placeFocus,
   onCloseAutoFocus: returnFocus,
   onInteractOutside: (event: Event) => {
     if (standsBeside.value) event.preventDefault()
@@ -81,7 +94,7 @@ const ui = computed(() => ({
     'divide-y-0',
     desktop.value
       ? 'w-110 max-w-none sm:max-w-none sm:ring-0 shadow-[-18px_0_50px_rgb(19_26_22/0.22)] sm:shadow-[-18px_0_50px_rgb(19_26_22/0.22)]'
-      : 'mx-auto max-h-[90dvh] max-w-xl rounded-t-[1.125rem]',
+      : `mx-auto max-h-[90dvh] max-w-xl rounded-t-[1.125rem] ${props.tall ? 'h-[90dvh]' : ''}`,
     standsBeside.value ? 'xl:w-88 xl:border-l xl:border-line xl:shadow-none sm:xl:shadow-none' : '',
   ].join(' '),
   header: [
@@ -94,7 +107,9 @@ const ui = computed(() => ({
   close: slots.picture
     ? 'absolute! top-3! end-3! z-10 size-11 justify-center rounded-full bg-surface text-ink shadow-md hover:bg-tint'
     : 'kf-hit relative! top-auto! end-auto! min-h-(--kf-control-sm) min-w-(--kf-control-sm) shrink-0 justify-center',
-  body: 'p-0 px-5 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-0 sm:px-5 sm:pt-1 sm:pb-[max(1.25rem,env(safe-area-inset-bottom))]',
+  body: slots.bar
+    ? 'flex min-h-0 flex-col overflow-hidden p-0 sm:p-0'
+    : 'p-0 px-5 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-0 sm:px-5 sm:pt-1 sm:pb-[max(1.25rem,env(safe-area-inset-bottom))]',
   footer: 'flex-wrap justify-end gap-2 border-t border-line p-0 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-0 sm:px-5 sm:pt-3 sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]',
 }))
 
@@ -121,8 +136,19 @@ const stripFooter = 'flex-col items-stretch gap-0 p-0 sm:p-0'
       <slot name="actions" />
     </template>
     <template #body>
-      <span ref="top" hidden />
-      <slot />
+      <template v-if="$slots.bar">
+        <div class="shrink-0 border-b border-line px-5 pt-1 pb-3">
+          <slot name="bar" />
+        </div>
+        <div class="min-h-0 flex-1 overflow-y-auto px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]" data-panel-scroll>
+          <span ref="top" hidden />
+          <slot />
+        </div>
+      </template>
+      <template v-else>
+        <span ref="top" hidden />
+        <slot />
+      </template>
     </template>
     <template v-if="$slots.foot || $slots.strip" #footer>
       <template v-if="$slots.strip">

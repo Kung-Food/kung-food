@@ -16,22 +16,37 @@ function matchesChip(recipe: RecipeListItem, chip: ShelfChip, fits: Fits) {
   return true
 }
 
-/** The recipes the open week does not hold: refused ones last, then the fewest things to buy, then the longest since cooked, never cooked first. */
-export function listShelf(recipes: readonly RecipeListItem[], planned: ReadonlySet<string>, fits: Fits, chip: ShelfChip): RecipeListItem[] {
+/** The chips that narrow the recipes; "Have it all" only when the pantry can say. */
+export function listShelfChips(fits: Fits): { value: ShelfChip; label: string }[] {
+  return [
+    { value: 'all', label: 'All' },
+    ...(fits ? [{ value: 'have' as const, label: 'Have it all' }] : []),
+    { value: 'quick', label: '30 min or less' },
+  ]
+}
+
+export const filterByChip = (recipes: readonly RecipeListItem[], chip: ShelfChip, fits: Fits) => recipes.filter((recipe) => matchesChip(recipe, chip, fits))
+
+/** Refused recipes last, then the fewest things to buy, then the longest since cooked, never cooked first. */
+export function sortForDinner(recipes: readonly RecipeListItem[], fits: Fits): RecipeListItem[] {
   const countNeeded = (recipe: RecipeListItem) => {
     const fit = fits?.get(recipe.id)
     return fit ? countToBuy(fit) : Number.MAX_SAFE_INTEGER
   }
-  return recipes
-    .filter((recipe) => !planned.has(recipe.id) && matchesChip(recipe, chip, fits))
-    .sort(
-      (a, b) =>
-        Number(isRefused(a)) - Number(isRefused(b)) ||
-        countNeeded(a) - countNeeded(b) ||
-        (a.lastCookedOn ?? '').localeCompare(b.lastCookedOn ?? ''),
-    )
-    .slice(0, shelfLimit)
+  return [...recipes].sort(
+    (a, b) =>
+      Number(isRefused(a)) - Number(isRefused(b)) ||
+      countNeeded(a) - countNeeded(b) ||
+      (a.lastCookedOn ?? '').localeCompare(b.lastCookedOn ?? ''),
+  )
 }
+
+/** The recipes the open week does not hold, the best for a dinner first. */
+export const listShelf = (recipes: readonly RecipeListItem[], planned: ReadonlySet<string>, fits: Fits, chip: ShelfChip) =>
+  sortForDinner(
+    filterByChip(recipes, chip, fits).filter((recipe) => !planned.has(recipe.id)),
+    fits,
+  ).slice(0, shelfLimit)
 
 /** "1 to buy", "1 to check", "Have it all" or "1 substitute"; null when the pantry says nothing of the recipe. */
 export function describeShelfFit(fit: FitFacts | undefined): { words: string; haveAll: boolean } | null {
