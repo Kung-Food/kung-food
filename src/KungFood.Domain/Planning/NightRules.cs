@@ -16,14 +16,14 @@ public static class NightRules
     public static bool BudgetFits(int minutes) => minutes is >= MinBudget and <= MaxBudget;
 
     /// <summary>
-    /// Finds the faults of a recipe for the night's eaters: allergies, then foods avoided, then time, then refusals. A recipe with no total
+    /// Finds the faults of a recipe for the night's eaters: allergies, then foods avoided, then time, then refusals. A recipe with no
     /// time passes a budget.
     /// </summary>
     public static IReadOnlyList<NightFault> FindFaults(
         IReadOnlyList<Eater> eaters,
         int? budgetMinutes,
         IReadOnlyList<LineFood> foods,
-        int? totalMinutes,
+        int? recipeMinutes,
         IReadOnlyList<ProposalVerdict> verdicts
     )
     {
@@ -35,9 +35,9 @@ public static class NightRules
         faults.AddRange(
             FindFoodFaults(conflicts, FoodExclusionKind.Avoids, NightFaultKind.Avoided)
         );
-        if (budgetMinutes is { } budget && totalMinutes is { } total && total > budget)
+        if (budgetMinutes is { } budget && recipeMinutes is { } minutes && minutes > budget)
             faults.Add(
-                new NightFault(NightFaultKind.OverTime, Minutes: total, BudgetMinutes: budget)
+                new NightFault(NightFaultKind.OverTime, Minutes: minutes, BudgetMinutes: budget)
             );
         faults.AddRange(
             eaters

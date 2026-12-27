@@ -3860,7 +3860,7 @@ export type ProposalNightRequest = {
      */
     eaterIds?: null | Array<string>;
     /**
-     * The most minutes a recipe may take, 5 to 600; leave out for no limit. A recipe with no total time passes it but ranks lower.
+     * The most minutes a recipe may take, 5 to 600; leave out for no limit. A recipe's time is its total or, with none, prep plus cook when both are given; one with no time passes the limit but ranks lower.
      */
     budgetMinutes?: null | number | string;
 };

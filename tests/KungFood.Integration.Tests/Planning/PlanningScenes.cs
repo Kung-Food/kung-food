@@ -49,11 +49,25 @@ internal static class PlanningScenes
             )
         ).Value;
 
-    public static async Task<Recipe> CreateTimedRecipeAsync(
+    public static Task<Recipe> CreateTimedRecipeAsync(
         this UseCaseSystem app,
         Caller who,
         string title,
         int? totalMinutes,
+        params string[] lines
+    ) =>
+        app.CreateRecipeWithTimesAsync(
+            who,
+            title,
+            new RecipeFactsInput(TotalMinutes: totalMinutes),
+            lines
+        );
+
+    public static async Task<Recipe> CreateRecipeWithTimesAsync(
+        this UseCaseSystem app,
+        Caller who,
+        string title,
+        RecipeFactsInput times,
         params string[] lines
     ) =>
         (
@@ -77,7 +91,7 @@ internal static class PlanningScenes
                         ),
                     ],
                     [],
-                    Facts: new RecipeFactsInput(TotalMinutes: totalMinutes)
+                    Facts: times
                 )
             )
         ).Value;

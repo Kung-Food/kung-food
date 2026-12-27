@@ -31,7 +31,8 @@ internal sealed class RecipeTools(IMessageBus bus, IHttpContextAccessor http)
     [Description(
         "Searches the household's recipes the way the app's search box does: by title, ingredient lines, notes, steps and tags, "
             + "forgiving typos, accents and word forms, best match first. Leave the query empty to list recipes by title, and give a cookbook id to search only within that cookbook. "
-            + "Returns each recipe's id, title, tags and, when the match was not in the title, where it matched. Read-only."
+            + "Returns each recipe's id, title, tags, time in minutes when it has one and, when the match was not in the title, where it matched. "
+            + "Answers one page: total says how many recipes were found and nextOffset where the next page starts, null at the end; a search with words finds at most its best 200. Read-only."
     )]
     public async Task<CallToolResult> SearchRecipes(
         [Description(
@@ -42,12 +43,18 @@ internal sealed class RecipeTools(IMessageBus bus, IHttpContextAccessor http)
         [Description("Only recipes in this cookbook, by the id list_cookbooks gives.")]
             string? cookbookId = null,
         [Description("How many recipes to return, 1 to 50. Default 10.")] int? limit = null,
+        [Description(
+            "How many recipes to pass over, for the next page: the nextOffset of the answer before. Default 0."
+        )]
+            int? offset = null,
         CancellationToken cancellationToken = default
     )
     {
         var wanted = limit ?? DefaultLimit;
         if (wanted is < 1 or > MaxLimit)
             return McpReply.Error($"limit must be a whole number from 1 to {MaxLimit}.");
+        if (offset < 0)
+            return McpReply.Error("offset must be a whole number, 0 or more.");
         Guid? cookbook = null;
         if (!string.IsNullOrWhiteSpace(cookbookId))
         {
@@ -69,7 +76,7 @@ internal sealed class RecipeTools(IMessageBus bus, IHttpContextAccessor http)
         );
         return listed.IsFailed
             ? McpReply.Error(DescribeError(listed.Errors[0]))
-            : SearchReply.From(query, [.. listed.Value.Take(wanted)]);
+            : SearchReply.From(query, listed.Value, offset ?? 0, wanted);
     }
 
     [McpServerTool(

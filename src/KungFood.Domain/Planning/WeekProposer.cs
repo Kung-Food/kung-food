@@ -300,7 +300,7 @@ public static class WeekProposer
                 night.Eaters,
                 night.BudgetMinutes,
                 foodsToAvoid.GetValueOrDefault(recipe.Id, noLines),
-                recipe.TotalMinutes,
+                recipe.Minutes,
                 ListNightVerdicts(night, recipe)
             );
 
@@ -314,7 +314,7 @@ public static class WeekProposer
             + WeekProposalScoring.ScorePantryFit(pantryFirst, AssessPantryFit(recipe.Id, night.Day))
             + (facts.PlannedLastWeek.Contains(recipe.Id) ? WeekProposalScoring.PlannedLastWeek : 0)
             + (
-                night.BudgetMinutes is not null && recipe.TotalMinutes is null
+                night.BudgetMinutes is not null && recipe.Minutes is null
                     ? WeekProposalScoring.NoTimeOnBudgetedNight
                     : 0
             );
@@ -340,7 +340,7 @@ public static class WeekProposer
                         FindLastCooked(recipe),
                         facts.Today,
                         facts.PlannedLastWeek.Contains(recipe.Id),
-                        night.BudgetMinutes is not null ? recipe.TotalMinutes : null,
+                        night.BudgetMinutes is not null ? recipe.Minutes : null,
                         pick.Links,
                         DescribeMetPreference(night.Day, pick.Candidate.Profile, alternate),
                         pantryFirst == PantryFirst.Off

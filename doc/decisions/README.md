@@ -213,3 +213,5 @@ A test fails when a file has no row or a row has no file.
 | [0206](0206-testing-a-households-own-key.md) | A household's saved key is tested with one real call on it, recorded like any other; an unsaved key is not testable, and removing one asks first | model, web | accepted |
 | [0207](0207-recently-viewed-is-kept-per-person.md) | Each person's last view of each recipe is kept on the server, private to them and tied to their membership, for a Recently viewed order | recipes, web, data | accepted |
 | [0208](0208-add-a-meal-is-a-side-panel.md) | Add a meal is a side panel of recipes with pictures, in the shelf's order, with the search always in view | planning, web | accepted |
+| [0209](0209-mcp-search-answers-in-pages-with-times.md) | MCP `search_recipes` answers in pages with a total, and gives each recipe's time | mcp, recipes | accepted |
+| [0210](0210-a-nights-time-limit-uses-the-shown-time.md) | The planner's time limit uses the total time or, with none, prep plus cook | planning | accepted |

@@ -392,7 +392,7 @@ public class SolvingTheWeek
     public async Task The_week_reasons_come_after_the_verdicts_and_time_and_before_how_long_since_cooked_inside_the_limit_of_three()
     {
         var soup = CreateGreensDish("Soup", "leek");
-        soup = soup with { Recipe = soup.Recipe with { TotalMinutes = 20 } };
+        soup = soup with { Recipe = soup.Recipe with { Minutes = 20 } };
         var planned = CreateGreensDish("Planned pie", "leek");
 
         var proposal = Propose(

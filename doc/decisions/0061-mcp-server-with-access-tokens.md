@@ -35,3 +35,5 @@ Issue 227, Phase 2 item 4 of the [roadmap](../plans/08-roadmap.md). A household 
 3. **Storing the secret so it can be shown again.** A stolen database would then hold every working token.
 4. **A tool per REST endpoint.** Fewer, well-described tools suit a model better ([plan 05](../plans/05-ai-mcp-and-planning.md)).
 5. **Write tools in the same change.** Each needs propose and commit, confirmation and an undo story of its own.
+
+Added later: see [0209](0209-mcp-search-answers-in-pages-with-times.md). `search_recipes` answers in pages with a total, and gives each recipe's time.

@@ -123,3 +123,5 @@ Costs: the leftovers source is the earliest within reach, so a leftovers night c
 3. **The programs that measured are not kept**; their results are, in the two research files.
 
 Added later: see [0175](0175-the-week-plan-has-a-shelf-and-a-panel.md). The web app no longer offers Keep or Leave out and sends no `locked`; eaters and the time limit are for all the chosen days.
+
+Added later: see [0210](0210-a-nights-time-limit-uses-the-shown-time.md). A recipe with no stored total has the sum of its prep and cook time, when it gives both, as its time.
