@@ -12,20 +12,20 @@
 
 ## Project commands
 
-The project is number 3, "Kung Food", owner `chrisdrobison`. Add an issue (prints its item id):
+The project is number 1, "Kung Food", owner `Kung-Food`. Add an issue (prints its item id):
 
 ```
-gh project item-add 3 --owner chrisdrobison --url <issue url> --format json --jq .id
+gh project item-add 1 --owner Kung-Food --url <issue url> --format json --jq .id
 ```
 
 Find the item id and status of an issue already there:
 
 ```
-gh project item-list 3 --owner chrisdrobison --limit 400 --format json --jq '.items[]|select(.content.number==<n>)|[.id,.status]|@tsv'
+gh project item-list 1 --owner Kung-Food --limit 400 --format json --jq '.items[]|select(.content.number==<n>)|[.id,.status]|@tsv'
 ```
 
 Set its status (Todo `f75ad846`, In Progress `47fc9ee4`, Done `98236657`), then list it again to confirm, since the edit prints nothing useful:
 
 ```
-gh project item-edit --project-id PVT_kwHOABu24c4Bu4eS --field-id PVTSSF_lAHOABu24c4Bu4eSzhs62jQ --id <item id> --single-select-option-id <option id>
+gh project item-edit --project-id PVT_kwDOFktH4s4BxT7C --field-id PVTSSF_lADOFktH4s4BxT7CzhvMhFY --id <item id> --single-select-option-id <option id>
 ```

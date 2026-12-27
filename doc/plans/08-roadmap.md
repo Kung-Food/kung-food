@@ -91,7 +91,7 @@ Exit: the planner prefers what is in the house, and another household co-edits a
 
 Created 2026-12-06:
 
-- Project: https://github.com/users/chrisdrobison/projects/3, with a `Phase` field to group by.
+- Project: https://github.com/orgs/Kung-Food/projects/1, with a `Phase` field to group by.
 - One epic issue per numbered item above (issues 1 to 35), labelled `epic` plus a module label, in a milestone per phase.
 - Phase 0 has one epic that is not in the list above: the technical checks from ADRs 0001 and 0002 and the Aspire testing check (issue 2). The Google Drive and Paprika importers are separate epics from the main import pipeline.
 

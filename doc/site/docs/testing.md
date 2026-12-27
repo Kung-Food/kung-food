@@ -42,7 +42,7 @@ Fastest first. .NET tiers use TUnit; the web app uses Vitest.
 
 `./build.ps1 Test-Fast` runs the .NET tiers that don't need Docker. `./build.ps1 Test-Docker` runs Integration, then Acceptance; both start their own AppHost, so stop any system started with `Run` first.
 
-The [tests README](https://github.com/chrisdrobison/kung-food/blob/main/tests/README.md) has per-tier rules and where each slice's tests live.
+The [tests README](https://github.com/Kung-Food/kung-food/blob/main/tests/README.md) has per-tier rules and where each slice's tests live.
 
 ## Goldens and fixtures
 

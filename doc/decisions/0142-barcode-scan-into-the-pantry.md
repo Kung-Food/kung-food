@@ -1,6 +1,6 @@
 # 0142: Barcode scan into the pantry: the browser reads the number, the household's memory first, Open Food Facts second, the member confirms
 
-Date: 2026-12-19. Status: accepted.
+Date: 2026-12-19. Status: accepted. Added later: see [ADR 0213](0213-the-repository-belongs-to-an-organization.md) for the new address of the repository.
 
 ## Context
 

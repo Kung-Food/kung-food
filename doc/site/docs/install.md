@@ -9,7 +9,7 @@ The Kung Food web app is a progressive web app (PWA). Installed, it opens in its
 
 :::caution[Untested on real devices]
 
-Offline use after reopening the installed app, the screen wake lock and the share target have been checked in desktop Chrome and a headless browser, not yet on a real iPhone or Android phone. The Apple Shortcut has not been tried on a device. [Open an issue](https://github.com/chrisdrobison/kung-food/issues) if something behaves differently.
+Offline use after reopening the installed app, the screen wake lock and the share target have been checked in desktop Chrome and a headless browser, not yet on a real iPhone or Android phone. The Apple Shortcut has not been tried on a device. [Open an issue](https://github.com/Kung-Food/kung-food/issues) if something behaves differently.
 
 :::
 

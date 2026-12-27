@@ -9,7 +9,7 @@ Kung Food runs on your own server; your data never leaves it.
 
 :::caution[Early days]
 
-Kung Food is in active development. CI starts the compose file and the Helm chart on every change, but this guide hasn't yet been run end to end on a real server with a real domain. [Open an issue](https://github.com/chrisdrobison/kung-food/issues) if you hit a problem.
+Kung Food is in active development. CI starts the compose file and the Helm chart on every change, but this guide hasn't yet been run end to end on a real server with a real domain. [Open an issue](https://github.com/Kung-Food/kung-food/issues) if you hit a problem.
 
 :::
 
@@ -37,10 +37,10 @@ Images are `linux/amd64` only; ARM hosts such as a Raspberry Pi need emulation. 
 
 Two public images, built from the same commit with the same tag:
 
-- `ghcr.io/chrisdrobison/kung-food`: the API and web app.
-- `ghcr.io/chrisdrobison/kung-food-migrator`: the migrator.
+- `ghcr.io/kung-food/kung-food`: the API and web app.
+- `ghcr.io/kung-food/kung-food-migrator`: the migrator.
 
-Tags are the build date plus a run number, such as `2026.12.18.1`. There is no `latest` tag. The newest tag and what changed in it are on the [releases page](https://github.com/chrisdrobison/kung-food/releases). Images are published manually, not on every merge.
+Tags are the build date plus a run number, such as `2026.12.18.1`. There is no `latest` tag. The newest tag and what changed in it are on the [releases page](https://github.com/Kung-Food/kung-food/releases). Images are published manually, not on every merge.
 
 ## Installation
 

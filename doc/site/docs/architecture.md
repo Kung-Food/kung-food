@@ -43,7 +43,7 @@ Dependencies point inward: Domain, then Application and Repositories, then Inter
 | Interactors | Command and query handlers. |
 | Web | The host: controllers, the MCP server and composition. |
 
-The [project map](https://github.com/chrisdrobison/kung-food/blob/main/doc/architecture/projects.md) shows every reference.
+The [project map](https://github.com/Kung-Food/kung-food/blob/main/doc/architecture/projects.md) shows every reference.
 
 ## Slices and the message bus
 
@@ -85,6 +85,6 @@ The Aspire AppHost defines and starts the whole system: Postgres, an S3 emulator
 
 ## Further reading
 
-- [Architecture overview](https://github.com/chrisdrobison/kung-food/blob/main/doc/architecture/README.md)
-- [Architecture decision records](https://github.com/chrisdrobison/kung-food/blob/main/doc/decisions/README.md)
-- [Original architecture plan](https://github.com/chrisdrobison/kung-food/blob/main/doc/plans/01-architecture.md)
+- [Architecture overview](https://github.com/Kung-Food/kung-food/blob/main/doc/architecture/README.md)
+- [Architecture decision records](https://github.com/Kung-Food/kung-food/blob/main/doc/decisions/README.md)
+- [Original architecture plan](https://github.com/Kung-Food/kung-food/blob/main/doc/plans/01-architecture.md)

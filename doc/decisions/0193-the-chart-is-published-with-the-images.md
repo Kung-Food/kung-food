@@ -1,6 +1,6 @@
 # 0193: The Helm chart is published with the images, one chart per image tag
 
-Date: 2026-12-25. Status: accepted. Built by issue 595. Added later: see [ADR 0201](0201-a-github-release-for-each-release-run.md); the workflow also creates a GitHub release.
+Date: 2026-12-25. Status: accepted. Built by issue 595. Added later: see [ADR 0201](0201-a-github-release-for-each-release-run.md); the workflow also creates a GitHub release. Added later: see [ADR 0213](0213-the-repository-belongs-to-an-organization.md) for the new address of the images.
 
 ## Context
 

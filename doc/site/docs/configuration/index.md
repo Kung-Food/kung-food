@@ -60,7 +60,7 @@ Other providers:
 
 ## Example: Google sign-in
 
-Passkeys need only `Passkeys:ServerDomain` and `Passkeys:Origins`. Google sign-in is optional. Create an OAuth client in Google Cloud as described in the [Google sign-in steps](https://github.com/chrisdrobison/kung-food/blob/main/src/KungFood.Web/README.md#setting-up-google-sign-in), with redirect URI `https://<your host>/api/auth/google/callback`, then set:
+Passkeys need only `Passkeys:ServerDomain` and `Passkeys:Origins`. Google sign-in is optional. Create an OAuth client in Google Cloud as described in the [Google sign-in steps](https://github.com/Kung-Food/kung-food/blob/main/src/KungFood.Web/README.md#setting-up-google-sign-in), with redirect URI `https://<your host>/api/auth/google/callback`, then set:
 
 ```bash
 Google__ClientId=<client id>.apps.googleusercontent.com

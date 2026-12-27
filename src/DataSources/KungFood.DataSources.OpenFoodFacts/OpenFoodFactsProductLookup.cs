@@ -13,7 +13,7 @@ internal sealed class OpenFoodFactsProductLookup : IProductLookup
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
 
     private static readonly string UserAgent =
-        $"KungFood/{GetAssemblyVersion()} (https://github.com/chrisdrobison/kung-food)";
+        $"KungFood/{GetAssemblyVersion()} (https://github.com/Kung-Food/kung-food)";
 
     private readonly string _baseUrl;
     private readonly HttpClient _http = new(

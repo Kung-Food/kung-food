@@ -9,7 +9,7 @@ A household can run its AI features on its own account with a model provider ins
 
 :::caution[Untested with real providers]
 
-Household keys are tested against stand-ins, not yet against the real providers. [Open an issue](https://github.com/chrisdrobison/kung-food/issues) if a provider refuses a key that should work.
+Household keys are tested against stand-ins, not yet against the real providers. [Open an issue](https://github.com/Kung-Food/kung-food/issues) if a provider refuses a key that should work.
 
 :::
 
