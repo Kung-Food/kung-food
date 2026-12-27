@@ -85,6 +85,16 @@ describe('the consent page', () => {
     expect(answered).toEqual([{ query, allow: true, householdId: household.id, permissions: ['ChangeWeekPlan'] }])
   })
 
+  it('offers changing planned meals ticked when the app asked for it, apart from adding meals', async () => {
+    const app = await open(makeDetails({ requested: ['ChangePlannedMeals'] }))
+    await vi.waitFor(() => expect(page(app).getAttribute('data-state')).toBe('ready'))
+    const item = app.root.querySelector('[data-mcp-permission-planned-meals]')!.closest('[data-slot="item"]')!
+
+    expect(item.textContent).toContain('Change planned meals')
+    expect(item.querySelector('[role="checkbox"]')!.getAttribute('aria-checked')).toBe('true')
+    expect(app.root.querySelector('[data-mcp-permission-plan]')!.closest('[data-slot="item"]')!.querySelector('[role="checkbox"]')!.getAttribute('aria-checked')).toBe('false')
+  })
+
   it('offers a choice of household only when there is more than one', async () => {
     const one = await open()
     await vi.waitFor(() => expect(page(one).getAttribute('data-state')).toBe('ready'))

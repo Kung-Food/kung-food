@@ -94,7 +94,7 @@ public sealed class OAuthConsentController(IMessageBus bus, OAuthConsentTickets 
                 ),
                 AccessTokenPermissionInvalid => BadRequest(
                     Problems.AccessTokenPermissionInvalid.CreateProblemDetails(
-                        "The permissions are any of ChangeShoppingList, ChangeWeekPlan, ChangeRecipes and ChangeCookLog, each once."
+                        "The permissions are any of ChangeShoppingList, ChangeWeekPlan, ChangePlannedMeals, ChangeRecipes and ChangeCookLog, each once."
                     )
                 ),
                 _ => RefuseClient(),

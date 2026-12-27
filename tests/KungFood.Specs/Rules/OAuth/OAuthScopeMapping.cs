@@ -1,5 +1,6 @@
 using KungFood.Domain.AccessTokens;
 using KungFood.Domain.OAuth;
+using TUnit.Assertions.Enums;
 
 namespace KungFood.Specs.Rules.OAuth;
 
@@ -14,6 +15,9 @@ public class OAuthScopeMapping
         await Assert
             .That(OAuthScopes.ToPermissions(["plan:write"]))
             .IsEqualTo(AccessTokenPermissions.ChangeWeekPlan);
+        await Assert
+            .That(OAuthScopes.ToPermissions(["plan:edit"]))
+            .IsEqualTo(AccessTokenPermissions.ChangePlannedMeals);
         await Assert
             .That(OAuthScopes.ToPermissions(["recipes:write"]))
             .IsEqualTo(AccessTokenPermissions.ChangeRecipes);
@@ -39,12 +43,16 @@ public class OAuthScopeMapping
             "shopping:write",
             "recipes:write",
             "plan:write",
+            "plan:edit",
         ]);
 
         await Assert.That(all).IsEqualTo(AccessTokenRules.AllPermissions);
         await Assert
             .That(OAuthScopes.ToScopes(all))
-            .IsEquivalentTo(["shopping:write", "plan:write", "recipes:write", "cooklog:write"]);
+            .IsEquivalentTo(
+                ["shopping:write", "plan:write", "plan:edit", "recipes:write", "cooklog:write"],
+                CollectionOrdering.Matching
+            );
         await Assert.That(OAuthScopes.ToScopes(AccessTokenPermissions.ReadOnly)).IsEmpty();
     }
 

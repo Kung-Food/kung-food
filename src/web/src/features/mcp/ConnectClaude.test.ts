@@ -70,7 +70,7 @@ const findHook = (name: string) =>
   findPanel()!.querySelector<HTMLElement>(`[data-mcp-${name}]`) ?? document.body.querySelector<HTMLElement>(`[data-mcp-${name}]`)
 const inDialog = (name: string) => findAsk()!.querySelector<HTMLButtonElement>(`[data-mcp-${name}]`)!
 const findForm = () => findPanel()!.querySelector<HTMLFormElement>('[data-mcp-make]')
-type Box = 'shopping' | 'plan' | 'recipes' | 'cook-log'
+type Box = 'shopping' | 'plan' | 'planned-meals' | 'recipes' | 'cook-log'
 const findBox = (which: Box) => findHook(`permission-${which}`)!.closest('[data-slot="item"]')!.querySelector<HTMLElement>('[role="checkbox"]')!
 const readPermissionDescription = (which: Box) => readText(findHook(`permission-${which}`)!.closest('[data-slot="item"]')!.querySelector('[data-slot="description"]'))
 const about = () => document.body.querySelector<HTMLElement>('[data-info-content]')
@@ -157,14 +157,16 @@ describe('access tokens, in the Connected apps panel', () => {
     app.unmount()
   })
 
-  it('offers a named group of what a token may do: read only always on, then four choices all off', async () => {
+  it('offers a named group of what a token may do: read only always on, then five choices all off', async () => {
     await open()
     await openMaker()
 
     const group = findHook('permission')!
     expect(group.getAttribute('aria-label')).toBe('What the token may do')
     expect(readText(findHook('permission-shopping'))).toBe('Change the shopping list')
-    expect(readText(findHook('permission-plan'))).toBe('Change the meal plan')
+    expect(readText(findHook('permission-plan'))).toBe('Add to the meal plan')
+    expect(readText(findHook('permission-planned-meals'))).toBe('Change planned meals')
+    expect(findBox('planned-meals').getAttribute('aria-checked')).toBe('false')
     expect(readText(findHook('permission-recipes'))).toBe('Add and change recipes')
     expect(readText(findHook('permission-cook-log'))).toBe('Log what you cook')
     expect(findBox('recipes').getAttribute('aria-checked')).toBe('false')
@@ -174,7 +176,8 @@ describe('access tokens, in the Connected apps panel', () => {
     expect(findBox('shopping').getAttribute('aria-checked')).toBe('false')
     expect(findBox('plan').getAttribute('aria-checked')).toBe('false')
     expect(readPermissionDescription('shopping')).toBe('Add, check off and remove items')
-    expect(readPermissionDescription('plan')).toBe('Add meals, not move or remove them')
+    expect(readPermissionDescription('plan')).toBe('Add meals, not change or remove them')
+    expect(readPermissionDescription('planned-meals')).toBe('Move, change and remove meals')
     expect(readText(readOnlyBox().closest('[data-slot="item"]'))).toContain('Recipes, cookbooks, plan, shopping, pantry and who eats here, with allergies')
   })
 
@@ -200,6 +203,18 @@ describe('access tokens, in the Connected apps panel', () => {
     await makeOne()
 
     expect(sent).toEqual(['POST Claude Code on my laptop [ChangeWeekPlan]'])
+  })
+
+  it('sends the choice to change planned meals on its own, without adding to the plan', async () => {
+    await open()
+    await openMaker()
+
+    tick('planned-meals')
+    await vi.waitFor(() => expect(findBox('planned-meals').getAttribute('aria-checked')).toBe('true'))
+    expect(findBox('plan').getAttribute('aria-checked')).toBe('false')
+    await makeOne()
+
+    expect(sent).toEqual(['POST Claude Code on my laptop [ChangePlannedMeals]'])
   })
 
   it('sends both permissions when both are ticked, and each can be unticked again', async () => {
@@ -243,17 +258,17 @@ describe('access tokens, in the Connected apps panel', () => {
     expect(sent).toEqual(['POST Claude Code on my laptop [ChangeCookLog]'])
   })
 
-  it('sends all four when all are ticked', async () => {
+  it('sends all five when all are ticked', async () => {
     await open()
     await openMaker()
 
-    for (const which of ['shopping', 'plan', 'recipes', 'cook-log'] as const) {
+    for (const which of ['shopping', 'plan', 'planned-meals', 'recipes', 'cook-log'] as const) {
       tick(which)
       await vi.waitFor(() => expect(findBox(which).getAttribute('aria-checked')).toBe('true'))
     }
     await makeOne()
 
-    expect(sent).toEqual(['POST Claude Code on my laptop [ChangeShoppingList,ChangeWeekPlan,ChangeRecipes,ChangeCookLog]'])
+    expect(sent).toEqual(['POST Claude Code on my laptop [ChangeShoppingList,ChangeWeekPlan,ChangePlannedMeals,ChangeRecipes,ChangeCookLog]'])
   })
 
   it('shows each token\'s permissions in words in the list', async () => {
@@ -265,6 +280,7 @@ describe('access tokens, in the Connected apps panel', () => {
       { id: '7d6b0b1e-0000-4000-8000-000000000005', name: 'Writer', createdAt: '2026-12-15T09:00:00Z', permissions: ['ChangeRecipes'] },
       { id: '7d6b0b1e-0000-4000-8000-000000000006', name: 'Everything', createdAt: '2026-12-15T09:00:00Z', permissions: ['ChangeShoppingList', 'ChangeWeekPlan', 'ChangeRecipes'] },
       { id: '7d6b0b1e-0000-4000-8000-000000000007', name: 'Cook', createdAt: '2026-12-15T09:00:00Z', permissions: ['ChangeCookLog'] },
+      { id: '7d6b0b1e-0000-4000-8000-000000000008', name: 'Mover', createdAt: '2026-12-15T09:00:00Z', permissions: ['ChangeWeekPlan', 'ChangePlannedMeals'] },
     ]
     await open()
 
@@ -277,6 +293,7 @@ describe('access tokens, in the Connected apps panel', () => {
       'Can add and change recipes',
       'Can change the shopping list, add to the meal plan and add and change recipes',
       'Can log cooks',
+      'Can add to the meal plan and change planned meals',
     ])
   })
 

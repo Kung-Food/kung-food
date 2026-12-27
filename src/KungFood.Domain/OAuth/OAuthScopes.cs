@@ -7,6 +7,7 @@ public static class OAuthScopes
 {
     public const string ShoppingWrite = "shopping:write";
     public const string PlanWrite = "plan:write";
+    public const string PlanEdit = "plan:edit";
     public const string RecipesWrite = "recipes:write";
     public const string CookLogWrite = "cooklog:write";
     public const string OfflineAccess = "offline_access";
@@ -15,6 +16,7 @@ public static class OAuthScopes
     [
         (ShoppingWrite, AccessTokenPermissions.ChangeShoppingList),
         (PlanWrite, AccessTokenPermissions.ChangeWeekPlan),
+        (PlanEdit, AccessTokenPermissions.ChangePlannedMeals),
         (RecipesWrite, AccessTokenPermissions.ChangeRecipes),
         (CookLogWrite, AccessTokenPermissions.ChangeCookLog),
     ];

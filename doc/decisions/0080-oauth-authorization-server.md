@@ -56,3 +56,5 @@ Date: 2026-12-15. Status: accepted. The decisions above stand; these add to them
 6. **A new consent ends the earlier ones.** When a member allows a client in a household, every earlier valid authorization of that client and household is revoked with its tokens (`EndEarlierOAuthConnections`), so a pair is connected once and old authorizations no longer pile up. A client that signs in again loses nothing it still holds: it holds the new tokens.
 7. **"Last used" is left out.** OpenIddict records when a refresh token was redeemed and nothing when an access token is presented; showing it would need a write on every `/mcp` request or a column of our own. The list shows when the connection was allowed.
 8. **Not tested, and not built.** No real client (Claude, Claude Code, ChatGPT) has been connected to this yet: the tests use a stand-in for the client's site. Step-up (a 403 `insufficient_scope`), signed clients (`private_key_jwt`) and changing a connection's permissions stay for slice C.
+
+Added later: see [ADR 0212](0212-mcp-changes-planned-meals.md): a fifth write scope, `plan:edit`.

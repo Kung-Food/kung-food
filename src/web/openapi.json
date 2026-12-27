@@ -16595,7 +16595,7 @@
             "items": {
               "type": "string"
             },
-            "description": "What it may do besides reading: any of \u0060ChangeShoppingList\u0060, \u0060ChangeWeekPlan\u0060, \u0060ChangeRecipes\u0060 and \u0060ChangeCookLog\u0060; none when it only reads."
+            "description": "What it may do besides reading: any of \u0060ChangeShoppingList\u0060, \u0060ChangeWeekPlan\u0060, \u0060ChangePlannedMeals\u0060, \u0060ChangeRecipes\u0060 and \u0060ChangeCookLog\u0060; none when it only reads."
           },
           "lastUsedAt": {
             "type": [
@@ -18791,7 +18791,7 @@
             "items": {
               "type": "string"
             },
-            "description": "What it may do besides reading: any of \u0060ChangeShoppingList\u0060, \u0060ChangeWeekPlan\u0060, \u0060ChangeRecipes\u0060 and \u0060ChangeCookLog\u0060; none when it only reads."
+            "description": "What it may do besides reading: any of \u0060ChangeShoppingList\u0060, \u0060ChangeWeekPlan\u0060, \u0060ChangePlannedMeals\u0060, \u0060ChangeRecipes\u0060 and \u0060ChangeCookLog\u0060; none when it only reads."
           },
           "secret": {
             "type": "string",
@@ -21352,7 +21352,7 @@
             "items": {
               "type": "string"
             },
-            "description": "What the token may do besides reading: any of \u0060ChangeShoppingList\u0060, \u0060ChangeWeekPlan\u0060, \u0060ChangeRecipes\u0060 and \u0060ChangeCookLog\u0060, each once. Read only when left out or empty. They cannot be changed later."
+            "description": "What the token may do besides reading: any of \u0060ChangeShoppingList\u0060, \u0060ChangeWeekPlan\u0060, \u0060ChangePlannedMeals\u0060, \u0060ChangeRecipes\u0060 and \u0060ChangeCookLog\u0060, each once. Read only when left out or empty. They cannot be changed later."
           },
           "lifetime": {
             "type": [
@@ -22238,7 +22238,7 @@
             "items": {
               "type": "string"
             },
-            "description": "What it may do besides reading: any of \u0060ChangeShoppingList\u0060, \u0060ChangeWeekPlan\u0060, \u0060ChangeRecipes\u0060 and \u0060ChangeCookLog\u0060; none when it only reads."
+            "description": "What it may do besides reading: any of \u0060ChangeShoppingList\u0060, \u0060ChangeWeekPlan\u0060, \u0060ChangePlannedMeals\u0060, \u0060ChangeRecipes\u0060 and \u0060ChangeCookLog\u0060; none when it only reads."
           },
           "createdAt": {
             "type": "string",
@@ -22289,7 +22289,7 @@
             "items": {
               "type": "string"
             },
-            "description": "What to allow besides reading: any of \u0060ChangeShoppingList\u0060, \u0060ChangeWeekPlan\u0060, \u0060ChangeRecipes\u0060 and \u0060ChangeCookLog\u0060, each once. Read only when left out or empty."
+            "description": "What to allow besides reading: any of \u0060ChangeShoppingList\u0060, \u0060ChangeWeekPlan\u0060, \u0060ChangePlannedMeals\u0060, \u0060ChangeRecipes\u0060 and \u0060ChangeCookLog\u0060, each once. Read only when left out or empty."
           }
         },
         "description": "The member\u0027s answer to a client\u0027s request to connect."
@@ -22326,7 +22326,7 @@
             "items": {
               "type": "string"
             },
-            "description": "The permissions the client asked for besides reading: any of \u0060ChangeShoppingList\u0060, \u0060ChangeWeekPlan\u0060, \u0060ChangeRecipes\u0060 and \u0060ChangeCookLog\u0060."
+            "description": "The permissions the client asked for besides reading: any of \u0060ChangeShoppingList\u0060, \u0060ChangeWeekPlan\u0060, \u0060ChangePlannedMeals\u0060, \u0060ChangeRecipes\u0060 and \u0060ChangeCookLog\u0060."
           },
           "households": {
             "type": "array",
