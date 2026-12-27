@@ -29,8 +29,8 @@ public static class ModelsHandlers
         );
         var month = new UsageMonth(clock.GetUtcNow());
         var spend = await usage.GetSpendAsync(query.Caller.HouseholdId, month, cancellationToken);
-        var usesOwnKey =
-            await keys.FindAsync(query.Caller.HouseholdId, cancellationToken) is not null;
+        var own = await keys.FindAsync(query.Caller.HouseholdId, cancellationToken);
+        var usesOwnKey = own is not null;
         var paused =
             !usesOwnKey
             && await ceilings.FindSavedCeilingAsync(cancellationToken) is { } saved
@@ -46,7 +46,8 @@ public static class ModelsHandlers
             usesOwnKey || gateway.IsConfigured,
             !usesOwnKey && budget.IsSpent(spend.CostUsd),
             paused,
-            usesOwnKey
+            usesOwnKey,
+            own is { Key: null }
         );
     }
 
@@ -120,6 +121,31 @@ public static class ModelsHandlers
             return owner;
         await keys.RemoveAsync(command.Caller.HouseholdId, cancellationToken);
         return Result.Ok();
+    }
+
+    public static async Task<Result> Handle(
+        TestHouseholdModelKey command,
+        IHouseholdRepository households,
+        IHouseholdModelKeyRepository keys,
+        ModelCaller models,
+        CancellationToken cancellationToken
+    )
+    {
+        var owner = await CheckIsOwnerAsync(command.Caller, households, cancellationToken);
+        if (owner.IsFailed)
+            return owner;
+        if (await keys.FindAsync(command.Caller.HouseholdId, cancellationToken) is not { } own)
+            return Result.Fail(new NoHouseholdModelKey());
+        var asked = await models.AskWithStoredKeyAsync<ModelKeyTestAnswer>(
+            command.Caller,
+            own,
+            ModelCapability.TestHouseholdKey,
+            "This is a check that the model can be reached. Answer with ready set to true.",
+            "Are you ready?",
+            [],
+            cancellationToken
+        );
+        return asked.ToResult();
     }
 
     /// <summary>Refuses a household that is not there, then a caller who does not own it.</summary>

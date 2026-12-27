@@ -22,7 +22,7 @@ function listServerLimit(overview: AdminOverview): Attention[] {
   if (overview.modelCeilingUse === 'fine' || overview.modelCeilingUsd === null) return []
   const used = `${formatUseAmount(overview.spendUsd, overview.modelCeilingUsd, overview.modelCeilingUse, formatDollars)} of ${formatDollars(overview.modelCeilingUsd)}`
   return overview.modelCeilingUse === 'reached'
-    ? [{ key: 'server', title: 'AI is paused for everyone', text: `${used} used. It starts again on ${formatResetDay(overview.spendMonthStart)} (UTC).`, to: '/admin/limits' }]
+    ? [{ key: 'server', title: 'This server’s AI is paused', text: `${used} used. It starts again on ${formatResetDay(overview.spendMonthStart)} (UTC).`, to: '/admin/limits' }]
     : [{ key: 'server', title: 'AI for the whole server is close to its limit', text: `${used} this month`, to: '/admin/limits' }]
 }
 
@@ -81,7 +81,7 @@ export function formatMoreHouseholds(overview: AdminOverview) {
 
 export function formatCeilingLine({ modelCeilingUsd }: AdminOverview) {
   if (modelCeilingUsd === null) return 'No limit for the whole server'
-  return Number(modelCeilingUsd) === 0 ? 'AI is off for the whole server' : `of ${formatDollars(modelCeilingUsd)} for the whole server`
+  return Number(modelCeilingUsd) === 0 ? 'This server’s AI is off' : `of ${formatDollars(modelCeilingUsd)} for the whole server`
 }
 
 export const formatStoredLine = (o: Pick<AdminOverview, 'households' | 'suspendedHouseholds'>) =>

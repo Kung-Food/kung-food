@@ -23,8 +23,8 @@ const words: Record<AdminActionKind, Words> = {
   'sign-up-invite-made': () => ({ before: 'made a sign-up invite for' }),
   'sign-up-invite-revoked': () => ({ before: 'cancelled the sign-up invite for' }),
   'model-budget-default-set': (entry) => ({ before: `set the AI limit per household to ${readDollars(entry.details)} on` }),
-  'model-ceiling-set': (entry) => ({ before: `set the AI limit for everyone to ${readDollars(entry.details)} on` }),
-  'model-ceiling-cleared': onServer('removed the AI limit for everyone on'),
+  'model-ceiling-set': (entry) => ({ before: `set the total AI limit to ${readDollars(entry.details)} on` }),
+  'model-ceiling-cleared': onServer('removed the total AI limit on'),
   'household-budget-set': (entry) => ({ before: `set the AI limit to ${readDollars(entry.details)} for` }),
   'household-budget-cleared': () => ({ before: 'set the AI limit to the default for' }),
   'storage-quota-default-set': (entry) => ({

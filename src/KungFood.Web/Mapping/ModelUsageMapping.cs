@@ -14,6 +14,7 @@ internal static class ModelUsageMapping
             summary.CapUsd,
             summary.Calls,
             summary.MonthEnd,
-            summary.UsesHouseholdKey
+            summary.UsesHouseholdKey,
+            summary.HouseholdKeyNeedsSaving
         );
 }

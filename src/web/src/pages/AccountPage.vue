@@ -25,6 +25,9 @@ import { describeConnectedApps } from '@/features/mcp/connectedApps'
 import ConnectedAppsPanel from '@/features/mcp/ConnectedAppsPanel.vue'
 import { useAccessTokens } from '@/features/mcp/useAccessTokens'
 import { useConnections } from '@/features/mcp/useConnections'
+import AiKeyPanel from '@/features/models/AiKeyPanel.vue'
+import * as aiKeyText from '@/features/models/aiKeyText'
+import { loadHouseholdModelKey } from '@/features/models/householdModelKeySource'
 import { loadModelUsage } from '@/features/models/modelUsageSource'
 import { formatUsageSentence } from '@/features/models/modelUsageText'
 import { findGoogleProblem } from '@/features/session/googleSignIn'
@@ -56,6 +59,7 @@ const tokens = useAccessTokens()
 const invitations = useInvitationBook()
 const usage = useReading(loadModelUsage)
 const storage = useReading(loadStorageUsed)
+const aiKey = useReading(loadHouseholdModelKey)
 const online = useOnline()
 const archive = reactive(useArchiveRestore())
 useErrorToast(() => archive.failure?.message)
@@ -71,6 +75,10 @@ const signingOut = ref(false)
 const announcement = ref('')
 
 const blocked = computed(() => !online.value)
+/** The household shown, when the signed-in account owns it. */
+const ownedHouseholdId = computed(() =>
+  current.household?.role === 'Owner' && current.household.id === household.householdId ? current.household.id : null,
+)
 
 // One panel for the whole page: what it shows changes, so the page beside it never moves.
 const open = ref(false)
@@ -84,7 +92,7 @@ const person = computed(() => {
   const panel = shown.value
   return panel?.kind === 'person' ? (roster.eaters?.find((eater) => eater.id === panel.id) ?? null) : null
 })
-const titles = { add: 'Add someone', household: 'Household', data: 'Your data', 'sign-in': 'Ways to sign in', apps: 'Connected apps' }
+const titles = { add: 'Add someone', household: 'Household', data: 'Your data', 'sign-in': 'Ways to sign in', apps: 'Connected apps', 'ai-key': aiKeyText.panelTitle }
 const lastPerson = shallowRef<EaterDetail | null>(null)
 watch(person, (found) => found && (lastPerson.value = found))
 const title = computed(() => {
@@ -118,8 +126,12 @@ const householdName = computed(() =>
   describeReading({ value: current.household?.name ?? null, failure: current.failure }, online.value, (name) => name),
 )
 const storageWords = computed(() => describeReading(storage, online.value, (used) => formatStorageUsed(used.bytes, used.quotaBytes)))
-const usageWords = computed(() => describeReading(usage, online.value, formatUsageSentence))
+const usageWords = computed(() => describeReading(usage, online.value, (read) => formatUsageSentence(read, ownedHouseholdId.value !== null)))
 const usesHouseholdKey = computed(() => usage.value?.usesHouseholdKey === true)
+const keyNeedsSaving = computed(() => usage.value?.householdKeyNeedsSaving === true)
+const aiKeyWords = computed(() =>
+  describeReading({ value: online.value ? aiKey.value : null, failure: aiKey.failure }, online.value, (status) => aiKeyText.formatKeyValue(status.key)),
+)
 const signInWords = computed(() =>
   describeReading({ value: methods.methods, failure: methods.failed ? 'failed' : null }, online.value, describeSignInWays),
 )
@@ -141,6 +153,31 @@ const householdReadings = [tokens.list, usage, storage]
 
 function loadMissing() {
   for (const reading of [connections.list, ...householdReadings]) if (reading.value === null) void reading.load()
+}
+
+watch([ownedHouseholdId, online], ([owned, now], [ownedBefore, before]) => {
+  if (ownedBefore && owned !== ownedBefore) {
+    aiKey.reset()
+    if (shown.value?.kind === 'ai-key') open.value = false
+  }
+  if (!owned || !now) return
+  void aiKey.load()
+  // Back online, what was saved meanwhile may not have been answered.
+  if (!before && usage.value !== null) void usage.load()
+})
+
+/** Reads the key and the usage row again after the key changed. */
+function refreshAiKey(householdId: string) {
+  if (householdId !== ownedHouseholdId.value) return Promise.resolve()
+  aiKey.reset()
+  usage.reset()
+  return rereadAiKey(householdId)
+}
+
+/** Reads the key and the usage row again, showing the old ones meanwhile. */
+function rereadAiKey(householdId: string) {
+  if (householdId !== ownedHouseholdId.value || !online.value) return Promise.resolve()
+  return Promise.all([aiKey.load(), usage.load()])
 }
 
 watch(online, (now) => {
@@ -266,7 +303,11 @@ onMounted(async () => {
           >
             <template #info>
               <AppInfo label="About AI this month">
-                <template v-if="usesHouseholdKey">
+                <template v-if="keyNeedsSaving">
+                  <p>Some features use an AI model, such as reading a recipe from a photo or a receipt. They stop until an owner saves the household’s AI key again.</p>
+                  <p>This server’s monthly limit does not apply.</p>
+                </template>
+                <template v-else-if="usesHouseholdKey">
                   <p>Some features use an AI model, such as reading a recipe from a photo or a receipt. They run on the key an owner added, and its provider bills your household.</p>
                   <p>This server’s monthly limit does not apply.</p>
                 </template>
@@ -277,6 +318,15 @@ onMounted(async () => {
               </AppInfo>
             </template>
           </AccountRow>
+          <AccountRow
+            v-if="ownedHouseholdId"
+            row="ai-key"
+            :label="aiKeyText.rowLabel"
+            :value="aiKeyWords"
+            opens="ai-key"
+            :expanded="expanded === 'ai-key'"
+            @open="show({ kind: 'ai-key' })"
+          />
         </ul>
       </section>
 
@@ -321,7 +371,17 @@ onMounted(async () => {
         <HouseholdPanel v-else-if="shown.kind === 'household'" :view="current" :invitations="invitations" :blocked="blocked" />
         <YourDataPanel v-else-if="shown.kind === 'data'" :archive="archive" :blocked="blocked" />
         <SignInPanel v-else-if="shown.kind === 'sign-in'" :blocked="blocked" />
-        <ConnectedAppsPanel v-else :connections="connections" :tokens="tokens" :online="online" />
+        <AiKeyPanel
+          v-else-if="shown.kind === 'ai-key' && ownedHouseholdId"
+          :key="ownedHouseholdId"
+          :household-id="ownedHouseholdId"
+          :reading="aiKey"
+          :online="online"
+          :refresh="refreshAiKey"
+          :reread="rereadAiKey"
+          :reload-household="current.load"
+        />
+        <ConnectedAppsPanel v-else-if="shown.kind === 'apps'" :connections="connections" :tokens="tokens" :online="online" />
       </div>
       <template #foot>
         <div :ref="(element) => (footTarget = element as HTMLElement | null)" class="flex w-full flex-wrap items-center justify-end gap-2" />

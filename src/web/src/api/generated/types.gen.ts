@@ -2676,6 +2676,10 @@ export type ModelUsageDetail = {
      * True when the household has a model key of its own: its calls run on that key, neither the cap nor the server's ceiling holds them, and the figures here leave them out.
      */
     usesHouseholdKey: boolean;
+    /**
+     * True when the household's own model key can no longer be opened, so no model is asked until an owner saves it again. `UsesHouseholdKey` stays true.
+     */
+    householdKeyNeedsSaving: boolean;
 };
 
 /**
@@ -9550,6 +9554,56 @@ export type SaveHouseholdModelKeyResponses = {
 };
 
 export type SaveHouseholdModelKeyResponse = SaveHouseholdModelKeyResponses[keyof SaveHouseholdModelKeyResponses];
+
+export type TestHouseholdModelKeyData = {
+    body?: never;
+    path: {
+        /**
+         * The household's id.
+         */
+        householdId: string;
+    };
+    query?: never;
+    url: '/api/households/{householdId}/model-key/test';
+};
+
+export type TestHouseholdModelKeyErrors = {
+    /**
+     * The request header is missing.
+     */
+    400: ProblemDetails;
+    /**
+     * Nobody is signed in.
+     */
+    401: ProblemDetails;
+    /**
+     * The signed-in account is a member but not an owner.
+     */
+    403: ProblemDetails;
+    /**
+     * The household keeps no model key (`no-model-key`), or there is no such household, or the signed-in account is not a member of it.
+     */
+    404: ProblemDetails;
+    /**
+     * The model answered, but not in the form asked for (`model-answer-not-usable`).
+     */
+    502: ProblemDetails;
+    /**
+     * The key cannot be used (`household-model-key-not-usable`), or the provider did not answer (`model-unavailable`).
+     */
+    503: ProblemDetails;
+};
+
+export type TestHouseholdModelKeyError = TestHouseholdModelKeyErrors[keyof TestHouseholdModelKeyErrors];
+
+export type TestHouseholdModelKeyResponses = {
+    /**
+     * The key works.
+     */
+    204: void;
+};
+
+export type TestHouseholdModelKeyResponse = TestHouseholdModelKeyResponses[keyof TestHouseholdModelKeyResponses];
 
 export type ListHouseholdsData = {
     body?: never;

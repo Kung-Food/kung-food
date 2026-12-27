@@ -7,15 +7,15 @@ description: Listing households, their AI and storage limits, the server-wide AI
 
 **Households** lists every household on the server, newest first, or by this month's AI spend with **Most AI**, or by storage used with **Most stored**.
 
-![The admin Households page](@site/screenshots/579-admin/households-desktop.webp)
+![The admin Households page](@site/screenshots/619-ai-key/households-desktop.webp)
 
-Each row shows the name (**Suspended** or **Deleting** where that applies), the first owner's email and how many members, and what the household uses of its two limits, such as **AI $4.80 of $5** and **4.7 GB of 5 GB**. The bars turn amber when a use is close to its limit and red when it is reached. **AI off** means a $0 limit; a household with no storage limit shows what it stores, such as **860 MB, no limit**.
+Each row shows the name (**Suspended** or **Deleting** where that applies), the first owner's email and how many members, and what the household uses of its two limits, such as **AI $4.80 of $5** and **4.7 GB of 5 GB**. The bars turn amber when a use is close to its limit and red when it is reached. **$0 AI limit** means AI is off for the household unless it has its own key; a household with no storage limit shows what it stores, such as **860 MB, no limit**.
 
 Search matches part of a household name or any member's email, case-insensitively. Search and order are kept in the URL. Results are paginated at 50.
 
 Selecting a row opens the household in a panel, with its owners, people, recipes and photos, its limits, and suspending. The address keeps which household is open, so Back closes the panel. Household content, such as recipe titles, is never shown.
 
-![A household's panel](@site/screenshots/579-admin/household-panel-desktop.webp)
+![A household's panel](@site/screenshots/619-ai-key/household-panel-desktop.webp)
 
 ## A household's own AI limit
 
@@ -31,17 +31,17 @@ Under **Storage** in the panel, choose **Own** and type an amount in GB (1 MB to
 
 ## What $0 means
 
-A **$0** limit disables AI for a household with no [AI provider key of its own](#a-households-own-ai-provider-key): model calls are refused before anything is sent, and **Account** shows **AI is not included for this household.** Import and other features that don't need a model keep working.
+A **$0** limit disables AI for a household with no [AI provider key of its own](#a-households-own-ai-provider-key): model calls are refused before anything is sent, and **Account** shows **AI is not included for this household.**, telling an owner to add a key. Import and other features that don't need a model keep working.
 
-![The usage row of a household with a $0 budget](@site/screenshots/577-account/usage-not-included-desktop.webp)
+![The usage row of a household with a $0 budget](@site/screenshots/619-ai-key/rows-no-budget-desktop.webp)
 
 ## Server-wide AI limit
 
-A household's limit holds that household. The server-wide limit holds all of them together, so a server with many households can't spend more on built-in AI than you intend, however their limits add up.
+A household's limit holds that household. The server-wide limit holds all of them on the server's key together, so a server with many households can't spend more on built-in AI than you intend, however their limits add up.
 
 Set it on **Limits** under **AI for the whole server**: $0 to $10,000 in whole cents. Leave it empty for no limit, which is how a server starts. $0 pauses AI for every household with no key of its own. A change applies from the next model call, and Activity records it.
 
-Every call on the server's key checks it after the household's own limit. Once those calls add up to it this calendar month (UTC), the server's model is not asked until the 1st of the next month. A household that has also reached its own limit is told its budget is spent. The Overview then says **AI is paused for everyone** and when it starts again.
+Every call on the server's key checks it after the household's own limit. Once those calls add up to it this calendar month (UTC), the server's model is not asked until the 1st of the next month. A household that has also reached its own limit is told its budget is spent. The Overview then says **This server’s AI is paused** and when it starts again.
 
 ### What members see
 
@@ -51,13 +51,13 @@ AI features answer that built-in AI is paused on this server for the month, and 
 
 ## A household's own AI provider key
 
-A household that uses its own AI provider key pays that provider itself. Neither AI limit holds it, and the spend on the admin pages leaves its calls out. They don't show which households have a key, so its AI can keep working while a page says **AI off** or **AI is paused for everyone**.
+A household that [uses its own AI provider key](../../ai-key.md) pays that provider itself. Neither AI limit holds it, and the spend on the admin pages leaves its calls out. They don't show which households have a key.
 
 ## Suspending a household
 
 **Suspend** in the panel blocks all access to the household without deleting anything. It takes one press, then a message with **Undo**. A suspended household's panel has **Resume**, which restores access at once.
 
-![A suspended household's panel](@site/screenshots/579-admin/household-suspended-desktop.webp)
+![A suspended household's panel](@site/screenshots/619-ai-key/household-suspended-desktop.webp)
 
 Both are recorded in [Activity](index.md#activity).
 

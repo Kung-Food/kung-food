@@ -1,4 +1,4 @@
-# 0206: Recently viewed is kept per person, on the account
+# 0207: Recently viewed is kept per person, on the account
 
 Date: 2026-12-26. Status: accepted. Built by issue 622.
 

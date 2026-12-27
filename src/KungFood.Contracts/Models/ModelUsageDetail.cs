@@ -9,6 +9,7 @@ namespace KungFood.Contracts;
 /// <param name="Calls">How many calls on the server's key are counted.</param>
 /// <param name="ResetsAt">The first instant of next month, when spending starts again from nothing.</param>
 /// <param name="UsesHouseholdKey">True when the household has a model key of its own: its calls run on that key, neither the cap nor the server's ceiling holds them, and the figures here leave them out.</param>
+/// <param name="HouseholdKeyNeedsSaving">True when the household's own model key can no longer be opened, so no model is asked until an owner saves it again. `UsesHouseholdKey` stays true.</param>
 public sealed record ModelUsageDetail(
     bool ModelConfigured,
     bool BudgetSpent,
@@ -17,5 +18,6 @@ public sealed record ModelUsageDetail(
     decimal CapUsd,
     int Calls,
     DateTimeOffset ResetsAt,
-    bool UsesHouseholdKey
+    bool UsesHouseholdKey,
+    bool HouseholdKeyNeedsSaving
 );

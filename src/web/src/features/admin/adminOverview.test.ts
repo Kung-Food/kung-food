@@ -98,7 +98,7 @@ describe('Worth a look', () => {
 
     const rows = readRows(app)
     expect(rows.map((r) => r[0])).toEqual([
-      'AI is paused for everyone',
+      'This server’s AI is paused',
       'Reached has reached its AI limit',
       'The Okafor house is close to its limits',
       '2 stored files are missing',
@@ -188,7 +188,7 @@ describe('the figures and the latest changes', () => {
 
   it.each([
     [null, 'No limit for the whole server'],
-    [0, 'AI is off for the whole server'],
+    [0, 'This server’s AI is off'],
   ])('says a server limit of %s in words with no bar', async (modelCeilingUsd, words) => {
     const app = await open(makeOverview({ modelCeilingUsd }))
 

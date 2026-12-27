@@ -58,7 +58,7 @@ At most ten households are listed, then how many more there are. Under it are fo
 
 ## Limits
 
-**Limits** holds the server-wide limits. They apply without a restart and are saved together with one **Save**.
+**Limits** holds the server-wide limits. They apply without a restart and are saved together with one **Save**. Calls on a [household's own key](households.md#a-households-own-ai-provider-key) are left out of both AI limits.
 
 - **AI per household** is the monthly AI spend for households without their own [amount](households.md#a-households-own-ai-limit): $0 to $10,000 in whole cents. It applies from each household's next model call.
 - **Storage per household** is the storage for households without their own [limit](households.md#a-households-own-storage-limit), typed in GB and kept in whole MB (1 MB to 1 TB), or **No limit**. See [Storage used and limits](storage.md#limits).
