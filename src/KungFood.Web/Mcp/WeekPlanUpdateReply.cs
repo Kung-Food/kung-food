@@ -126,17 +126,19 @@ internal static class WeekPlanUpdateReply
     }
 
     /// <summary>
-    /// What brings the list back in step: putting the recipe's meals still to cook on again, as the list keeps one share for a
-    /// recipe, or removing the items no other recipe shares when there are none.
+    /// Says to look at the list and ask, and what putting the recipe on again would do; the reply knows the plan and not the list.
     /// </summary>
     private static string AdviseOnTheList(
         DateOnly monday,
         DateOnly today,
         IReadOnlyList<Guid> stillToCook
     ) =>
-        stillToCook.Count == 0
-            ? $"none of the recipe's meals in that week is still to cook from {FormatDay(today)} on; if the person no longer needs its items, remove with update_shopping_list those that are for this recipe alone"
-            : $"if its items are still on the list, call add_week_to_shopping_list with date {monday:yyyy-MM-dd} and mealIds {string.Join(", ", stillToCook)}, the recipe's meals in that week still to cook from {FormatDay(today)} on";
+        "read it with get_shopping_list and ask the person before changing it. "
+        + (
+            stillToCook.Count == 0
+                ? $"add_week_to_shopping_list has no meal of the recipe in that week to add again from {FormatDay(today)} on, so its items may no longer be needed; an item can also hold amounts for another recipe or typed by hand"
+                : $"add_week_to_shopping_list with date {monday:yyyy-MM-dd} and mealIds {string.Join(", ", stillToCook)} sets the recipe's amounts to its meals in that week still to cook from {FormatDay(today)} on, and puts back what was already bought"
+        );
 
     private static string DescribeChanges(PlannedMeal before, PlannedMeal after, WeekPlanView week)
     {

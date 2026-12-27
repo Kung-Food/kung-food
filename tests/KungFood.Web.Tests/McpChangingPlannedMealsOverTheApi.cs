@@ -292,20 +292,21 @@ public class McpChangingPlannedMealsOverTheApi
         await Assert.That(messages.All(m => m.OutOfStep)).IsTrue();
         await Assert
             .That(messages[0].Message)
-            .Contains("put on the shopping list, which was not changed")
+            .Contains(
+                "put on the shopping list, which was not changed: read it with get_shopping_list and ask the person before changing it."
+            )
             .And.Contains(
-                $": if its items are still on the list, call add_week_to_shopping_list with date {FormatDay(0)} and mealIds {rescaled.Id}, the recipe's meals in that week still to cook from {today} on."
+                $"add_week_to_shopping_list with date {FormatDay(0)} and mealIds {rescaled.Id} sets the recipe's amounts to its meals in that week still to cook from {today} on, and puts back what was already bought."
             );
         await Assert
             .That(messages[1].Message)
-            .Contains($"mealIds {other.Id}, {another}, the recipe's meals in that week");
+            .Contains($"mealIds {other.Id}, {another} sets the recipe's amounts");
         await Assert.That(messages[2].Message).DoesNotContain("add_week_to_shopping_list");
         await Assert
             .That(messages[3].Message)
             .Contains(
-                $": none of the recipe's meals in that week is still to cook from {today} on; if the person no longer needs its items, remove with update_shopping_list those that are for this recipe alone."
-            )
-            .And.DoesNotContain("add_week_to_shopping_list");
+                $"add_week_to_shopping_list has no meal of the recipe in that week to add again from {today} on, so its items may no longer be needed; an item can also hold amounts for another recipe or typed by hand."
+            );
         await Assert.That(answer.Text).Contains($"mealIds {rescaled.Id}");
     }
 
