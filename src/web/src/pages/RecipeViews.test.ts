@@ -16,6 +16,7 @@ import { stubViewport } from '@/test/viewport'
 const base = `/api/households/${householdId}`
 const viewedAt = '2026-12-26T12:00:00+00:00'
 const listed: RecipeListItem = { id: soupId, title: 'Lentil soup', createdAt: '2026-12-01T00:00:00Z', tags: [] }
+const bread: RecipeListItem = { ...listed, id: '55555555-0000-4000-8000-000000000009', title: 'Soda bread' }
 const answers = {
   'GET /api/auth/me': () => Response.json(cook),
   'GET /api/households': () => Response.json([household]),
@@ -38,20 +39,23 @@ beforeEach(async () => {
   stubViewport(1280)
 })
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
 
 describe('recording that a recipe was opened', () => {
   it('tells the server once from the recipe page and keeps the time in the list on the device, through a later save', async () => {
-    await writeOffline(`recipes:${householdId}`, [listed])
+    await writeOffline(`recipes:${householdId}`, [listed, bread])
 
     const app = await openPage(`/recipes/${soupId}`)
 
-    await vi.waitFor(async () => expect(await readKeptList()).toEqual([{ ...listed, lastViewedAt: viewedAt }]))
+    await vi.waitFor(async () => expect(await readKeptList()).toEqual([{ ...listed, lastViewedAt: viewedAt }, bread]))
     expect(countViews(app)).toBe(1)
 
     await keepMadeRecipe({ ...soup, title: 'Better soup' }, getOfflineEpoch())
 
-    expect(await readKeptList()).toMatchObject([{ title: 'Better soup', lastViewedAt: viewedAt }])
+    expect(await readKeptList()).toMatchObject([{ title: 'Better soup', lastViewedAt: viewedAt }, bread])
   })
 
   it('tells the server once from cook mode', async () => {
@@ -95,12 +99,12 @@ describe('recording that a recipe was opened', () => {
   })
 
   it('leaves a newer list alone that is kept while the time is being written', async () => {
-    const newer = [listed, { ...listed, id: '55555555-0000-4000-8000-000000000009', title: 'New from Alex' }]
+    const newer = [listed, bread]
     await writeOffline(`recipes:${householdId}`, [listed])
     let answered = false
     let kept: Promise<void> | undefined
     const get = IDBObjectStore.prototype.get
-    const spy = vi.spyOn(IDBObjectStore.prototype, 'get').mockImplementation(function (this: IDBObjectStore, key) {
+    vi.spyOn(IDBObjectStore.prototype, 'get').mockImplementation(function (this: IDBObjectStore, key) {
       if (answered && key === `recipes:${householdId}`) kept ??= writeOffline(`recipes:${householdId}`, newer)
       return get.call(this, key)
     })
@@ -115,9 +119,23 @@ describe('recording that a recipe was opened', () => {
     await vi.waitFor(() => expect(kept).toBeDefined())
     await kept
     await flushPromises()
-    spy.mockRestore()
 
-    expect((await readKeptList())!.map((recipe) => recipe.title)).toEqual(['Lentil soup', 'New from Alex'])
+    expect((await readKeptList())!.map((recipe) => recipe.title)).toEqual(['Lentil soup', 'Soda bread'])
+  })
+
+  it('leaves the list of whoever signs in before the server answers alone', async () => {
+    const app = await openPage(`/recipes/${soupId}`, {
+      ...answers,
+      [`PUT ${base}/recipes/${soupId}/view`]: async () => {
+        await clearOffline()
+        await writeOffline(`recipes:${householdId}`, [listed])
+        return Response.json({ lastViewedAt: viewedAt })
+      },
+    })
+    await vi.waitFor(async () => expect(await readKeptList()).toBeDefined())
+    await app.settle()
+
+    expect(await readKeptList()).toEqual([listed])
   })
 
   it('tells it once per opening: after a retry that works, and not again on a reload', async () => {

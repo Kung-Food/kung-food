@@ -110,11 +110,8 @@ export async function searchRecipeList(text: string, sort?: ListOrder, signal?: 
 /** Writes the saved recipe to the offline copies of it and of the list. */
 async function keepSaved(householdId: string, detail: RecipeDetail, since: number) {
   await writeOffline(`recipe:${householdId}:${detail.id}`, detail, since)
-  const list = await readOffline<RecipeListItem[]>(`recipes:${householdId}`)
-  if (!list) return
-  const before = list.find((r) => r.id === detail.id)
   const shown = listTimeFacts(recipeFromApi(detail)).find((fact) => fact.key === 'total')?.minutes
-  const item: RecipeListItem = {
+  const buildItem = (before?: RecipeListItem): RecipeListItem => ({
     id: detail.id,
     title: detail.title,
     createdAt: detail.createdAt,
@@ -126,8 +123,12 @@ async function keepSaved(householdId: string, detail: RecipeDetail, since: numbe
     ...(before?.verdicts ? { verdicts: before.verdicts } : {}),
     ...(before?.cookbookIds ? { cookbookIds: before.cookbookIds } : {}),
     ...(before?.lastViewedAt ? { lastViewedAt: before.lastViewedAt } : {}),
-  }
-  await writeOffline(`recipes:${householdId}`, [...list.filter((r) => r.id !== detail.id), item].sort(compareByTitle), since)
+  })
+  await changeOffline<RecipeListItem[]>(
+    `recipes:${householdId}`,
+    (list) => [...list.filter((r) => r.id !== detail.id), buildItem(list.find((r) => r.id === detail.id))].sort(compareByTitle),
+    since,
+  )
 }
 
 export async function deleteRecipeOf(recipeId: string) {
@@ -141,8 +142,7 @@ export async function forgetRecipe(recipeId: string) {
   const householdId = await useHouseholdStore().resolve()
   const since = getOfflineEpoch()
   await removeOffline(`recipe:${householdId}:${recipeId}`, since)
-  const list = await readOffline<RecipeListItem[]>(`recipes:${householdId}`)
-  if (list) await writeOffline(`recipes:${householdId}`, list.filter((r) => r.id !== recipeId), since)
+  await changeOffline<RecipeListItem[]>(`recipes:${householdId}`, (list) => list.filter((r) => r.id !== recipeId), since)
 }
 
 export async function saveNewRecipe(body: NewRecipe) {
@@ -248,9 +248,11 @@ export async function renameTag(from: string, to: string): Promise<TagCount> {
   const since = getOfflineEpoch()
   const { data } = await renameRecipeTag({ path: { householdId }, body: { from, to } })
   const fromKey = buildTagKey(from)
-  const list = await readOffline<RecipeListItem[]>(`recipes:${householdId}`)
-  if (list)
-    await writeOffline(`recipes:${householdId}`, list.map((r) => ({ ...r, tags: renameTagIn(r.tags, fromKey, data.label) })), since)
+  await changeOffline<RecipeListItem[]>(
+    `recipes:${householdId}`,
+    (list) => list.map((r) => ({ ...r, tags: renameTagIn(r.tags, fromKey, data.label) })),
+    since,
+  )
   for (const detail of await readOfflineWithPrefix<RecipeDetail>(`recipe:${householdId}:`))
     await writeOffline(`recipe:${householdId}:${detail.id}`, { ...detail, tags: renameTagIn(detail.tags, fromKey, data.label) }, since)
   announceRecipesChanged()

@@ -67,13 +67,18 @@ export const writeOffline = (key: string, value: unknown, since = epoch) =>
     }
   })
 
-/** Replaces what is kept under the key, if anything is, with no other write in between. */
+/** Replaces what is kept under the key, if anything is, with no other write in between, not even another tab's. */
 export const changeOffline = <T>(key: string, change: (kept: T) => T, since = epoch) =>
   runInTurn(async () => {
     if (since !== epoch) return
     try {
-      const kept = (await transact('readonly', (store) => store.get(key))) as T | undefined
-      if (kept !== undefined) await transact('readwrite', (store) => store.put(change(kept), key))
+      await transact('readwrite', (store) => {
+        const reading = store.get(key) as IDBRequest<T | undefined>
+        reading.addEventListener('success', () => {
+          if (reading.result !== undefined) store.put(change(reading.result), key)
+        })
+        return reading
+      })
     } catch {
       // Without storage the app still works online.
     }
