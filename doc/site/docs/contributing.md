@@ -12,7 +12,6 @@ description: Set up Kung Food, run its checks and send a change.
 - [Docker](https://www.docker.com)
 - [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell)
 - [Aspire CLI](https://aspire.dev/get-started/install-cli/)
-- [FVM](https://fvm.app), for the [mobile app](https://github.com/chrisdrobison/kung-food/blob/main/src/mobile/README.md) only; its builds also need a JDK and the Android SDK, or Xcode
 
 Start the system from the repository root:
 
@@ -34,9 +33,6 @@ Every check is a target in `build/build.cs`, run through `build.ps1`. CI runs th
 | `./build.ps1 Web-Checks` | Lint, typecheck, build and Vitest for the web app |
 | `./build.ps1 Test-Docker` | Integration and acceptance tiers (Docker required; stop any running AppHost first) |
 | `./build.ps1 Docs-Build` | This site; fails on broken links |
-| `./build.ps1 Mobile-Checks` | Format, analyze and tests for the mobile app |
-| `./build.ps1 Mobile-Build-Android` | Release Android app bundle |
-| `./build.ps1 Mobile-Build-Ios` | Unsigned release iPhone app (Mac with Xcode) |
 | `./build.ps1 All` | Default, Docs-Build and Test-Docker |
 | `./build.ps1 --description` | List every target |
 
@@ -62,4 +58,4 @@ CI runs only the jobs affected by the changed files. Docs changes from a branch 
 
 Kung Food is licensed under the [GNU Affero General Public License v3.0](https://github.com/chrisdrobison/kung-food/blob/main/LICENSE). If you run a modified version as a network service, the license requires you to offer its source to that service's users.
 
-The mobile app in `src/mobile` has one [additional permission](https://github.com/chrisdrobison/kung-food/blob/main/src/mobile/LICENSE.md), for app stores. A contribution to `src/mobile` comes with that permission.
+The mobile app has its own repository, [Kung-Food/mobile](https://github.com/Kung-Food/mobile), with an additional permission for app stores. A contribution there comes with that permission.

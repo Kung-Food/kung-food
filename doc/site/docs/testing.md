@@ -36,7 +36,6 @@ Fastest first. .NET tiers use TUnit; the web app uses Vitest.
 | Documents | The PDF, Word and Paprika readers, on files the tests build | no | `Test-Documents` |
 | Web host | The API host in process: routes, protection, OpenAPI | no | `Test-Web` |
 | Web app | Stores, the Kitchen port, pages and UI components | no | `Web-Checks` |
-| Mobile app | The app's widgets, with format and analysis | no | `Mobile-Checks` |
 | Integration | Use cases and adapters on the AppHost's real Postgres and blob store | yes | `Test-Integration` |
 | Acceptance | A person's journey in Chromium, against the whole system | yes | `Test-Acceptance` |
 

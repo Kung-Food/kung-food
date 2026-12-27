@@ -20,7 +20,7 @@ Test behaviour, not code ([hard rule 2](../CLAUDE.md#hard-rules)). The tiers, fa
 
 [`KungFood.Testing`](KungFood.Testing/README.md) is a library, not a tier: port contracts and fixtures shared by Specs, Imaging and Integration. `KungFood.StandIns` is the other library: stand-ins for outside services (an OpenID Connect provider playing Google, the part of Drive's API the importer reads, and a small web site serving the pages a test gives it, which the API fetches over loopback) and `MailpitInbox`, which reads the mail the real Mailpit of the AppHost caught, by recipient address, shared by Integration and Acceptance. It references nothing of ours. [`KungFood.Imaging.Measurement`](KungFood.Imaging.Measurement/README.md) is a console harness for time and memory, not a test project. Photos for the image tests are in [`fixtures/images`](fixtures/images/SOURCES.md).
 
-The web app has its own tier: Vitest for stores, the Kitchen port, pages and `ui/` components, run by the `Web-Checks` target ([web README](../src/web/README.md)). It writes a JUnit report that CI uploads. The mobile app's tier is Flutter tests in `src/mobile/test`, run by the `Mobile-Checks` target ([mobile README](../src/mobile/README.md)). The commands for every tier are in [CLAUDE.md](../CLAUDE.md#commands).
+The web app has its own tier: Vitest for stores, the Kitchen port, pages and `ui/` components, run by the `Web-Checks` target ([web README](../src/web/README.md)). It writes a JUnit report that CI uploads. The commands for every tier are in [CLAUDE.md](../CLAUDE.md#commands).
 
 ## One home per behaviour
 

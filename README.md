@@ -40,7 +40,8 @@ The [configuration reference](https://kungfood.dev/docs/configuration/reference#
 
 - [Documentation](https://kungfood.dev): what Kung Food does, self-hosting, connecting an assistant
 - [Contributing](https://kungfood.dev/docs/contributing): checks, tests and how to send a change
+- [Mobile app](https://github.com/Kung-Food/mobile): the iPhone and Android app, in its own repository
 
 ## License
 
-Kung Food is free software, licensed under the [GNU Affero General Public License v3.0](LICENSE). You may use, change and self-host it. If you run a changed version as a service for others, the license requires you to offer them your source. The mobile app in `src/mobile` also has [a permission for app stores](src/mobile/LICENSE.md).
+Kung Food is free software, licensed under the [GNU Affero General Public License v3.0](LICENSE). You may use, change and self-host it. If you run a changed version as a service for others, the license requires you to offer them your source.

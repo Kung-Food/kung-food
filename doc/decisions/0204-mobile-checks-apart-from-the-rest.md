@@ -1,6 +1,6 @@
 # 0204: The mobile app is checked apart from the rest
 
-Date: 2026-12-26. Status: accepted. Built by issue 618.
+Date: 2026-12-26. Status: superseded by [ADR 0214](0214-the-mobile-app-has-its-own-repository.md). Built by issue 618.
 
 ## Context
 
