@@ -18,7 +18,7 @@ public static class ServingsScale
         return new ScaledYield(amount * factor, amountTo is { } to ? to * factor : null);
     }
 
-    /// <summary>The yield as shown, rounded as a count is: to the nearest half, never zero for a nonzero amount.</summary>
+    /// <summary>The yield as shown, rounded as a count is.</summary>
     public static string FormatYield(ScaledYield yield) =>
         QuantityDisplay
             .Display(

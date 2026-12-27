@@ -144,6 +144,7 @@ public class ShowingAmountsAsTheRecipePageDoes
     [Test]
     [Arguments("2", "2×")]
     [Arguments("3/2", "1½×")]
+    [Arguments("3/4", "¾×")]
     [Arguments("4/3", "about 1½× (4/3)")]
     [Arguments("23/15", "about 1½× (23/15)")]
     [Arguments("100/99", "about 1×")]

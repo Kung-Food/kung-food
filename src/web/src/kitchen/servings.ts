@@ -23,7 +23,7 @@ export function scaleYield(amount: Rational, amountTo: Rational | undefined, fac
   return { amount: multiply(amount, factor), amountTo: amountTo && multiply(amountTo, factor) }
 }
 
-/** The yield as shown, rounded as a count is: to the nearest half, never zero for a nonzero amount. */
+/** The yield as shown, rounded as a count is. */
 export function formatYield(yieldAmount: ScaledYield): string {
   const low = roundCount(yieldAmount.amount)
   return renderDisplayed({

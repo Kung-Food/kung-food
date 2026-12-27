@@ -6,7 +6,9 @@ namespace KungFood.Kitchen.Tests;
 public class DisplayBoundsPropertyTests
 {
     private static readonly Rational Eighth = new(1, 8);
+    private static readonly Rational Quarter = new(1, 4);
     private static readonly Rational Half = new(1, 2);
+    private static readonly Rational ThreeQuarters = new(3, 4);
 
     [Test]
     public void Us_volumes_are_within_tolerance_or_use_a_named_fallback_with_its_own_bound()
@@ -44,7 +46,7 @@ public class DisplayBoundsPropertyTests
     }
 
     [Test]
-    public void Counts_are_within_a_quarter_of_a_half_and_never_zero_for_a_nonzero_amount()
+    public void Counts_are_the_nearest_half_unless_they_are_a_quarter_or_three_quarters_and_never_zero_for_a_nonzero_amount()
     {
         KitchenGenerators
             .GenerateScenarios(u => u is null)
@@ -242,15 +244,12 @@ public class DisplayBoundsPropertyTests
         {
             return IsZero(shown, null);
         }
-        var nearestHalf =
-            x < new Rational(1, 4) ? d == Half : GetAbsoluteValue(d - x) <= new Rational(1, 4);
-        return
-            shown.Terms is [{ Unit: null }]
-            && (d * 2).Denominator.IsOne
-            && d.Sign > 0
-            && nearestHalf
-            && shown.IsExact == (d == x)
+        var rounded =
+            x <= Quarter ? d == Quarter
+            : x == ThreeQuarters ? d == ThreeQuarters
+            : (d * 2).Denominator.IsOne && GetAbsoluteValue(d - x) <= Quarter;
+        return shown.Terms is [{ Unit: null }] && rounded && shown.IsExact == (d == x)
             ? null
-            : "a count is the nearest half, a half when under a quarter, and never zero";
+            : "a count is a quarter up to a quarter, three quarters when exactly that, and otherwise the nearest half";
     }
 }
