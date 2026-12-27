@@ -19,6 +19,9 @@ public class OAuthScopeMapping
             .That(OAuthScopes.ToPermissions(["plan:edit"]))
             .IsEqualTo(AccessTokenPermissions.ChangePlannedMeals);
         await Assert
+            .That(OAuthScopes.ToPermissions(["pantry:write"]))
+            .IsEqualTo(AccessTokenPermissions.ChangePantry);
+        await Assert
             .That(OAuthScopes.ToPermissions(["recipes:write"]))
             .IsEqualTo(AccessTokenPermissions.ChangeRecipes);
         await Assert
@@ -44,13 +47,21 @@ public class OAuthScopeMapping
             "recipes:write",
             "plan:write",
             "plan:edit",
+            "pantry:write",
         ]);
 
         await Assert.That(all).IsEqualTo(AccessTokenRules.AllPermissions);
         await Assert
             .That(OAuthScopes.ToScopes(all))
             .IsEquivalentTo(
-                ["shopping:write", "plan:write", "plan:edit", "recipes:write", "cooklog:write"],
+                [
+                    "shopping:write",
+                    "plan:write",
+                    "plan:edit",
+                    "pantry:write",
+                    "recipes:write",
+                    "cooklog:write",
+                ],
                 CollectionOrdering.Matching
             );
         await Assert.That(OAuthScopes.ToScopes(AccessTokenPermissions.ReadOnly)).IsEmpty();

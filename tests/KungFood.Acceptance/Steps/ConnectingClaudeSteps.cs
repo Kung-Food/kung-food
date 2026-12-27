@@ -25,6 +25,14 @@ public sealed class ConnectingClaudeSteps(AppScreens screens)
     public Task WhenIAskToMoveToFriday(string title) =>
         screens.ConnectClaude.MoveToFridayWithTheTokenAsync(title);
 
+    [When("I make an access token named {string} that can change the pantry")]
+    public Task WhenIMakeAPantryToken(string name) =>
+        screens.ConnectClaude.MakeTokenAsync(name, canChangeThePantry: true);
+
+    [When("I ask the MCP server with the token to add the location {string} and {string} to it")]
+    public Task WhenIAskToAddALocationWithAnItem(string location, string item) =>
+        screens.ConnectClaude.AddLocationWithAnItemWithTheTokenAsync(location, item);
+
     [When("I make an access token named {string} that can add and change recipes")]
     public Task WhenIMakeARecipeToken(string name) =>
         screens.ConnectClaude.MakeTokenAsync(name, canChangeRecipes: true);

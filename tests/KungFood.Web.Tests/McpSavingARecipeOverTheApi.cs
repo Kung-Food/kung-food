@@ -16,6 +16,7 @@ public class McpSavingARecipeOverTheApi
     private static readonly string[] Reading =
     [
         "get_cookbook",
+        "get_pantry",
         "get_planning_context",
         "get_recipe",
         "get_shopping_list",
@@ -99,6 +100,7 @@ public class McpSavingARecipeOverTheApi
                 ["import_recipe", "save_recipe", "set_recipe_tags"]
             ),
             ("cook log", AccessTokenPermissions.ChangeCookLog, ["log_cook"]),
+            ("pantry", AccessTokenPermissions.ChangePantry, ["update_pantry"]),
             (
                 "shop and plan",
                 AccessTokenPermissions.ChangeShoppingList | AccessTokenPermissions.ChangeWeekPlan,
@@ -125,6 +127,7 @@ public class McpSavingARecipeOverTheApi
                     "log_cook",
                     "save_recipe",
                     "set_recipe_tags",
+                    "update_pantry",
                     "update_shopping_list",
                     "update_week_plan",
                 ]

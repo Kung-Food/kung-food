@@ -35,3 +35,5 @@ Issue 229, Phase 2 item 4 of the [roadmap](../plans/08-roadmap.md). [ADR 0061](0
 Added later: see [ADR 0211](0211-mcp-puts-a-week-on-the-shopping-list.md): the same permission also puts a planned week's recipes on the list.
 
 Added later: see [ADR 0212](0212-mcp-changes-planned-meals.md): a fifth permission, `ChangePlannedMeals`, moves, changes and removes planned meals.
+
+Added later: see [ADR 0215](0215-mcp-reads-and-changes-the-pantry.md): a sixth permission, `ChangePantry`, changes the pantry.

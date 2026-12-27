@@ -17,7 +17,8 @@ public sealed class ConnectClaudeJourney(Device device)
         bool canChangeTheMealPlan = false,
         bool canChangeRecipes = false,
         bool canChangeTheCookLog = false,
-        bool canChangePlannedMeals = false
+        bool canChangePlannedMeals = false,
+        bool canChangeThePantry = false
     )
     {
         await OpenTokensAsync();
@@ -30,6 +31,8 @@ public sealed class ConnectClaudeJourney(Device device)
             await dialog.Locator("[data-mcp-permission-plan]").ClickAsync();
         if (canChangePlannedMeals)
             await dialog.Locator("[data-mcp-permission-planned-meals]").ClickAsync();
+        if (canChangeThePantry)
+            await dialog.Locator("[data-mcp-permission-pantry]").ClickAsync();
         if (canChangeRecipes)
             await dialog.Locator("[data-mcp-permission-recipes]").ClickAsync();
         if (canChangeTheCookLog)
@@ -66,6 +69,24 @@ public sealed class ConnectClaudeJourney(Device device)
 
     public Task AddToTheShoppingListWithTheTokenAsync(string text) =>
         CallAsync("update_shopping_list", new { changes = new[] { new { action = "add", text } } });
+
+    public Task AddLocationWithAnItemWithTheTokenAsync(string location, string item) =>
+        CallAsync(
+            "update_pantry",
+            new
+            {
+                changes = new object[]
+                {
+                    new { action = "add_location", location },
+                    new
+                    {
+                        action = "add",
+                        name = item,
+                        location,
+                    },
+                },
+            }
+        );
 
     public Task SaveRecipeWithTheTokenAsync(string title, string ingredient, string step) =>
         CallAsync(

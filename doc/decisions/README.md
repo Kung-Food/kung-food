@@ -219,3 +219,4 @@ A test fails when a file has no row or a row has no file.
 | [0212](0212-mcp-changes-planned-meals.md) | MCP `update_week_plan` changes, moves and removes planned meals in one call, behind its own permission; removals need confirmation | mcp, planning, accounts | accepted |
 | [0213](0213-the-repository-belongs-to-an-organization.md) | The repository, its images and its board belong to the Kung-Food organization; the old packages stay as they are | platform | accepted |
 | [0214](0214-the-mobile-app-has-its-own-repository.md) | The mobile app has its own repository, `Kung-Food/mobile`; server work for it stays here, and it pins copies of the files it needs | mobile, platform | accepted |
+| [0215](0215-mcp-reads-and-changes-the-pantry.md) | MCP `get_pantry` and `update_pantry` read and change the pantry; changes have their own permission, and removals need confirmation | mcp, pantry, accounts | accepted |

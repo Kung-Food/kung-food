@@ -12,6 +12,8 @@ internal static class McpAccessPolicy
 
     public const string ChangePlannedMeals = "McpChangePlannedMeals";
 
+    public const string ChangePantry = "McpChangePantry";
+
     public const string ChangeRecipes = "McpChangeRecipes";
 
     public const string ChangeCookLog = "McpChangeCookLog";
