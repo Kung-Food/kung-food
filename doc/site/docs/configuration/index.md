@@ -74,7 +74,7 @@ Set both or neither; setting only one fails startup. Without them, the Google bu
 Members can import files from Google Drive. This needs the Google sign-in client above plus two values from the same Google Cloud project:
 
 1. In **APIs & Services > Library**, enable the **Google Drive API** and the **Google Picker API**.
-2. In **APIs & Services > Credentials**, create an **API key**. Restrict it by **HTTP referrer** to `https://<your host>/*` and to the **Google Picker API** only. The key is public: the browser sends it to Google.
+2. In **APIs & Services > Credentials**, create an **API key**. Restrict it to the websites `https://<your host>/*` and `https://docs.google.com/*`, and to the **Google Picker API** only. Google shows the Picker from `docs.google.com`, so without that address it answers "API developer key is invalid". The key is public: the browser sends it to Google.
 3. Add `https://<your host>` to the OAuth client's **Authorized JavaScript origins**, and the `https://www.googleapis.com/auth/drive.file` scope to the consent screen. Kung Food asks for no other Drive scope, so it can read only the files a member picks.
 4. The **project number** is on the Cloud console's **Dashboard**, under Project info. It is a number, not the project's name or id.
 
@@ -83,7 +83,7 @@ GoogleDrive__ApiKey=<api key>
 GoogleDrive__AppId=<project number>
 ```
 
-Set both or neither; setting only one fails startup. Without them, or without the Google client, the Drive import source is hidden. Google must verify the `drive.file` consent screen before users outside your test users can use it.
+Set both or neither; setting only one fails startup. Without them, or without the Google client, the Drive import source is hidden. While the Google app is in **Testing**, only its test users can import from Drive. To let everyone in, fill in the home page and privacy policy links on the **Branding** page, then choose **Publish app** on the **Audience** page. `drive.file` is a non-sensitive scope, so Google need not verify the app first; verification is only needed to show your app's name and logo on the consent screen.
 
 ## Example: scanning barcodes into the pantry
 
