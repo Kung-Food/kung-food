@@ -49,7 +49,7 @@ Any member can export their household from **Account** → **Your data**: a zip 
 
 ## Upgrades
 
-1. Find the new tag, and what changed, on the [releases page](https://github.com/chrisdrobison/kung-food/releases).
+1. Find the new tag, and what changed, on the [releases page](https://github.com/Kung-Food/kung-food/releases).
 2. Back up the database and the blobs.
 3. Stop the API: `docker compose stop api`.
 4. Set `KUNG_FOOD_TAG` to the new tag in `.env`.
@@ -58,3 +58,7 @@ Any member can export their household from **Account** → **Your data**: a zip 
 Compose runs the new migrator before starting the new API. Migrations can't be rolled back except by restoring a backup.
 
 If `compose.yaml` has changed, download it again before step 5.
+
+### From 2026.12.27.6 or earlier
+
+The images moved from `ghcr.io/chrisdrobison` to `ghcr.io/kung-food`. Newer tags exist only at the new address, so [download `compose.yaml` again](./compose.md), or change both `image:` lines in yours, before step 5. On Kubernetes, see the [Helm chart](./helm.md#upgrades).

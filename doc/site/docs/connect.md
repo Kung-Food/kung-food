@@ -11,7 +11,7 @@ Assistant usage is billed to your own Claude or ChatGPT account, not to the serv
 
 :::caution[Untested with real assistants]
 
-The MCP server is tested against a test client, not yet against Claude, Claude Code or ChatGPT. The steps below follow each vendor's documentation; [open an issue](https://github.com/chrisdrobison/kung-food/issues) if something doesn't work.
+The MCP server is tested against a test client, not yet against Claude, Claude Code or ChatGPT. The steps below follow each vendor's documentation; [open an issue](https://github.com/Kung-Food/kung-food/issues) if something doesn't work.
 
 :::
 

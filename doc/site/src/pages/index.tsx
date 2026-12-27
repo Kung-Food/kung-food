@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 import Screenshot, { type ScreenshotCrop, type ScreenshotSources } from '../components/Screenshot';
 import styles from './index.module.css';
 
-const repository = 'https://github.com/chrisdrobison/kung-food';
+const repository = 'https://github.com/Kung-Food/kung-food';
 const runItYourself = '/docs/self-hosting';
 
 type Item = { title: string; text: string };
