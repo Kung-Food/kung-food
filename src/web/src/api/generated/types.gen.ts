@@ -1727,7 +1727,7 @@ export type HouseholdModelKeyDetail = {
      */
     address: null | string;
     /**
-     * The model asked for, for `OpenAI` and `OpenAICompatible`.
+     * The model asked for, or null when the app chooses it, as it can for `Anthropic` and `Bedrock`.
      */
     model: null | string;
     /**
@@ -1765,7 +1765,7 @@ export type HouseholdModelKeySave = {
      */
     address?: null | string;
     /**
-     * The model to ask for: at most 200 visible ASCII characters, no spaces. Required for `OpenAI` and `OpenAICompatible`, refused otherwise.
+     * The model to ask for: at most 200 visible ASCII characters, no spaces. Required for `OpenAI` and `OpenAICompatible`; without it the app chooses one for `Anthropic` and `Bedrock`.
      */
     model?: null | string;
 };

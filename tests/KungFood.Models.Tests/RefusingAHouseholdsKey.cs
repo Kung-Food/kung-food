@@ -67,6 +67,39 @@ public class RefusingAHouseholdsKey
         );
 
     [Test]
+    [Arguments(HouseholdModelProvider.Anthropic, 404, "no", HouseholdModelKeyFault.NotFound)]
+    [Arguments(HouseholdModelProvider.Anthropic, 400, "no", null)]
+    [Arguments(HouseholdModelProvider.Bedrock, 404, "no", HouseholdModelKeyFault.NotFound)]
+    [Arguments(
+        HouseholdModelProvider.Bedrock,
+        400,
+        "The provided model identifier is invalid.",
+        HouseholdModelKeyFault.NotFound
+    )]
+    [Arguments(
+        HouseholdModelProvider.Bedrock,
+        400,
+        "Invocation of model ID household-model-2 with on-demand throughput isn’t supported.",
+        HouseholdModelKeyFault.NotFound
+    )]
+    [Arguments(HouseholdModelProvider.Bedrock, 400, "no", null)]
+    public async Task A_model_the_household_named_and_the_provider_does_not_know_is_not_found(
+        HouseholdModelProvider provider,
+        int status,
+        string message,
+        HouseholdModelKeyFault? fault
+    ) =>
+        await AssertFaultAsync(
+            provider,
+            status,
+            provider == HouseholdModelProvider.Anthropic
+                ? $$$"""{"type":"error","error":{"type":"not_found_error","message":"{{{message}}}"}}"""
+                : $$"""{"message":"{{message}}"}""",
+            fault,
+            model: "household-model-2"
+        );
+
+    [Test]
     [Arguments(401, "no", HouseholdModelKeyFault.Refused)]
     [Arguments(403, "no", HouseholdModelKeyFault.Refused)]
     [Arguments(402, "no", HouseholdModelKeyFault.OutOfCredit)]
@@ -281,14 +314,15 @@ public class RefusingAHouseholdsKey
         HouseholdModelProvider provider,
         int status,
         string body,
-        HouseholdModelKeyFault? fault
+        HouseholdModelKeyFault? fault,
+        string? model = null
     )
     {
         var network = new RecordingHandler(body, (HttpStatusCode)status);
 
         var outcome = await HouseholdGatewayHost
             .Create(provider, network)
-            .AskDishAsync(HouseholdGatewayHost.MakeKey(provider));
+            .AskDishAsync(HouseholdGatewayHost.MakeKey(provider, model: model));
 
         await AssertOutcomeAsync(outcome, fault);
         await Assert.That(network.Requests.Count).IsEqualTo(1);

@@ -157,7 +157,10 @@ internal sealed class ChatClientModelGateway(
             var classify = services.GetKeyedService<Func<Exception, HouseholdModelKeyFault?>>(
                 key.Provider
             );
-            return classify?.Invoke(exception) is { } fault
+            // "Not found" blames the model or address the household saved, so it needs one.
+            return
+                classify?.Invoke(exception) is { } fault
+                && (fault != HouseholdModelKeyFault.NotFound || key.Model is not null)
                 ? ModelOutcome<T>.KeyNotUsable(fault)
                 : ModelOutcome<T>.Unavailable(
                     $"the household's {provider} provider did not answer ({exception.GetType().Name})"
