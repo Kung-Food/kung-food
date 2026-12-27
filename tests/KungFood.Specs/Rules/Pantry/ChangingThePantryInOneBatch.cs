@@ -298,7 +298,10 @@ public class ChangingThePantryInOneBatch
                     ["note"] = null,
                 },
             },
-            Add("milk", location: " ", state: "", amount: "", useBy: "", foodId: ""),
+            Add("milk", location: " ", state: "", amount: "", useBy: "", foodId: "") with
+            {
+                Id = " ",
+            },
             Remove(Crisp.ToString()) with
             {
                 State = "",
@@ -343,32 +346,48 @@ public class ChangingThePantryInOneBatch
     }
 
     [Test]
-    public async Task A_link_and_a_move_in_one_entry_are_refused_only_when_neither_order_works()
+    public async Task An_own_item_linked_and_moved_in_one_entry_is_judged_where_it_goes()
     {
         var made = Apply(
             Add("spinach", "Fridge"),
             Add("organic spinach", "Fridge"),
-            AddLocation("Freezer")
+            AddLocation("Freezer"),
+            Add("organic spinach", "Freezer")
         );
         var own = made.Outcomes[1].Item!.Stock.Id;
+        PantryBatchResult ApplyLink(PantryBatchEntry entry) =>
+            PantryBatch.Apply(
+                made.Pantry,
+                [entry with { FoodId = "spinach" }],
+                Catalogue,
+                Guid.NewGuid
+            );
 
-        var moved = PantryBatch.Apply(
-            made.Pantry,
-            [Set(own, foodId: "spinach", location: "Freezer")],
-            Catalogue,
-            Guid.NewGuid
+        var moved = ApplyLink(
+            Set(own, state: "low", amount: "500 g", useBy: "2026-12-18", location: "Freezer")
         );
-        var stuck = PantryBatch.Apply(
-            made.Pantry,
-            [Set(own, foodId: "spinach", location: "Fridge")],
-            Catalogue,
-            Guid.NewGuid
-        );
+        var stuck = ApplyLink(Set(own, location: "Fridge"));
+        var wrong = ApplyLink(Set(own, state: "out", useBy: "2026-12-18", location: "Freezer"));
 
-        await Assert.That(moved.Outcomes[0].Item!.Location).IsEqualTo("Freezer");
-        await Assert.That(moved.Outcomes[0].Item!.Stock.FoodId).IsEqualTo("spinach");
+        var item = moved.Outcomes[0].Item!;
+        await Assert.That(item.Location).IsEqualTo("Freezer");
+        await Assert
+            .That(item.Stock)
+            .IsEqualTo(
+                new PantryStock(
+                    own,
+                    "spinach",
+                    StockState.Low,
+                    Quantity.Exact(500, Unit.Gram),
+                    Friday
+                )
+            );
+        await Assert
+            .That(moved.Pantry.Locations.Sum(l => l.Stock.Count))
+            .IsEqualTo(made.Pantry.Locations.Sum(l => l.Stock.Count));
         await Assert.That(stuck.Outcomes[0].Refusal).IsEqualTo(PantryBatchRefusal.AlreadyThere);
-        await Assert.That(stuck.Pantry).IsEqualTo(made.Pantry);
+        await Assert.That(wrong.Outcomes[0].Refusal).IsEqualTo(PantryBatchRefusal.UseByInvalid);
+        await Assert.That(wrong.Pantry).IsEqualTo(made.Pantry);
     }
 
     [Test]
@@ -377,8 +396,10 @@ public class ChangingThePantryInOneBatch
         var there = Apply(Add("organic spinach", "Fridge"), Add("spinach", "Fridge"));
         var elsewhere = Apply(Add("organic spinach", "Fridge"), Add("spinach", "Cupboard"));
 
-        await Assert.That(there.Outcomes[0].LooksLikeThere).IsTrue();
-        await Assert.That(elsewhere.Outcomes[0].LooksLikeThere).IsFalse();
+        await Assert
+            .That(there.Outcomes[0].LooksLikeThere!.Id)
+            .IsEqualTo(there.Outcomes[1].Item!.Stock.Id);
+        await Assert.That(elsewhere.Outcomes[0].LooksLikeThere).IsNull();
     }
 
     [Test]
@@ -413,6 +434,15 @@ public class ChangingThePantryInOneBatch
 
         await Assert.That(result.Outcomes[0].Status).IsEqualTo(PantryBatchStatus.Unchanged);
         await Assert.That(result.Outcomes[0].Item).IsNull();
+    }
+
+    [Test]
+    public async Task A_changed_item_the_batch_then_removes_is_answered_as_it_was_changed()
+    {
+        var result = Apply(Set(Milk, state: "have"), Remove(Milk.ToString()));
+
+        await Assert.That(result.Outcomes[0].Status).IsEqualTo(PantryBatchStatus.Changed);
+        await Assert.That(result.Outcomes[0].Item!.Stock.State).IsEqualTo(StockState.Have);
     }
 
     [Test]

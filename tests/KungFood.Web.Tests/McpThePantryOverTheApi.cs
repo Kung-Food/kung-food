@@ -304,6 +304,21 @@ public class McpThePantryOverTheApi
     }
 
     [Test]
+    public async Task A_field_named_twice_in_an_entry_counts_as_last_written()
+    {
+        using var site = CreateSite(out var token);
+        AnswerUpdate(site, new(true, [], [], []));
+        using var twice = System.Text.Json.JsonDocument.Parse(
+            """{"action":"add","name":"milk","amount":1,"amount":2}"""
+        );
+
+        var answer = await CallChangeAsync(site, token, twice.RootElement);
+
+        await Assert.That(answer.IsToolError).IsFalse().Because(answer.Body);
+        await Assert.That(site.FindSent<UpdatePantry>().Single().Entries[0]!.Amount).IsEqualTo("2");
+    }
+
+    [Test]
     public async Task Fields_no_action_has_are_passed_on_by_name_for_their_entry_to_be_refused()
     {
         using var site = CreateSite(out var token);
@@ -371,6 +386,7 @@ public class McpThePantryOverTheApi
             null,
             OwnName: "organic spinach"
         );
+        var there = new PantryStock(Guid.NewGuid(), "spinach", StockState.Out, null);
         AnswerUpdate(
             site,
             new(
@@ -387,7 +403,7 @@ public class McpThePantryOverTheApi
                             FoodCategory.Vegetable,
                             FoodAisle.Produce
                         ),
-                        LooksLikeThere: true
+                        LooksLikeThere: there
                     ),
                 ],
                 [],
@@ -400,7 +416,7 @@ public class McpThePantryOverTheApi
         await Assert
             .That(answer.Text)
             .Contains(
-                "Fridge already has Spinach; if they are the same thing, this item can be removed."
+                $"Fridge already lists Spinach (out, id {there.Id}); if they are the same thing, first set that item to what this one says, then remove this one."
             )
             .And.DoesNotContain("foodId");
         var result = answer.Structured.GetProperty("results")[0];
@@ -545,9 +561,9 @@ public class McpThePantryOverTheApi
             (CreateRefusal(set, PantryBatchRefusal.StateUnknown), "\"plenty\" is not a state"),
             (
                 CreateRefusal(set, PantryBatchRefusal.AmountInvalid),
-                "\"a few\" is not an amount: a number above 0"
+                "\"a few\" is not an amount that can be kept: a number above 0"
             ),
-            (CreateRefusal(set, PantryBatchRefusal.AmountInvalid), "1000000000"),
+            (CreateRefusal(set, PantryBatchRefusal.AmountInvalid), "at most 9 digits"),
             (CreateRefusal(set, PantryBatchRefusal.UseByInvalid), "yyyy-MM-dd"),
             (
                 CreateRefusal(
@@ -572,7 +588,7 @@ public class McpThePantryOverTheApi
                     PantryBatchRefusal.AmountThere,
                     item: new(MilkStock, "Milk", "Fridge")
                 ),
-                "Milk in Fridge already has 1 1/2 l"
+                "Milk in Fridge already had 1 1/2 l"
             ),
             (CreateRefusal(set, PantryBatchRefusal.NotAnOwnItem), "only an own item"),
         ];

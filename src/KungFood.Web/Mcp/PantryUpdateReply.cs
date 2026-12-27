@@ -62,12 +62,12 @@ internal static class PantryUpdateReply
             _ => ("refused", $"Refused: {DescribeRefusal(outcome)}"),
         };
         var looksLike =
-            outcome.LooksLike is { } food && !outcome.LooksLikeThere
+            outcome.LooksLike is { } food && outcome.LooksLikeThere is null
                 ? new PantryFoodRefOutput(food.Id, food.Name)
                 : null;
-        if (outcome.LooksLikeThere)
+        if (outcome.LooksLikeThere is { } there)
             message +=
-                $" {outcome.Item!.Location} already has {outcome.LooksLike!.Name}; if they are the same thing, this item can be removed.";
+                $" {outcome.Item!.Location} already lists {outcome.LooksLike!.Name} ({PantryReply.FormatDetails(PantryReply.BuildItem(there, outcome.LooksLike.Name))}, id {there.Id}); if they are the same thing, first set that item to what this one says, then remove this one.";
         else if (looksLike is not null)
             message +=
                 $" The catalogue has {looksLike.Name} (foodId {looksLike.FoodId}); to link this item to it, set the item with that foodId.";
@@ -111,7 +111,7 @@ internal static class PantryUpdateReply
             PantryBatchRefusal.StateUnknown =>
                 $"\"{entry!.State}\" is not a state: have, low or out.",
             PantryBatchRefusal.AmountInvalid =>
-                $"\"{entry!.Amount}\" is not an amount: a number above 0 and at most {PantryRules.AmountPartMax}, with or without a unit, such as 6, 500 g or 1 1/2 lb.",
+                $"\"{entry!.Amount}\" is not an amount that can be kept: a number above 0 of at most 9 digits, with or without a unit, such as 6, 500 g or 1 1/2 lb.",
             PantryBatchRefusal.UseByInvalid =>
                 $"useBy is a date written yyyy-MM-dd from {PantryRules.UseByFirst.Year} to {PantryRules.UseByLast.Year}, and an item that is out has none.",
             PantryBatchRefusal.LocationNeeded => outcome.Locations is { Count: > 0 } named
@@ -127,7 +127,7 @@ internal static class PantryUpdateReply
                 $"the pantry already has the location \"{PantryRules.CleanName(entry!.Location)}\".",
             PantryBatchRefusal.AlreadyThere => "that location already has that food.",
             PantryBatchRefusal.AmountThere =>
-                $"{outcome.Item!.Name} in {outcome.Item.Location} already has {PantryAmounts.WriteAmount(outcome.Item.Stock.Amount!)}, and amounts are not added up. "
+                $"{outcome.Item!.Name} in {outcome.Item.Location} already had {PantryAmounts.WriteAmount(outcome.Item.Stock.Amount!)}, and amounts are not added up. "
                     + $"Find out how much there is now and set it (id {outcome.Item.Stock.Id}).",
             _ => "only an own item can be given a foodId.",
         };

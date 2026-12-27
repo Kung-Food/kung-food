@@ -226,6 +226,34 @@ public static class PantryRules
             : ChangeStock(pantry, stockId, s => s with { FoodId = foodId, OwnName = null });
     }
 
+    /// <summary>Turns an own item into a catalogue food in another location, last there, as one change judged on that location.</summary>
+    public static PantryChange LinkAndMoveStock(
+        HouseholdPantry pantry,
+        Guid stockId,
+        string foodId,
+        Guid locationId
+    )
+    {
+        if (FindStockLocation(pantry, stockId)?.Id == locationId)
+            return LinkStock(pantry, stockId, foodId);
+        if (FindStock(pantry, stockId) is not { OwnName: not null } stock)
+            return PantryChange.Refused(PantryProblem.NoSuchStock);
+        if (FindLocation(pantry, locationId) is not { } to)
+            return PantryChange.Refused(PantryProblem.NoSuchLocation);
+        var linked = stock with { FoodId = foodId, OwnName = null };
+        return to.Stock.Any(s => IsSameThing(s, linked))
+            ? PantryChange.Refused(PantryProblem.FoodAlreadyStocked)
+            : PantryChange.Kept(
+                ReplaceLocation(
+                    RemoveStock(pantry, stockId).Changed!,
+                    to with
+                    {
+                        Stock = [.. to.Stock, linked],
+                    }
+                )
+            );
+    }
+
     public static PantryChange AddLocation(HouseholdPantry pantry, Guid id, string? name)
     {
         if (FindNameProblem(name) is { } problem)

@@ -219,17 +219,29 @@ public static class PantryBatch
         if (entry is { FoodId: null, State: null, Amount: null, UseBy: null, Location: null })
             return Refuse(pantry, entry, PantryBatchRefusal.NothingToSet);
 
+        PantryLocation? to = null;
+        if (entry.Location is not null)
+        {
+            to = PantryRules.FindLocationByName(pantry, entry.Location);
+            if (to is null)
+                return RefuseLocation(pantry, entry, PantryBatchRefusal.NoSuchLocation);
+        }
+
         List<Func<HouseholdPantry, PantryChange>> parts = [];
-        Func<HouseholdPantry, PantryChange>? link = null;
         if (entry.FoodId is { } foodId && foodId != stock.FoodId)
         {
             if (catalogue.Find(foodId) is null)
                 return Refuse(pantry, entry, PantryBatchRefusal.FoodUnknown);
             if (stock.OwnName is null)
                 return Refuse(pantry, entry, PantryBatchRefusal.NotAnOwnItem);
-            link = p => PantryRules.LinkStock(p, id, foodId);
-            parts.Add(link);
+            parts.Add(p =>
+                to is null
+                    ? PantryRules.LinkStock(p, id, foodId)
+                    : PantryRules.LinkAndMoveStock(p, id, foodId, to.Id)
+            );
         }
+        else if (to is not null)
+            parts.Add(p => PantryRules.MoveStock(p, id, to.Id));
         if (entry.State is not null)
         {
             if (!TryReadState(entry.State, out var state))
@@ -250,22 +262,8 @@ public static class PantryBatch
                 return Refuse(pantry, entry, PantryBatchRefusal.UseByInvalid);
             parts.Add(p => PantryRules.SetUseBy(p, id, useBy));
         }
-        Func<HouseholdPantry, PantryChange>? move = null;
-        if (entry.Location is not null)
-        {
-            if (PantryRules.FindLocationByName(pantry, entry.Location) is not { } to)
-                return RefuseLocation(pantry, entry, PantryBatchRefusal.NoSuchLocation);
-            move = p => PantryRules.MoveStock(p, id, to.Id);
-            parts.Add(move);
-        }
 
         var (changed, refused) = ApplyParts(pantry, parts);
-        if (refused is not null && link is not null && move is not null)
-        {
-            var moved = ApplyParts(pantry, [move, .. parts.Where(p => p != move)]);
-            if (moved.Refused is null)
-                (changed, refused) = moved;
-        }
         if (refused is { } why)
             return Refuse(pantry, entry, ToRefusal(why));
         return (
@@ -366,11 +364,11 @@ public static class PantryBatch
         {
             Item = now,
             LooksLike = looksLike,
-            LooksLikeThere =
-                looksLike is not null
-                && PantryRules
+            LooksLikeThere = looksLike is null
+                ? null
+                : PantryRules
                     .FindStockLocation(pantry, now.Stock.Id)!
-                    .Stock.Any(s => s.FoodId == looksLike.Id),
+                    .Stock.FirstOrDefault(s => s.FoodId == looksLike.Id),
         };
     }
 

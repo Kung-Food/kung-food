@@ -1,5 +1,4 @@
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 
 namespace KungFood.Web.Mcp;
@@ -19,13 +18,21 @@ internal static class PantryArguments
         )
             return;
 
-        var entries = JsonArray.Create(changes)!;
-        foreach (var entry in entries.OfType<JsonObject>())
-        {
-            var numbers = entry.Where(f => f.Value?.GetValueKind() == JsonValueKind.Number);
-            foreach (var (name, number) in numbers.ToList())
-                entry[name] = number!.ToJsonString();
-        }
-        arguments["changes"] = JsonSerializer.SerializeToElement(entries);
+        arguments["changes"] = JsonSerializer.SerializeToElement(
+            changes.EnumerateArray().Select(WriteEntry).ToList()
+        );
+    }
+
+    private static object? WriteEntry(JsonElement entry)
+    {
+        if (entry.ValueKind != JsonValueKind.Object)
+            return entry;
+        Dictionary<string, object?> fields = [];
+        foreach (var field in entry.EnumerateObject())
+            fields[field.Name] =
+                field.Value.ValueKind == JsonValueKind.Number
+                    ? field.Value.GetRawText()
+                    : field.Value;
+        return fields;
     }
 }
