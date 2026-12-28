@@ -8,10 +8,10 @@ The list's order was only in the address, so opening Recipes again went back to 
 
 ## Decision
 
-1. **The browser keeps the order last chosen** from the Sort button, in the list or in a search. Name A–Z, the default, keeps nothing.
+1. **The browser keeps the order last chosen** from the Sort button, in the list or in a search. Choosing Name A–Z, the default, forgets it, and so does taking the order's chip off the list on a phone.
 2. **The list uses it when it has no search and no order in the address**, and leaves the address alone.
 3. **An order in the address wins** and is not remembered: following a link is not choosing.
-4. **A search with no order in its address is by best match**, whatever is remembered, since the closest match is what a search is for. Choosing Best match leaves the remembered order alone, which returns when the search is cleared.
+4. **A search with no order in its address is by best match**, whatever is remembered, since the closest match is what a search is for. Choosing Best match, or taking the chip off in a search, leaves the remembered order alone, which returns when the search is cleared.
 
 ## Costs accepted
 

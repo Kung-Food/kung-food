@@ -13,9 +13,9 @@ export function readKeptOrder(): ListOrder | null {
 /** Remembers the order for the next visit; null forgets it. */
 export function keepOrder(order: ListOrder | null) {
   try {
+    localStorage.removeItem(key)
     if (order) localStorage.setItem(key, order)
-    else localStorage.removeItem(key)
   } catch {
-    // The choice then lasts only until the page closes.
+    // The choice then lasts only until the list is left.
   }
 }

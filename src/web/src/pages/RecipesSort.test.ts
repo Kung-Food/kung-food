@@ -236,10 +236,12 @@ describe('coming back to the recipe list', () => {
 
   it('follows an order in the address without remembering it', async () => {
     const app = await openSortedByNewest()
+    await app.router.push('/about')
 
     await app.router.push('/recipes?sort=quickest')
     await vi.waitFor(() => expect(readTitles(app.root)).toEqual(['Dal', 'Curry', 'Stew']))
 
+    await app.router.push('/about')
     await app.router.push('/recipes')
     await vi.waitFor(() => expect(readTitles(app.root)).toEqual(byNewest))
   })
@@ -294,6 +296,42 @@ describe('coming back to the recipe list', () => {
     const app = await openSortedByNewest()
 
     await vi.waitFor(() => expect(readTitles(app.root)).toEqual(byNewest))
+  })
+})
+
+describe('taking a remembered order off on a phone', () => {
+  beforeEach(() => stubViewport(375))
+  const takeOrderOff = (root: HTMLElement) => root.querySelector<HTMLButtonElement>('[data-chip-key="order"]')!.click()
+
+  async function comeBack(app: Awaited<ReturnType<typeof open>>) {
+    await app.router.push('/about')
+    await app.router.push('/recipes')
+    await vi.waitFor(() => expect(app.root.querySelector('[data-recipe-list]')).not.toBeNull())
+  }
+
+  it('forgets it from the list', async () => {
+    const app = await open('/recipes')
+    await chooseOrder(app.root, 'pantry')
+    await comeBack(app)
+    await vi.waitFor(() => expect(readChipNames(app.root)).toEqual(['Fewest to buy']))
+
+    takeOrderOff(app.root)
+    await vi.waitFor(() => expect(readChipNames(app.root)).toEqual([]))
+    await comeBack(app)
+
+    expect(readSortName(app.root)).toBe('Sort, Name A–Z')
+  })
+
+  it('keeps it from a search', async () => {
+    const app = await open('/recipes?q=a')
+    await chooseOrder(app.root, 'newest')
+    await vi.waitFor(() => expect(readChipNames(app.root)).toEqual(['Newest added']))
+
+    takeOrderOff(app.root)
+    await vi.waitFor(() => expect(readSortName(app.root)).toBe('Sort, Best match'))
+    await comeBack(app)
+
+    expect(readSortName(app.root)).toBe('Sort, Newest added')
   })
 })
 
