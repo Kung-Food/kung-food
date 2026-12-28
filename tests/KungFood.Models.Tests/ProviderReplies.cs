@@ -17,4 +17,8 @@ internal static class ProviderReplies
             _ =>
                 $$$"""{"id":"chatcmpl-1","object":"chat.completion","created":1,"model":"m","choices":[{"index":0,"message":{"role":"assistant","content":{{{JsonSerializer.Serialize(HouseholdGatewayHost.Answer)}}}},"finish_reason":"stop"}],"usage":{"prompt_tokens":{{{tokens}}},"completion_tokens":{{{tokens}}},"total_tokens":2000000}}""",
         };
+
+    /// <summary>Bedrock's answer to a request that carries its schema and offers no tool.</summary>
+    public static string BuildBedrockText() =>
+        $$$"""{"output":{"message":{"role":"assistant","content":[{"text":{{{JsonSerializer.Serialize(HouseholdGatewayHost.Answer)}}}}]}},"stopReason":"end_turn","usage":{"inputTokens":1000000,"outputTokens":1000000,"totalTokens":2000000},"metrics":{"latencyMs":1}}""";
 }

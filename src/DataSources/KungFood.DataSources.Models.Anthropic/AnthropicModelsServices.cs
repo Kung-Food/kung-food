@@ -65,6 +65,7 @@ public static class AnthropicModelsServices
             {
                 401 or 403 => HouseholdModelKeyFault.Refused,
                 402 => HouseholdModelKeyFault.OutOfCredit,
+                404 => HouseholdModelKeyFault.NotFound,
                 400
                     when Mentions(failure, "credit balance")
                         || Mentions(failure, "API usage limits") =>

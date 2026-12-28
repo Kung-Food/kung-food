@@ -19501,7 +19501,7 @@
               "null",
               "string"
             ],
-            "description": "The model asked for, for \u0060OpenAI\u0060 and \u0060OpenAICompatible\u0060."
+            "description": "The model asked for, or null when the app chooses it, as it can for \u0060Anthropic\u0060 and \u0060Bedrock\u0060."
           },
           "hasKey": {
             "type": "boolean",
@@ -19555,7 +19555,7 @@
               "null",
               "string"
             ],
-            "description": "The model to ask for: at most 200 visible ASCII characters, no spaces. Required for \u0060OpenAI\u0060 and \u0060OpenAICompatible\u0060, refused otherwise."
+            "description": "The model to ask for: at most 200 visible ASCII characters, no spaces. Required for \u0060OpenAI\u0060 and \u0060OpenAICompatible\u0060; without it the app chooses one for \u0060Anthropic\u0060 and \u0060Bedrock\u0060."
           }
         },
         "description": "A model key to keep. Each value is trimmed, and a blank one is the same as missing."

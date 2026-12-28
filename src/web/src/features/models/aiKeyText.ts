@@ -32,6 +32,19 @@ export const addressPlaceholder = 'https://openrouter.ai/api/v1'
 export const regionLabel = 'Region'
 export const regionPlaceholder = 'us-east-1'
 export const modelLabel = 'Model'
+
+/** The models the server asks when the household names none, as in its `ModelRouting.cs`. */
+const suggestedModels: Partial<Record<HouseholdModelProvider, string>> = {
+  Anthropic: 'claude-haiku-5-5',
+  Bedrock: 'global.anthropic.claude-haiku-5-5',
+}
+
+/** Names the model used when none is typed, or nothing for a provider that has none. */
+export function describeSuggestedModel(provider: HouseholdModelProvider) {
+  const model = suggestedModels[provider]
+  return model && `We suggest ${model}. Leave empty to use it.`
+}
+
 export const keyLabel = 'API key'
 export const keyRevealName = 'key'
 export const optionalKeyHint = 'Leave empty if the service needs none.'

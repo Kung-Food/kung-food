@@ -36,7 +36,7 @@ public sealed partial record HouseholdModelKey
 
     public string? Address { get; }
 
-    /// <summary>The model to ask for, for the providers with no built-in one.</summary>
+    /// <summary>The model to ask for, or null for the built-in one, which only Anthropic and Bedrock have.</summary>
     public string? Model { get; }
 
     /// <summary>Trims each part, taking a blank one as missing, and makes the key or answers the first problem: the key, then the region, then the address, then the model.</summary>
@@ -56,7 +56,7 @@ public sealed partial record HouseholdModelKey
         model = CleanPart(model);
         var compatible = provider == HouseholdModelProvider.OpenAICompatible;
         var bedrock = provider == HouseholdModelProvider.Bedrock;
-        var namesModel = compatible || provider == HouseholdModelProvider.OpenAI;
+        var needsModel = compatible || provider == HouseholdModelProvider.OpenAI;
 
         var problem = FindProblem(
             ModelKeyField.Key,
@@ -85,8 +85,8 @@ public sealed partial record HouseholdModelKey
             ?? FindProblem(
                 ModelKeyField.Model,
                 model,
-                namesModel,
-                namesModel,
+                true,
+                needsModel,
                 ModelMaxLength,
                 IsVisibleAscii
             );

@@ -133,9 +133,9 @@ describe('the household’s own AI key on the account page', () => {
     const app = await open()
     await openKey(app, '[data-ai-key-form]')
 
-    expect(listLabels()).toEqual(['Provider', 'API key'])
+    expect(listLabels()).toEqual(['Provider', 'Model', 'API key'])
     await choose(app, 'Bedrock')
-    expect(listLabels()).toEqual(['Provider', 'Region', 'API key'])
+    expect(listLabels()).toEqual(['Provider', 'Region', 'Model', 'API key'])
     await choose(app, 'OpenAI')
     expect(listLabels()).toEqual(['Provider', 'Model', 'API key'])
     await choose(app, 'OpenAICompatible')
@@ -150,6 +150,39 @@ describe('the household’s own AI key on the account page', () => {
 
     await vi.waitFor(() => expect(readRow(app)).toBe('models.example.com'))
     expect(await findRequests(app, 'PUT', keyPath)[0]!.json()).toEqual({ provider: 'OpenAICompatible', address: 'https://models.example.com/v1', model: 'example/model-1' })
+  })
+
+  it.each([
+    { provider: 'Anthropic', region: undefined, suggested: 'claude-haiku-5-5', named: 'claude-sonnet-5-6' },
+    { provider: 'Bedrock', region: 'us-east-1', suggested: 'global.anthropic.claude-haiku-5-5', named: 'global.anthropic.claude-sonnet-5-6' },
+  ])('suggests a model for $provider, saves without one, and saves the one typed', async ({ provider, region, suggested, named }) => {
+    const app = await open()
+    await openKey(app, '[data-ai-key-form]')
+    await choose(app, provider)
+    expect(readPanel()).toContain(`We suggest ${suggested}. Leave empty to use it.`)
+    if (region) await fill(app, 'model-region', region)
+    await fill(app, 'model-api-key', typedKey)
+    findSave().click()
+    await vi.waitFor(() => expect(find('[data-ai-key-saved]')).not.toBeNull())
+
+    await startReplacing(app)
+    await fill(app, 'model-name', named)
+    await fill(app, 'model-api-key', typedKey)
+    findSave().click()
+
+    await vi.waitFor(() => expect(readText(find<HTMLElement>('[data-ai-key-saved]'))).toContain(`Model${named}`))
+    const [first, second] = await Promise.all(findRequests(app, 'PUT', keyPath).map((request) => request.json()))
+    expect(first).toEqual({ provider, key: typedKey, region })
+    expect(second).toEqual({ provider, key: typedKey, region, model: named })
+  })
+
+  it('suggests no model for a service whose models it does not know', async () => {
+    const app = await open()
+    await openKey(app, '[data-ai-key-form]')
+
+    await choose(app, 'OpenAI')
+
+    expect(readPanel()).not.toContain('We suggest')
   })
 
   it('shows a refusal of one part under that part and keeps what was typed', async () => {
