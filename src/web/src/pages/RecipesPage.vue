@@ -10,6 +10,7 @@ import { formatScaleText } from '@/features/cookLog/cookLog'
 import { getFailureMessage, loadCookLog, refreshSummary } from '@/features/cookLog/cookLogSource'
 import { formatFitStatus, formatFitWords, formatUseSoonStatus, formatUseSoonWords } from '@/features/pantry/pantryFit'
 import { useRecipeFits } from '@/features/pantry/useRecipeFits'
+import { keepOrder, readKeptOrder } from '@/features/recipe/keptOrder'
 import { formatListStatus, formatRecipeCount } from '@/features/recipe/listStatus'
 import { formatPhoneLine } from '@/features/cookbookActivity/cookbookActivityText'
 import { useCookbookActivity } from '@/features/cookbookActivity/useCookbookActivity'
@@ -90,6 +91,15 @@ watch(
 )
 
 onBeforeUnmount(() => clearTimeout(timer))
+
+/** Puts the order last chosen in the address when the list opens with none; a search with none is by best match. */
+function restoreKeptOrder() {
+  if (route.name !== 'recipes' || readSearchFromAddress() || parseOrderFromAddress(route.query.sort)) return
+  const kept = readKeptOrder()
+  if (kept) void router.replace({ query: { ...route.query, sort: kept } })
+}
+
+watch(() => [route.query.q, route.query.sort], restoreKeptOrder, { immediate: true })
 
 const ready = computed(() => status.value === 'ready' && (recipes.value?.length ?? 0) > 0)
 const total = computed(() => recipes.value?.length ?? 0)
@@ -205,6 +215,8 @@ const tagCounts = computed(() => countByTag(counted.value, applied.value, fits.v
 const change = (over: Partial<RecipeFilters>) => router.replace({ query: { ...route.query, ...buildFilterQuery({ ...address.value, ...over }) } })
 const sortNotice = ref('')
 async function chooseOrder(next: ListOrder | null) {
+  const isBestMatch = !next && !!term.value
+  if (!isBestMatch) keepOrder(next)
   await router.replace({ query: { ...route.query, sort: next ?? undefined } })
   sortNotice.value = `Sorted by ${orderLabel.value}.`
 }

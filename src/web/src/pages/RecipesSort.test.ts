@@ -109,7 +109,7 @@ describe('sorting the recipe list on a wide window', () => {
     await chooseOrder(app.root, 'newest')
     await vi.waitFor(() => expect(readNotice()).toBe('Sorted by Newest added.'))
 
-    await app.router.push('/recipes')
+    await app.router.push('/recipes?sort=quickest')
     await vi.waitFor(() => expect(readNotice()).toBe(''))
 
     await chooseOrder(app.root, 'newest')
@@ -193,6 +193,102 @@ describe('sorting the recipe list on a phone', () => {
     await vi.waitFor(() => expect(app.where().query.sort).toBeUndefined())
     expect(readChipNames(app.root)).toEqual([])
     await vi.waitFor(() => expect(document.activeElement).toBe(app.root.querySelector('[data-filter-open]')))
+  })
+})
+
+describe('coming back to the recipe list', () => {
+  const byNewest = ['Dal', 'Stew', 'Curry']
+  beforeEach(() => stubViewport(1280))
+
+  async function openSortedByNewest() {
+    const app = await open('/recipes')
+    await chooseOrder(app.root, 'newest')
+    await vi.waitFor(() => expect(app.where().fullPath).toBe('/recipes?sort=newest'))
+    return app
+  }
+
+  it('sorts by the order last chosen, whatever else the address asks for', async () => {
+    const app = await openSortedByNewest()
+
+    await app.router.push('/about')
+    await app.settle()
+    expect(app.where().fullPath).toBe('/about')
+
+    await app.router.push('/recipes?time=60')
+    await vi.waitFor(() => expect(app.where().query).toEqual({ time: '60', sort: 'newest' }))
+    await vi.waitFor(() => expect(readTitles(app.root)).toEqual(['Dal', 'Curry']))
+
+    await app.router.push('/recipes')
+    await vi.waitFor(() => expect(readTitles(app.root)).toEqual(byNewest))
+    expect(readSortName(app.root)).toBe('Sort, Newest added')
+  })
+
+  it('goes back past the list in one step', async () => {
+    const app = await openSortedByNewest()
+    await app.router.push('/about')
+    await app.router.push('/recipes')
+    await vi.waitFor(() => expect(app.where().query.sort).toBe('newest'))
+
+    app.router.back()
+
+    await vi.waitFor(() => expect(app.where().fullPath).toBe('/about'))
+  })
+
+  it('sorts by name again once Name A–Z is chosen', async () => {
+    const app = await openSortedByNewest()
+    await chooseOrder(app.root, 'name')
+    await vi.waitFor(() => expect(app.where().fullPath).toBe('/recipes'))
+
+    await app.router.push('/about')
+    await app.router.push('/recipes')
+    await app.settle()
+
+    expect(app.where().fullPath).toBe('/recipes')
+    await vi.waitFor(() => expect(readTitles(app.root)).toEqual(['Curry', 'Dal', 'Stew']))
+  })
+
+  it('follows an order in the address without remembering it', async () => {
+    const app = await openSortedByNewest()
+
+    await app.router.push('/recipes?sort=quickest')
+    await vi.waitFor(() => expect(readTitles(app.root)).toEqual(['Dal', 'Curry', 'Stew']))
+
+    await app.router.push('/recipes')
+    await vi.waitFor(() => expect(readTitles(app.root)).toEqual(byNewest))
+  })
+
+  it('keeps Best match to the search it was chosen in', async () => {
+    const app = await openSortedByNewest()
+    app.type(app.input('Search recipes'), 'a')
+    await vi.waitFor(() => expect(app.where().query).toEqual({ q: 'a', sort: 'newest' }))
+
+    await chooseOrder(app.root, 'best')
+    await vi.waitFor(() => expect(app.where().query).toEqual({ q: 'a' }))
+    await vi.waitFor(() => expect(readTitles(app.root)).toEqual(['Stew', 'Curry', 'Dal']))
+
+    app.type(app.input('Search recipes'), '')
+    await vi.waitFor(() => expect(app.where().query).toEqual({ sort: 'newest' }))
+    await vi.waitFor(() => expect(readTitles(app.root)).toEqual(byNewest))
+  })
+
+  it('opens by name when the browser holds an order the list does not know', async () => {
+    localStorage.setItem('kf-recipe-sort', 'by-colour')
+
+    const app = await open('/recipes')
+
+    expect(app.where().fullPath).toBe('/recipes')
+    expect(readSortName(app.root)).toBe('Sort, Name A–Z')
+  })
+
+  it('still sorts when the browser refuses storage', async () => {
+    const refuse = () => {
+      throw new DOMException('Denied', 'SecurityError')
+    }
+    vi.stubGlobal('localStorage', { ...localStorage, getItem: refuse, setItem: refuse, removeItem: refuse, clear: () => {} })
+
+    const app = await openSortedByNewest()
+
+    await vi.waitFor(() => expect(readTitles(app.root)).toEqual(byNewest))
   })
 })
 
