@@ -221,4 +221,4 @@ A test fails when a file has no row or a row has no file.
 | [0214](0214-the-mobile-app-has-its-own-repository.md) | The mobile app has its own repository, `Kung-Food/mobile`; server work for it stays here, and it pins copies of the files it needs | mobile, platform | accepted |
 | [0215](0215-mcp-reads-and-changes-the-pantry.md) | MCP `get_pantry` and `update_pantry` read and change the pantry; changes have their own permission, and removals need confirmation | mcp, pantry, accounts | accepted |
 | [0216](0216-a-household-may-name-the-model-for-any-provider.md) | A household may name the model for Anthropic and Bedrock too; with none, the built-in one answers | model, web | accepted |
-| [0218](0218-the-browser-remembers-the-recipe-lists-order.md) | The browser remembers the order last chosen for the recipe list and puts it in the address; Best match belongs to one search | recipes, web | accepted |
+| [0218](0218-the-browser-remembers-the-recipe-lists-order.md) | The browser remembers the order last chosen for the recipe list; an order in the address wins, and a new search is by best match | recipes, web | accepted |

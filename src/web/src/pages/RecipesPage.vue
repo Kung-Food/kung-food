@@ -92,22 +92,16 @@ watch(
 
 onBeforeUnmount(() => clearTimeout(timer))
 
-/** Puts the order last chosen in the address when the list opens with none; a search with none is by best match. */
-function restoreKeptOrder() {
-  if (route.name !== 'recipes' || readSearchFromAddress() || parseOrderFromAddress(route.query.sort)) return
-  const kept = readKeptOrder()
-  if (kept) void router.replace({ query: { ...route.query, sort: kept } })
-}
-
-watch(() => [route.query.q, route.query.sort], restoreKeptOrder, { immediate: true })
-
 const ready = computed(() => status.value === 'ready' && (recipes.value?.length ?? 0) > 0)
 const total = computed(() => recipes.value?.length ?? 0)
 const term = computed(() => (ready.value ? readSearchFromAddress() : ''))
-/** The order in force; null is the default, which with no search is also what `sort=name` asks for. */
+const kept = ref(readKeptOrder())
+/** The order in force: the address's, or with no search the one kept. Null is the default, which with no search is also what `sort=name` asks for. */
 const order = computed(() => {
-  const asked = ready.value ? parseOrderFromAddress(route.query.sort) : null
-  return asked === 'name' && !term.value ? null : asked
+  if (!ready.value) return null
+  const asked = parseOrderFromAddress(route.query.sort)
+  if (term.value) return asked
+  return asked === 'name' ? null : (asked ?? kept.value)
 })
 const orderLabel = computed(() => (order.value ? orderLabels[order.value] : term.value ? bestMatchLabel : orderLabels.name))
 const pantryOrder = computed(() => (order.value === 'pantry' || order.value === 'expiring' ? order.value : null))
@@ -216,7 +210,10 @@ const change = (over: Partial<RecipeFilters>) => router.replace({ query: { ...ro
 const sortNotice = ref('')
 async function chooseOrder(next: ListOrder | null) {
   const isBestMatch = !next && !!term.value
-  if (!isBestMatch) keepOrder(next)
+  if (!isBestMatch) {
+    kept.value = next === 'name' ? null : next
+    keepOrder(kept.value)
+  }
   await router.replace({ query: { ...route.query, sort: next ?? undefined } })
   sortNotice.value = `Sorted by ${orderLabel.value}.`
 }

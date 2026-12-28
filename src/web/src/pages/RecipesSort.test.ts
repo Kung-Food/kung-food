@@ -103,7 +103,7 @@ describe('sorting the recipe list on a wide window', () => {
     await vi.waitFor(() => expect(readNotice()).toBe('Sorted by Name A–Z.'))
   })
 
-  it('empties what it told a screen reader when the order is dropped another way, so choosing it again is told again', async () => {
+  it('empties what it told a screen reader when the order changes another way, so choosing it again is told again', async () => {
     const app = await open('/recipes')
     const readNotice = () => app.root.querySelector('[data-sort-notice]')!.textContent
     await chooseOrder(app.root, 'newest')
@@ -207,31 +207,18 @@ describe('coming back to the recipe list', () => {
     return app
   }
 
-  it('sorts by the order last chosen, whatever else the address asks for', async () => {
+  it('sorts by the order last chosen, whatever else the address asks for, and leaves the address alone', async () => {
     const app = await openSortedByNewest()
-
     await app.router.push('/about')
-    await app.settle()
-    expect(app.where().fullPath).toBe('/about')
 
     await app.router.push('/recipes?time=60')
-    await vi.waitFor(() => expect(app.where().query).toEqual({ time: '60', sort: 'newest' }))
     await vi.waitFor(() => expect(readTitles(app.root)).toEqual(['Dal', 'Curry']))
+    expect(app.where().fullPath).toBe('/recipes?time=60')
 
     await app.router.push('/recipes')
     await vi.waitFor(() => expect(readTitles(app.root)).toEqual(byNewest))
     expect(readSortName(app.root)).toBe('Sort, Newest added')
-  })
-
-  it('goes back past the list in one step', async () => {
-    const app = await openSortedByNewest()
-    await app.router.push('/about')
-    await app.router.push('/recipes')
-    await vi.waitFor(() => expect(app.where().query.sort).toBe('newest'))
-
-    app.router.back()
-
-    await vi.waitFor(() => expect(app.where().fullPath).toBe('/about'))
+    expect(app.where().fullPath).toBe('/recipes')
   })
 
   it('sorts by name again once Name A–Z is chosen', async () => {
@@ -243,8 +230,8 @@ describe('coming back to the recipe list', () => {
     await app.router.push('/recipes')
     await app.settle()
 
-    expect(app.where().fullPath).toBe('/recipes')
     await vi.waitFor(() => expect(readTitles(app.root)).toEqual(['Curry', 'Dal', 'Stew']))
+    expect(readSortName(app.root)).toBe('Sort, Name A–Z')
   })
 
   it('follows an order in the address without remembering it', async () => {
@@ -267,7 +254,26 @@ describe('coming back to the recipe list', () => {
     await vi.waitFor(() => expect(readTitles(app.root)).toEqual(['Stew', 'Curry', 'Dal']))
 
     app.type(app.input('Search recipes'), '')
-    await vi.waitFor(() => expect(app.where().query).toEqual({ sort: 'newest' }))
+    await vi.waitFor(() => expect(readTitles(app.root)).toEqual(byNewest))
+  })
+
+  it('starts a new search at best match', async () => {
+    const app = await openSortedByNewest()
+    await app.router.push('/about')
+
+    await app.router.push('/recipes?q=a')
+
+    await vi.waitFor(() => expect(readTitles(app.root)).toEqual(['Stew', 'Curry', 'Dal']))
+    expect(readSortName(app.root)).toBe('Sort, Best match')
+  })
+
+  it('remembers an order chosen in a search', async () => {
+    const app = await open('/recipes?q=a')
+    await chooseOrder(app.root, 'newest')
+    await app.router.push('/about')
+
+    await app.router.push('/recipes')
+
     await vi.waitFor(() => expect(readTitles(app.root)).toEqual(byNewest))
   })
 
@@ -276,7 +282,6 @@ describe('coming back to the recipe list', () => {
 
     const app = await open('/recipes')
 
-    expect(app.where().fullPath).toBe('/recipes')
     expect(readSortName(app.root)).toBe('Sort, Name A–Z')
   })
 
