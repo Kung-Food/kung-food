@@ -99,7 +99,7 @@ async function arrive() {
   if (!invitation.value) {
     pendingSignUpInvite.forget()
     const target = getReturnTarget(route)
-    return router.replace(target === '/' ? '/welcome' : target)
+    return router.replace(['/', '/tonight'].includes(target) ? '/welcome' : target)
   }
   pendingInvitation.forget()
   try {

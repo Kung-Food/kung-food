@@ -414,4 +414,119 @@ describe('session store', () => {
       expect(readKept()).toEqual({ accountId: cook.id, name: 'Cookie', way: 'passkey' })
     })
   })
+
+  describe('choosing the start page', () => {
+    const dana = { ...cook, id: '7d6b0b1e-0000-4000-8000-000000000002', displayName: 'Dana', startPage: 'Recipes' as const }
+
+    /** Holds every save, and every `/me` when asked to, until the test answers it. */
+    function holdAnswers(signIns: object[] = [cook]) {
+      const saved: string[] = []
+      const saves: ((response: Response) => void)[] = []
+      const questions: ((response: Response) => void)[] = []
+      fetchStub.mockImplementation(async (input) => {
+        const request = input as Request
+        const key = describeRequest(request)
+        if (key === 'PUT /api/auth/me/start-page') {
+          saved.push(((await request.json()) as { startPage: string }).startPage)
+          return new Promise<Response>((resolve) => saves.push(resolve))
+        }
+        if (key === 'GET /api/auth/me') return new Promise<Response>((resolve) => questions.push(resolve))
+        if (key === 'POST /api/auth/sign-out') return new Response(null, { status: 204 })
+        if (key === 'POST /api/auth/sign-in/finish') return Response.json(signIns.length > 1 ? signIns.shift() : signIns[0])
+        return (ceremonies as Record<string, () => Response>)[key]!()
+      })
+      const accept = () => saves.shift()!(new Response(null, { status: 204 }))
+      const refuse = () => saves.shift()!(makeProblemResponse(500, 'oops', 'That was not saved.'))
+      return { saved, saves, questions, accept, refuse }
+    }
+
+    it('changes nothing when the answer comes after signing out, and sends no queued press', async () => {
+      const held = holdAnswers()
+      const session = useSessionStore()
+      await session.signIn()
+      const first = session.chooseStartPage('Recipes')
+      const second = session.chooseStartPage('Shopping')
+      await vi.waitFor(() => expect(held.saves).toHaveLength(1))
+
+      await session.signOut()
+      held.accept()
+
+      expect(await first).toBeNull()
+      expect(await second).toBeNull()
+      expect(held.saved).toEqual(['Recipes'])
+      expect(session.startPage).toBe('Tonight')
+      expect(localStorage.getItem('kf-start-page')).toBeNull()
+    })
+
+    it('does not send a press queued before signing out once the same account is back', async () => {
+      const held = holdAnswers()
+      const session = useSessionStore()
+      await session.signIn()
+      const first = session.chooseStartPage('Recipes')
+      const second = session.chooseStartPage('Shopping')
+      await vi.waitFor(() => expect(held.saves).toHaveLength(1))
+      await session.signOut()
+      await session.signIn()
+
+      const third = session.chooseStartPage('Tonight')
+      await vi.waitFor(() => expect(held.saves).toHaveLength(2))
+      held.accept()
+      held.accept()
+      await Promise.all([first, second, third])
+
+      expect(held.saved).toEqual(['Recipes', 'Tonight'])
+      expect(session.startPage).toBe('Tonight')
+    })
+
+    it('shows another account its own page while a press of the one before is unanswered', async () => {
+      const held = holdAnswers([cook, dana])
+      const session = useSessionStore()
+      await session.signIn()
+      const pressed = session.chooseStartPage('Shopping')
+      await vi.waitFor(() => expect(held.saves).toHaveLength(1))
+
+      await session.signIn()
+      expect(session.startPage).toBe('Recipes')
+      held.accept()
+      await pressed
+
+      expect(session.startPage).toBe('Recipes')
+      expect(localStorage.getItem('kf-start-page')).toBe('Recipes')
+    })
+
+    it('keeps the saved page when a question asked before the save is answered after it', async () => {
+      const held = holdAnswers()
+      const session = useSessionStore()
+      await session.signIn()
+      const asked = session.reload()
+      await vi.waitFor(() => expect(held.questions).toHaveLength(1))
+      const pressed = session.chooseStartPage('Shopping')
+      await vi.waitFor(() => expect(held.saves).toHaveLength(1))
+      held.accept()
+      await pressed
+
+      held.questions[0]!(Response.json({ ...cook, displayName: 'Cookie' }))
+      await asked
+
+      expect(session.account).toMatchObject({ displayName: 'Cookie', startPage: 'Shopping' })
+      expect(localStorage.getItem('kf-start-page')).toBe('Shopping')
+    })
+
+    it('keeps showing the last press, and says nothing, when only an earlier one fails', async () => {
+      const held = holdAnswers()
+      const session = useSessionStore()
+      await session.signIn()
+      const first = session.chooseStartPage('Recipes')
+      const second = session.chooseStartPage('Shopping')
+      await vi.waitFor(() => expect(held.saves).toHaveLength(1))
+
+      held.refuse()
+      expect(await first).toBeNull()
+      expect(session.startPage).toBe('Shopping')
+      await vi.waitFor(() => expect(held.saves).toHaveLength(1))
+      held.accept()
+      expect(await second).toBeNull()
+      expect(session.startPage).toBe('Shopping')
+    })
+  })
 })

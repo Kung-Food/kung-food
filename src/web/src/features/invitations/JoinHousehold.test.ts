@@ -133,7 +133,7 @@ describe('the invitation page, for someone signed in', () => {
     expect(acceptCalls(app)).toHaveLength(0)
     join(app).click()
 
-    await vi.waitFor(() => expect(app.where().fullPath).toBe('/'))
+    await vi.waitFor(() => expect(app.where().fullPath).toBe('/tonight'))
     expect(accepted).toEqual([{ token }])
     expect(useHouseholdStore().householdId).toBe(mapleId)
     expect(sessionStorage.getItem('kungfood.invitation')).toBeNull()
@@ -183,6 +183,6 @@ describe('the invitation page, for someone signed in', () => {
 
     reachable = true
     join(app).click()
-    await vi.waitFor(() => expect(app.where().fullPath).toBe('/'))
+    await vi.waitFor(() => expect(app.where().fullPath).toBe('/tonight'))
   })
 })

@@ -165,6 +165,11 @@ public class KungFoodDbContext(DbContextOptions<KungFoodDbContext> options) : Db
             account.Property(a => a.Email).HasColumnType("citext").HasMaxLength(254);
             account.Property(a => a.DisplayName).HasMaxLength(100);
             account
+                .Property(a => a.StartPage)
+                .HasConversion<string>()
+                .HasMaxLength(10)
+                .HasDefaultValue(Domain.Accounts.StartPage.Tonight);
+            account
                 .HasIndex(a => a.Email)
                 .HasDatabaseName(AccountEntityNames.EmailIndex)
                 .IsUnique();

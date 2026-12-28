@@ -2476,6 +2476,61 @@
         }
       }
     },
+    "/api/auth/me/start-page": {
+      "put": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Sets the page the app opens on for the signed-in account.",
+        "operationId": "SetStartPage",
+        "requestBody": {
+          "description": "The page.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartPageChoice"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartPageChoice"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/StartPageChoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "The page is kept."
+          },
+          "400": {
+            "description": "The page is not one of the three, or the request header is missing.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nobody is signed in, or the account no longer exists.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auth/providers": {
       "get": {
         "tags": [
@@ -16650,7 +16705,8 @@
           "id",
           "email",
           "displayName",
-          "isInstanceAdmin"
+          "isInstanceAdmin",
+          "startPage"
         ],
         "type": "object",
         "properties": {
@@ -16670,6 +16726,10 @@
           "isInstanceAdmin": {
             "type": "boolean",
             "description": "Whether the account has authority over the whole server."
+          },
+          "startPage": {
+            "description": "The page the app opens on.",
+            "$ref": "#/components/schemas/StartPage"
           }
         },
         "description": "The signed-in account."
@@ -25897,6 +25957,28 @@
           }
         },
         "description": "An entry of a Paprika file that is not a recipe that can be read."
+      },
+      "StartPage": {
+        "enum": [
+          "Tonight",
+          "Recipes",
+          "Shopping"
+        ],
+        "type": "string",
+        "description": "The page the app opens on."
+      },
+      "StartPageChoice": {
+        "required": [
+          "startPage"
+        ],
+        "type": "object",
+        "properties": {
+          "startPage": {
+            "description": "The page.",
+            "$ref": "#/components/schemas/StartPage"
+          }
+        },
+        "description": "A choice of the page the app opens on."
       },
       "StepDetail": {
         "required": [

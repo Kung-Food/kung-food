@@ -64,7 +64,7 @@ describe('sign-in page', () => {
     const app = await mountRoutedApp('/sign-in', ceremony)
     app.button('Sign in with a passkey').click()
     await app.settle()
-    await vi.waitFor(() => expect(app.where().fullPath).toBe('/'))
+    await vi.waitFor(() => expect(app.where().fullPath).toBe('/tonight'))
     app.stop()
   })
 
@@ -91,7 +91,7 @@ describe('sign-in page', () => {
 
     app.button('Sign in with a passkey').click()
     await app.settle()
-    await vi.waitFor(() => expect(app.where().fullPath).toBe('/'))
+    await vi.waitFor(() => expect(app.where().fullPath).toBe('/tonight'))
     app.stop()
   })
 
@@ -493,13 +493,13 @@ describe('sign-in page', () => {
       const app = await mountRoutedApp('/sign-in', { ...ceremony, 'GET /api/auth/me': () => (asked++ ? late.promise : signedOut()) })
       window.dispatchEvent(new Event('offline'))
       app.button('Sign in with a passkey').click()
-      await vi.waitFor(() => expect(app.where().fullPath).toBe('/'))
+      await vi.waitFor(() => expect(app.where().fullPath).toBe('/tonight'))
 
       late.resolve(signedOut())
       await app.settle()
 
       expect(useSessionStore().status).toBe('signedIn')
-      expect(app.where().fullPath).toBe('/')
+      expect(app.where().fullPath).toBe('/tonight')
       app.stop()
     })
 
@@ -524,7 +524,7 @@ describe('sign-in page', () => {
         'POST /api/auth/sign-out': () => new Response(null, { status: 204 }),
       })
       app.button('Sign in with a passkey').click()
-      await vi.waitFor(() => expect(app.where().fullPath).toBe('/'))
+      await vi.waitFor(() => expect(app.where().fullPath).toBe('/tonight'))
 
       await useSessionStore().signOut()
       await vi.waitFor(() => expect(app.where().name).toBe('sign-in'))
@@ -632,7 +632,7 @@ describe('sign-in page', () => {
 
       expect(findHeading(app).textContent).toBe('Sign in')
       app.button('Sign in with a passkey').click()
-      await vi.waitFor(() => expect(app.where().fullPath).toBe('/'))
+      await vi.waitFor(() => expect(app.where().fullPath).toBe('/tonight'))
       app.stop()
     })
   })
@@ -719,7 +719,7 @@ describe('sign-in page', () => {
       expect(readToasts()).toEqual([])
       app.button('Sign in with a passkey').click()
       await app.settle()
-      await vi.waitFor(() => expect(app.where().fullPath).toBe('/'))
+      await vi.waitFor(() => expect(app.where().fullPath).toBe('/tonight'))
       app.stop()
     })
 
@@ -778,7 +778,7 @@ describe('sign-in page', () => {
       const app = await mountRoutedApp('/sign-in?problem=external-email-in-use', { ...ceremony, ...google(true) })
       app.button('Sign in with a passkey').click()
       await app.settle()
-      await vi.waitFor(() => expect(app.where().fullPath).toBe('/'))
+      await vi.waitFor(() => expect(app.where().fullPath).toBe('/tonight'))
       app.stop()
     })
   })
