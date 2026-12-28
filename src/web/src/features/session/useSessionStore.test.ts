@@ -528,6 +528,41 @@ describe('session store', () => {
       expect(localStorage.getItem('kf-start-page')).toBe('Shopping')
     })
 
+    it('takes a page chosen on another device when the account is read again after a save', async () => {
+      const held = holdAnswers()
+      const session = useSessionStore()
+      await session.signIn()
+      const pressed = session.chooseStartPage('Shopping')
+      await vi.waitFor(() => expect(held.saves).toHaveLength(1))
+      held.accept()
+      await pressed
+
+      const asked = session.reload()
+      await vi.waitFor(() => expect(held.questions).toHaveLength(1))
+      held.questions[0]!(Response.json({ ...cook, startPage: 'Recipes' }))
+      await asked
+
+      expect(session.startPage).toBe('Recipes')
+    })
+
+    it('gives another account found meanwhile its own page, not the one just saved', async () => {
+      const held = holdAnswers()
+      const session = useSessionStore()
+      await session.signIn()
+      const asked = session.reload()
+      await vi.waitFor(() => expect(held.questions).toHaveLength(1))
+      const pressed = session.chooseStartPage('Shopping')
+      await vi.waitFor(() => expect(held.saves).toHaveLength(1))
+      held.accept()
+      await pressed
+
+      held.questions[0]!(Response.json(dana))
+      await asked
+
+      expect(session.startPage).toBe('Recipes')
+      expect(localStorage.getItem('kf-start-page')).toBe('Recipes')
+    })
+
     it('keeps the saved page when the server could not be reached between the save and an older answer', async () => {
       const held = holdAnswers()
       const session = useSessionStore()
