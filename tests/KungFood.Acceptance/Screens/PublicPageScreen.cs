@@ -33,6 +33,13 @@ public sealed class PublicPageScreen(Device device)
         await Expect(device.Page).ToHaveURLAsync(new Regex("/c/[A-Za-z0-9_-]{43}/[0-9a-f-]{36}$"));
     }
 
+    public async Task ShouldShowTheRecipeAloneAsync(string title)
+    {
+        await Expect(Main.GetByRole(AriaRole.Heading, new() { Name = title, Level = 1 }))
+            .ToBeVisibleAsync();
+        await Expect(device.Page.GetByRole(AriaRole.Navigation)).ToHaveCountAsync(0);
+    }
+
     public async Task ShouldShowTheMethodAsync(string ingredient, string step)
     {
         await Expect(Main.GetByRole(AriaRole.Listitem).Filter(new() { HasText = ingredient }))

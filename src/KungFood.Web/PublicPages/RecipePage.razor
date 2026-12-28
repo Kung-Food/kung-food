@@ -2,9 +2,12 @@
     <div class="recipe-head">
         <div class="recipe-words">
             <div>
-                <nav aria-label="Cookbook">
-                    <a class="back" href="@Model.CookbookHref"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6" /></svg><span>@Model.CookbookName</span></a>
-                </nav>
+                @if (Model.CookbookHref is not null)
+                {
+                    <nav aria-label="Cookbook">
+                        <a class="back" href="@Model.CookbookHref"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6" /></svg><span>@Model.CookbookName</span></a>
+                    </nav>
+                }
                 <h1 class="@(Model.Title.Length > 40 ? "long" : null)">@Model.Title</h1>
                 @if (Model.Facts.Count > 0)
                 {

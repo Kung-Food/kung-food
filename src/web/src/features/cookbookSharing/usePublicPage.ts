@@ -1,16 +1,28 @@
 import { nextTick, ref } from 'vue'
-import { getFailureMessage } from '@/features/cookbook/cookbookSource'
 import { toFailure } from '@/features/recipe/recipeSource'
-import { loadPublicPage, turnPublicPageOff, turnPublicPageOn } from './cookbookSharingSource'
 import { buildPublicPageLink } from './sharingText'
 
-/** A cookbook's public page: its link while it is on, and turning it on and off. */
-export function usePublicPage(cookbookId: string) {
+/** What reads and changes one public page; `load` and `turnOn` answer the page's path. */
+export interface PublicPageSource {
+  load: () => Promise<string | null>
+  turnOn: () => Promise<string>
+  turnOff: () => Promise<void>
+  /** What is said when the server cannot be reached. */
+  unreachable: string
+}
+
+/** A public page of a cookbook or a recipe: its link while it is on, and turning it on and off. */
+export function usePublicPage(source: PublicPageSource) {
   const link = ref<string | null>(null)
   const loaded = ref(false)
   const working = ref(false)
   const problem = ref<string | null>(null)
   const announcement = ref('')
+
+  const readFailure = (error: unknown) => {
+    const failure = toFailure(error)
+    return failure.kind === 'unreachable' ? source.unreachable : failure.message
+  }
 
   async function announce(text: string) {
     announcement.value = ''
@@ -21,11 +33,11 @@ export function usePublicPage(cookbookId: string) {
   async function load() {
     problem.value = null
     try {
-      const path = await loadPublicPage(cookbookId)
+      const path = await source.load()
       link.value = path ? buildPublicPageLink(path, window.location.origin) : null
       loaded.value = true
     } catch (error) {
-      problem.value = getFailureMessage(toFailure(error))
+      problem.value = readFailure(error)
     }
   }
 
@@ -36,7 +48,7 @@ export function usePublicPage(cookbookId: string) {
     try {
       await action()
     } catch (error) {
-      problem.value = getFailureMessage(toFailure(error))
+      problem.value = readFailure(error)
     } finally {
       working.value = false
     }
@@ -44,13 +56,13 @@ export function usePublicPage(cookbookId: string) {
 
   const turnOn = () =>
     run(async () => {
-      link.value = buildPublicPageLink(await turnPublicPageOn(cookbookId), window.location.origin)
+      link.value = buildPublicPageLink(await source.turnOn(), window.location.origin)
       await announce('Public page on.')
     })
 
   const turnOff = () =>
     run(async () => {
-      await turnPublicPageOff(cookbookId)
+      await source.turnOff()
       link.value = null
       await announce('Public page off.')
     })

@@ -1,10 +1,10 @@
 namespace KungFood.Web.PublicPages;
 
-/// <summary>The recipe page. <paramref name="SourceHref"/> is set only for an http or https address.</summary>
+/// <summary>The recipe page. <paramref name="CookbookName"/> and <paramref name="CookbookHref"/> are set only for a recipe of a cookbook's page, <paramref name="SourceHref"/> only for an http or https address.</summary>
 public sealed record RecipeView(
     string Title,
-    string CookbookName,
-    string CookbookHref,
+    string? CookbookName,
+    string? CookbookHref,
     PhotoView? Photo,
     DrawnCover Drawn,
     IReadOnlyList<FactView> Facts,

@@ -1,6 +1,7 @@
 using FluentResults;
 using KungFood.Application.PublicCookbooks;
 using KungFood.Domain.Blobs;
+using KungFood.Domain.PublicCookbooks;
 using KungFood.Web.PublicPages;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -21,8 +22,6 @@ public sealed class PublicCookbookPagesController(
     PublicPageSettings settings
 ) : ControllerBase
 {
-    private const string Html = "text/html; charset=utf-8";
-
     /// <summary>Shows a cookbook and its recipes.</summary>
     /// <response code="200">The page, as HTML.</response>
     /// <response code="404">The link is unknown, was turned off, or its cookbook was deleted: all the same 404 page.</response>
@@ -39,10 +38,11 @@ public sealed class PublicCookbookPagesController(
             cancellationToken
         );
         if (read.HasError<NoSuchPublicPage>())
-            return await RenderNotFoundAsync();
+            return await this.RenderNotFoundAsync(renderer);
 
         var (head, model) = PublicPageViews.BuildCookbookPage(read.Value, token, settings.Origin);
-        return await RenderPageAsync<CookbookPage>(
+        return await this.RenderPageAsync<CookbookPage>(
+            renderer,
             new() { [nameof(CookbookPage.Head)] = head, [nameof(CookbookPage.Model)] = model }
         );
     }
@@ -64,10 +64,16 @@ public sealed class PublicCookbookPagesController(
             cancellationToken
         );
         if (read.HasError<NoSuchPublicPage>())
-            return await RenderNotFoundAsync();
+            return await this.RenderNotFoundAsync(renderer);
 
-        var (head, model) = PublicPageViews.BuildRecipePage(read.Value, token, settings.Origin);
-        return await RenderPageAsync<RecipePage>(
+        var (head, model) = PublicPageViews.BuildRecipePage(
+            read.Value,
+            PublicCookbookRules.BuildRecipePath(token, recipeId),
+            PublicCookbookRules.BuildCookbookPath(token),
+            settings.Origin
+        );
+        return await this.RenderPageAsync<RecipePage>(
+            renderer,
             new() { [nameof(RecipePage.Head)] = head, [nameof(RecipePage.Model)] = model }
         );
     }
@@ -95,12 +101,9 @@ public sealed class PublicCookbookPagesController(
             new ReadPublicRecipePhotoImage(token, recipeId, variant),
             cancellationToken
         );
-        if (read.HasError<NoSuchPublicPage>())
-            return await RenderNotFoundAsync();
-
-        PublicPageHeaders.Apply(Response, page: false);
-        Response.Headers.CacheControl = "private, max-age=31536000, immutable";
-        return File(read.Value.Content, read.Value.ContentType);
+        return read.HasError<NoSuchPublicPage>()
+            ? await this.RenderNotFoundAsync(renderer)
+            : this.SendPhoto(read.Value);
     }
 
     /// <summary>Reads one of the fonts the pages are set in.</summary>
@@ -112,7 +115,7 @@ public sealed class PublicCookbookPagesController(
     public async Task<ActionResult> GetFont(string name)
     {
         if (!PublicFonts.Files.TryGetValue(name, out var font))
-            return await RenderNotFoundAsync();
+            return await this.RenderNotFoundAsync(renderer);
 
         PublicPageHeaders.Apply(Response, page: false);
         Response.Headers.CacheControl = "public, max-age=31536000, immutable";
@@ -124,21 +127,5 @@ public sealed class PublicCookbookPagesController(
     [AcceptVerbs("GET", "HEAD", Route = "/c/{**rest}", Name = "ReadNoPublicPage")]
     [ProducesResponseType<string>(StatusCodes.Status404NotFound, "text/html")]
     public async Task<ActionResult<string>> ShowNotFound(string? rest) =>
-        await RenderNotFoundAsync();
-
-    private async Task<ContentResult> RenderPageAsync<TComponent>(
-        Dictionary<string, object?> parameters
-    )
-        where TComponent : Microsoft.AspNetCore.Components.IComponent
-    {
-        PublicPageHeaders.Apply(Response, page: true);
-        return Content(await renderer.RenderAsync<TComponent>(parameters), Html);
-    }
-
-    private async Task<ContentResult> RenderNotFoundAsync()
-    {
-        PublicPageHeaders.Apply(Response, page: true, gone: true);
-        Response.StatusCode = StatusCodes.Status404NotFound;
-        return Content(await renderer.RenderAsync<NotFoundPage>([]), Html);
-    }
+        await this.RenderNotFoundAsync(renderer);
 }

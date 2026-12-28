@@ -75,7 +75,7 @@ Access tokens and assistant connections for the household are refused until it i
 
 To outsiders, the household's shared content returns not found rather than revealing the suspension:
 
-- the pages and photos of its public cookbooks;
+- the pages and photos of its public cookbooks and public recipes;
 - cookbooks shared with other households, which disappear from their shared lists;
 - cookbook share links, which can't be accepted;
 - its calendar feed.
@@ -90,7 +90,7 @@ The dialog states what goes: the household's recipes, photos and the space its f
 
 ![The Delete dialog with the name typed](@site/screenshots/579-admin/delete-household-dialog-desktop.webp)
 
-A background job then removes every file the household stored, followed by all of its rows in one transaction, including its invitations, share links, public cookbooks, access tokens and assistant connections, and the cookbook shares to and from other households. The row shows **Deleting**, and its panel offers nothing, until the job ends. Activity records the deletion with the member count and bytes freed.
+A background job then removes every file the household stored, followed by all of its rows in one transaction, including its invitations, share links, public cookbooks and recipes, access tokens and assistant connections, and the cookbook shares to and from other households. The row shows **Deleting**, and its panel offers nothing, until the job ends. Activity records the deletion with the member count and bytes freed.
 
 A failed job is retried, first within minutes and then over hours. If it gives up, `POST /api/admin/households/{id}/deletion` with the household's name starts it again; running it again is safe. An upload that was in progress when the household was suspended can leave one file behind, which the daily storage check reports as unrecorded.
 

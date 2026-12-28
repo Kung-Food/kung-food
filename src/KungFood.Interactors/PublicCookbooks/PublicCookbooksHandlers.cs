@@ -1,4 +1,3 @@
-using System.Text;
 using FluentResults;
 using KungFood.Application.Cookbooks;
 using KungFood.Application.PublicCookbooks;
@@ -6,9 +5,8 @@ using KungFood.Domain.Blobs;
 using KungFood.Domain.Cookbooks;
 using KungFood.Domain.CookbookSharing;
 using KungFood.Domain.PublicCookbooks;
-using KungFood.Domain.RecipePhotos;
 using KungFood.Interactors.Cookbooks;
-using KungFood.Interactors.Export;
+using KungFood.Interactors.PublicPages;
 using KungFood.Interactors.RecipePhotos;
 using KungFood.Interactors.Storage;
 using KungFood.Repositories;
@@ -99,7 +97,10 @@ public static class PublicCookbooksHandlers
         var cover = CookbookCovers.PickCover(
             cookbook.CoverRecipeId,
             [.. listed.Select(r => r.Id)],
-            listed.Where(r => KeepIfReady(r.Photo) is not null).Select(r => r.Id).ToHashSet()
+            listed
+                .Where(r => PublicRecipePages.KeepIfReady(r.Photo) is not null)
+                .Select(r => r.Id)
+                .ToHashSet()
         );
         return Result.Ok(
             new PublicCookbookPage(
@@ -110,7 +111,7 @@ public static class PublicCookbooksHandlers
                         SharedRecipe.HideListingPrivateParts(
                             r with
                             {
-                                Photo = KeepIfReady(r.Photo),
+                                Photo = PublicRecipePages.KeepIfReady(r.Photo),
                             }
                         )
                     ),
@@ -154,30 +155,16 @@ public static class PublicCookbooksHandlers
         )
             return Result.Fail<PublicRecipePage>(new NoSuchPublicPage());
 
-        var recipe = SharedRecipe.HidePrivateParts(
-            found with
-            {
-                Photo = KeepIfReady(
-                    await photos.FindAsync(householdId, found.Id, cancellationToken)
-                ),
-            }
-        );
-        var image = PublicCookbookRules.FindPreviewVariant(recipe.Photo);
-        var jsonLd = RecipeJsonLd.Write(
-            recipe,
-            image is null
-                ? null
-                : query.Origin
-                    + PublicCookbookRules.BuildPhotoPath(
-                        query.Token!,
-                        recipe.Id,
-                        recipe.Photo!,
-                        image
-                    ),
-            withKungFoodExtension: false
-        );
         return Result.Ok(
-            new PublicRecipePage(cookbook.Name, recipe, Encoding.UTF8.GetString(jsonLd))
+            await PublicRecipePages.BuildPageAsync(
+                householdId,
+                found,
+                cookbook.Name,
+                PublicCookbookRules.BuildRecipePath(query.Token!, found.Id),
+                query.Origin,
+                photos,
+                cancellationToken
+            )
         );
     }
 
@@ -233,7 +220,4 @@ public static class PublicCookbooksHandlers
 
         return Result.Ok((access.HouseholdId, cookbook));
     }
-
-    private static RecipePhoto? KeepIfReady(RecipePhoto? photo) =>
-        photo is { State: RecipePhotoState.Ready } ? photo : null;
 }

@@ -1,5 +1,6 @@
 using KungFood.Application.PublicCookbooks;
 using KungFood.Domain.PublicCookbooks;
+using KungFood.Domain.PublicPages;
 using KungFood.Domain.RecipePhotos;
 using KungFood.Domain.Recipes;
 using KungFood.Kitchen;
@@ -16,12 +17,13 @@ internal static class PublicPageViews
     )
     {
         var count = PublicPageText.FormatRecipeCount(page.Recipes.Count);
+        string BuildPagePath(Guid recipeId) => PublicCookbookRules.BuildRecipePath(token, recipeId);
         var card = page.Recipes.ToDictionary(
             r => r.Id,
             r => new RecipeCardView(
                 r.Title,
-                PublicCookbookRules.BuildRecipePath(token, r.Id),
-                BuildPhotoView(r.Photo, token, r.Id),
+                BuildPagePath(r.Id),
+                BuildPhotoView(r.Photo, BuildPagePath(r.Id)),
                 PublicCoverChoice.ChooseCover(r.Title),
                 r.ShownMinutes is > 0 and var minutes ? PublicPageText.FormatMinutes(minutes) : null
             )
@@ -41,13 +43,13 @@ internal static class PublicPageViews
         var book = new BookView(
             page.Name,
             page.Colour.ToString().ToLowerInvariant(),
-            cover is null ? null : BuildPhotoView(cover.Photo, token, cover.Id),
+            cover is null ? null : BuildPhotoView(cover.Photo, BuildPagePath(cover.Id)),
             PublicCoverChoice.ChooseCover(cover?.Title ?? page.Name)
         );
         var preview = page
             .Recipes.OrderByDescending(r => r.Id == page.CoverRecipeId)
-            .Where(r => PublicCookbookRules.FindPreviewVariant(r.Photo) is not null)
-            .Select(r => BuildPreviewImage(r.Photo!, token, r.Id, origin))
+            .Where(r => PublicPhotoRules.FindPreviewVariant(r.Photo) is not null)
+            .Select(r => BuildPreviewImage(r.Photo!, BuildPagePath(r.Id), origin))
             .FirstOrDefault();
         var description = string.IsNullOrWhiteSpace(page.Description) ? null : page.Description;
         return (
@@ -63,9 +65,11 @@ internal static class PublicPageViews
         );
     }
 
+    /// <summary>Builds a recipe's page at <paramref name="pagePath"/>, with a link back to <paramref name="cookbookPath"/> when the page names a cookbook.</summary>
     public static (PageHead Head, RecipeView Model) BuildRecipePage(
         PublicRecipePage page,
-        string token,
+        string pagePath,
+        string? cookbookPath,
         string origin
     )
     {
@@ -83,24 +87,25 @@ internal static class PublicPageViews
             summary.Add(PublicPageText.FormatIngredientCount(ingredients));
 
         var source = RecipeParts.GetSourceUrl(recipe);
-        var cookbookHref = PublicCookbookRules.BuildCookbookPath(token);
         return (
             new PageHead(
                 recipe.Title,
-                summary.Count > 0 ? string.Join(" · ", summary) : $"From {page.CookbookName}",
-                origin + PublicCookbookRules.BuildRecipePath(token, recipe.Id),
+                summary.Count > 0 ? string.Join(" · ", summary)
+                    : page.CookbookName is null ? "A recipe"
+                    : $"From {page.CookbookName}",
+                origin + pagePath,
                 "article",
                 recipe.Photo is not null
-                && PublicCookbookRules.FindPreviewVariant(recipe.Photo) is not null
-                    ? BuildPreviewImage(recipe.Photo, token, recipe.Id, origin)
+                && PublicPhotoRules.FindPreviewVariant(recipe.Photo) is not null
+                    ? BuildPreviewImage(recipe.Photo, pagePath, origin)
                     : null,
                 page.JsonLd
             ),
             new RecipeView(
                 recipe.Title,
                 page.CookbookName,
-                cookbookHref,
-                BuildPhotoView(recipe.Photo, token, recipe.Id),
+                cookbookPath,
+                BuildPhotoView(recipe.Photo, pagePath),
                 PublicCoverChoice.ChooseCover(recipe.Title),
                 BuildPublicFacts(recipe),
                 BuildIngredientGroups(recipe),
@@ -147,24 +152,19 @@ internal static class PublicPageViews
         return groups;
     }
 
-    private static PreviewImage BuildPreviewImage(
-        RecipePhoto photo,
-        string token,
-        Guid recipeId,
-        string origin
-    )
+    private static PreviewImage BuildPreviewImage(RecipePhoto photo, string pagePath, string origin)
     {
-        var variant = PublicCookbookRules.FindPreviewVariant(photo)!;
+        var variant = PublicPhotoRules.FindPreviewVariant(photo)!;
         return new PreviewImage(
-            origin + PublicCookbookRules.BuildPhotoPath(token, recipeId, photo, variant),
+            origin + PublicPhotoRules.BuildPhotoPath(pagePath, photo, variant),
             variant.Width,
             variant.Height
         );
     }
 
-    private static PhotoView? BuildPhotoView(RecipePhoto? photo, string token, Guid recipeId)
+    private static PhotoView? BuildPhotoView(RecipePhoto? photo, string pagePath)
     {
-        if (photo is null || PublicCookbookRules.FindPreviewVariant(photo) is not { } fallback)
+        if (photo is null || PublicPhotoRules.FindPreviewVariant(photo) is not { } fallback)
             return null;
 
         var sources = new List<PhotoSource>();
@@ -187,7 +187,7 @@ internal static class PublicPageViews
                         string.Join(
                             ", ",
                             variants.Select(v =>
-                                $"{PublicCookbookRules.BuildPhotoPath(token, recipeId, photo, v)} {v.Width}w"
+                                $"{PublicPhotoRules.BuildPhotoPath(pagePath, photo, v)} {v.Width}w"
                             )
                         )
                     )
@@ -196,7 +196,7 @@ internal static class PublicPageViews
 
         return new PhotoView(
             sources,
-            PublicCookbookRules.BuildPhotoPath(token, recipeId, photo, fallback),
+            PublicPhotoRules.BuildPhotoPath(pagePath, photo, fallback),
             photo.Width,
             photo.Height
         );

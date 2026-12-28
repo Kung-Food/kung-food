@@ -19,6 +19,7 @@ using KungFood.DataSources.Postgres.OAuth;
 using KungFood.DataSources.Postgres.Pantry;
 using KungFood.DataSources.Postgres.Planning;
 using KungFood.DataSources.Postgres.PublicCookbooks;
+using KungFood.DataSources.Postgres.PublicRecipes;
 using KungFood.DataSources.Postgres.RecipeComments;
 using KungFood.DataSources.Postgres.RecipePhotos;
 using KungFood.DataSources.Postgres.Recipes;
@@ -87,6 +88,8 @@ public class KungFoodDbContext(DbContextOptions<KungFoodDbContext> options) : Db
     public DbSet<CookbookShare> CookbookShares => Set<CookbookShare>();
 
     public DbSet<PublicCookbookLink> PublicCookbookLinks => Set<PublicCookbookLink>();
+
+    public DbSet<PublicRecipeLink> PublicRecipeLinks => Set<PublicRecipeLink>();
 
     public DbSet<RecipeComment> RecipeComments => Set<RecipeComment>();
 
@@ -692,6 +695,18 @@ public class KungFoodDbContext(DbContextOptions<KungFoodDbContext> options) : Db
             link.HasOne<Cookbook>()
                 .WithMany()
                 .HasForeignKey(l => new { l.HouseholdId, l.CookbookId })
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<PublicRecipeLink>(link =>
+        {
+            link.ToTable("PublicRecipeLinks");
+            link.HasKey(l => new { l.HouseholdId, l.RecipeId });
+            link.Property(l => l.Token).HasMaxLength(43);
+            link.HasIndex(l => l.Token).IsUnique();
+            link.HasOne<Recipe>()
+                .WithMany()
+                .HasForeignKey(l => new { l.HouseholdId, l.RecipeId })
                 .OnDelete(DeleteBehavior.Cascade);
         });
 

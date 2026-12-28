@@ -7,6 +7,7 @@ using KungFood.Application.Households;
 using KungFood.Application.Invitations;
 using KungFood.Application.OAuth;
 using KungFood.Application.PublicCookbooks;
+using KungFood.Application.PublicRecipes;
 using KungFood.Application.Storage;
 using KungFood.Repositories;
 
@@ -20,6 +21,9 @@ public static class HouseholdScopeAllowList
 
     private const string PublicLinkNamesTheHousehold =
         "Made by a reader who is not signed in; the token in the address names the household and cookbook and is the only credential.";
+
+    private const string LinkedRecipeNamesTheHousehold =
+        "Made by a reader who is not signed in; the token in the address names the household and recipe and is the only credential.";
 
     private const string RunByTheServerAboveEveryHousehold =
         "Run by the server itself above every household, never by a member; it reads blob ids and sizes and never their content.";
@@ -64,6 +68,8 @@ public static class HouseholdScopeAllowList
             [typeof(ReadPublicCookbook)] = PublicLinkNamesTheHousehold,
             [typeof(ReadPublicRecipe)] = PublicLinkNamesTheHousehold,
             [typeof(ReadPublicRecipePhotoImage)] = PublicLinkNamesTheHousehold,
+            [typeof(ReadLinkedRecipe)] = LinkedRecipeNamesTheHousehold,
+            [typeof(ReadLinkedRecipePhotoImage)] = LinkedRecipeNamesTheHousehold,
             [typeof(CheckAccessTokenPermission)] =
                 "Asks only whether the permissions a token was given include one; it reads and changes nothing in any household.",
             [typeof(ResolveAccessToken)] =
@@ -367,6 +373,11 @@ public static class HouseholdScopeAllowList
             typeof(IPublicCookbookLinkRepository),
             nameof(IPublicCookbookLinkRepository.FindByTokenAsync),
             "Finds the link by its token, which names the household and cookbook, for a reader who is not signed in."
+        ),
+        new(
+            typeof(IPublicRecipeLinkRepository),
+            nameof(IPublicRecipeLinkRepository.FindByTokenAsync),
+            "Finds the link by its token, which names the household and recipe, for a reader who is not signed in."
         ),
         new(
             typeof(IAccessTokenRepository),

@@ -8,15 +8,16 @@ import AppDialog from '@/ui/AppDialog.vue'
 import AppField from '@/ui/AppField.vue'
 import AppInfo from '@/ui/AppInfo.vue'
 import { useErrorToast } from '@/ui/useErrorToast'
-import { publicPageHeading, publicPageInfo, publicPageLine, turnOffQuestion, turnOffWarning } from './sharingText'
-import { usePublicPage } from './usePublicPage'
+import { publicPageHeading, publicPageLine, turnOffQuestion, turnOffWarning } from './sharingText'
+import { usePublicPage, type PublicPageSource } from './usePublicPage'
 
-const props = defineProps<{ cookbookId: string; active: boolean }>()
+/** `info` explains what the page shows; `offlineId` is the line that says it needs a connection. */
+const props = defineProps<{ source: PublicPageSource; info: string; offlineId: string; active: boolean }>()
 
 const online = useOnline()
 const root = ref<HTMLElement | null>(null)
 const asking = ref(false)
-const { link, loaded, working, problem, announcement, load, turnOn, turnOff, copy, reset } = usePublicPage(props.cookbookId)
+const { link, loaded, working, problem, announcement, load, turnOn, turnOff, copy, reset } = usePublicPage(props.source)
 useErrorToast(() => (loaded.value ? problem.value : null))
 
 watch(
@@ -54,19 +55,19 @@ const copyLink = () => copy(root.value?.querySelector<HTMLInputElement>('[data-p
 </script>
 
 <template>
-  <section ref="root" class="space-y-3 border-t border-line pt-4" aria-label="Public page" data-public-page>
+  <section ref="root" class="space-y-3" aria-label="Public page" data-public-page>
     <p class="sr-only" role="status" aria-live="polite" data-public-page-announcement>{{ announcement }}</p>
     <div data-public-page-on>
       <AppCheckbox
         :label="publicPageHeading"
         :model-value="!!link"
         :disabled="!online || !loaded || working"
-        :describedby="online ? undefined : 'cookbook-share-offline'"
+        :describedby="online ? undefined : offlineId"
         @update:model-value="handlePress"
       />
       <div class="flex items-center gap-1">
         <p class="text-ink-muted">{{ publicPageLine }}</p>
-        <AppInfo label="About the public page"><p>{{ publicPageInfo }}</p></AppInfo>
+        <AppInfo label="About the public page"><p>{{ info }}</p></AppInfo>
       </div>
     </div>
 

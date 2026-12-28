@@ -33,6 +33,7 @@ import RecipeCopiedFromLine from './RecipeCopiedFromLine.vue'
 import RecipeSourceLine from './RecipeSourceLine.vue'
 import RecipePanels from './RecipePanels.vue'
 import RecipeVerdictLine from './RecipeVerdictLine.vue'
+import RecipeSharePanel from './share/RecipeSharePanel.vue'
 import { buildRecipePrintAddress } from './printAddress'
 import { isScale, parseScale, type Recipe } from './recipeModel'
 import { useRecipeViewSettings } from './useRecipeViewSettings'
@@ -63,6 +64,9 @@ const blocked = computed(() => props.offline || !online.value)
 const offlineNeeds = 'recipe-offline-needs'
 const desktop = useMediaQuery('(min-width: 64rem)')
 const roomy = useMediaQuery('(min-width: 40rem)')
+const wideHeader = useMediaQuery('(min-width: 90rem)')
+/** The two-column header is too narrow for a fifth control until 90rem. */
+const shareHasRoom = computed(() => roomy.value && (!desktop.value || wideHeader.value))
 
 const fit = useRecipeFit(props.recipe.id, blocked)
 
@@ -70,6 +74,11 @@ const deleting = ref<InstanceType<typeof DeleteRecipe> | null>(null)
 const history = ref<InstanceType<typeof CookHistoryPanel> | null>(null)
 const shopping = ref<InstanceType<typeof AddToShoppingButton> | null>(null)
 const panels = ref<InstanceType<typeof RecipePanels> | null>(null)
+const sharing = ref(false)
+const actions = ref<HTMLElement | null>(null)
+
+/** Finds where focus goes when Share closes: its button, or the More menu's when that is not there or is disabled. */
+const findShareOpener = () => actions.value?.querySelector<HTMLElement>('[data-recipe-share]:not(:disabled), button[aria-label="More for this recipe"]')
 const cookbooks = useRecipeCookbooks(props.recipe.id, props.recipe.title, !!props.offline)
 const linkedCookbooks = computed(() => (props.offline ? [] : cookbooks.holding))
 
@@ -119,6 +128,7 @@ const menu = computed<MenuItem[]>(() => {
   if (!roomy.value) items.push({ label: 'Add to shopping', icon: 'lucide:shopping-cart', disabled: blocked.value, data: { 'data-add-to-shopping': '' }, onSelect: () => shopping.value?.show() })
   items.push({ label: 'Edit', icon: 'lucide:pencil', to: `/recipes/${props.recipe.id}/edit`, data: { 'data-recipe-edit': '' } })
   if (!props.offline && cookbooks.loaded) items.push({ label: 'Cookbooks', icon: 'lucide:book-open', data: { 'data-recipe-cookbooks-open': '' }, onSelect: () => (cookbooks.open = true) })
+  if (!shareHasRoom.value) items.push({ label: 'Share', icon: 'lucide:share-2', disabled: blocked.value, data: { 'data-recipe-share-item': '' }, onSelect: () => (sharing.value = true) })
   items.push({ label: 'Versions', icon: 'lucide:history', to: `/recipes/${props.recipe.id}/history`, data: { 'data-recipe-history': '' } })
   if (address)
     items.push({
@@ -163,17 +173,18 @@ const titleSize = computed(() => (props.recipe.title.length > 40 ? 'text-[1.75re
         <RecipeFactsRow class="mt-1.5 sm:mt-4" :recipe="recipe" :factor="factor" />
         <RecipeVerdictLine class="mt-1 self-start max-sm:self-stretch sm:mt-4" :recipe-id="recipe.id" @open="history?.showHistory()" />
         <RecipeFoodConflicts class="mt-3 -mb-4" :conflicts="recipe.foodConflicts" />
-        <div class="mt-1.5 flex flex-wrap items-center gap-2.5 [--kf-control:3.25rem] [--kf-px:1.125rem] sm:mt-5 lg:gap-1.5 lg:[--kf-control:3.125rem] lg:[--kf-px:0.5rem] xl:gap-2.5 xl:[--kf-px:1.125rem]" data-recipe-actions>
+        <div ref="actions" class="mt-1.5 flex flex-wrap items-center gap-2.5 [--kf-control:3.25rem] [--kf-px:1.125rem] sm:mt-5 lg:gap-1.5 lg:[--kf-control:3.125rem] lg:[--kf-px:0.5rem] xl:gap-2.5 xl:[--kf-px:1.125rem]" data-recipe-actions>
           <AppButton v-if="steps.length > 0" variant="cook" class="max-sm:flex-1" label="Start cooking" icon="lucide:flame" :to="`/recipes/${recipe.id}/cook`" />
           <PlanThisButton label="Plan" icon="lucide:calendar-days" :recipe-id="recipe.id" :title="recipe.title" :scale="scale" :offline="offline" :describedby="offlineNeeds" @planned="plannedAgain += 1" />
           <AddToShoppingButton ref="shopping" label="Shop" icon="lucide:shopping-cart" :bare="!roomy" :recipe="recipe" :scale="scale" :units="units" :weight-unit="weightUnit" :offline="offline" :describedby="offlineNeeds" :fit="fit" />
+          <AppIconButton v-if="shareHasRoom" full icon="lucide:share-2" label="Share" :disabled="blocked" :aria-describedby="blocked ? offlineNeeds : undefined" data-recipe-share @click="sharing = true" />
           <span class="inline-flex">
             <AppMenu label="More for this recipe" :items="menu">
               <template #trigger><AppIconButton full icon="lucide:ellipsis" label="More for this recipe" /></template>
             </AppMenu>
           </span>
         </div>
-        <p v-if="blocked" :id="offlineNeeds" class="mt-2 text-sm text-ink-muted" data-offline-needs>These need a connection: plan, shopping, cooked, download, print and delete.</p>
+        <p v-if="blocked" :id="offlineNeeds" class="mt-2 text-sm text-ink-muted" data-offline-needs>These need a connection: plan, shopping, share, cooked, download, print and delete.</p>
         <RecipePlannedLine :recipe-id="recipe.id" :offline="offline" :refresh="plannedAgain" />
       </div>
     </header>
@@ -204,6 +215,7 @@ const titleSize = computed(() => (props.recipe.title.length > 40 ? 'text-[1.75re
       />
     </div>
     <RecipeCookbooks :model-value="cookbooks" />
+    <RecipeSharePanel v-model:open="sharing" :recipe-id="recipe.id" :title="recipe.title" :focus-after-close="findShareOpener" />
     <CookHistoryPanel ref="history" :recipe-id="recipe.id" :recipe-title="recipe.title" :recipe-yield="recipe.yield" :scale="scale" :offline="offline" />
     <DeleteRecipe
       ref="deleting"

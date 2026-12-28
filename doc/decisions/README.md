@@ -223,3 +223,4 @@ A test fails when a file has no row or a row has no file.
 | [0216](0216-a-household-may-name-the-model-for-any-provider.md) | A household may name the model for Anthropic and Bedrock too; with none, the built-in one answers | model, web | accepted |
 | [0217](0217-mcp-sets-a-recipes-photo.md) | MCP `set_recipe_photo` gives a recipe its photo from the web | MCP, photos | accepted |
 | [0218](0218-the-browser-remembers-the-recipe-lists-order.md) | The browser remembers the order last chosen for the recipe list; an order in the address wins, and a new search is by best match | recipes, web | accepted |
+| [0219](0219-a-public-link-for-one-recipe.md) | A public link for one recipe: `/r/<token>` opens the recipe page of a public cookbook with no cookbook | recipes, sharing, web | accepted |

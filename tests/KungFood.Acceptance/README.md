@@ -81,4 +81,6 @@ A failed scenario leaves `failure.png` and `trace.zip` under `TestResults/accept
 
 A public page for a cookbook (`Features/PublishingACookbook.feature`, `Screens/PublicPageScreen.cs`, `Support/SignedOutReader.cs`): a member turns on the public page in the share dialog, and a second browser context with no sign-in and JavaScript off opens the link, sees the cookbook and its two recipes in order and opens one.
 
+A public page for one recipe (`Features/PublishingARecipe.feature`): a member turns on the public page from Share on the recipe, and the signed-out reader with JavaScript off opens the link and reads the recipe.
+
 Inviting someone (`Features/InvitingSomeoneIntoTheHousehold.feature`, `Screens/InvitationsScreen.cs`): an owner makes an invitation link on the account page and sees it listed with their name; a new person on the second device opens it, creates an account with a password from the page's own link, chooses Join and is in the owner's household.

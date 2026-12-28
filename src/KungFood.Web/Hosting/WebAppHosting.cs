@@ -14,7 +14,7 @@ internal static class WebAppHosting
     public static WebApplication MapWebApp(this WebApplication app)
     {
         app.MapFallbackToFile(
-            "{*path:regex(^(?!((api|mcp|oauth|\\.well-known|openapi|scalar)(/|$)|c/)).*)}",
+            "{*path:regex(^(?!((api|mcp|oauth|\\.well-known|openapi|scalar)(/|$)|c/|r/)).*)}",
             "index.html"
         );
         // A regex constraint never matches an empty catch-all, so the root needs its own.

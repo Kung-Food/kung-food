@@ -36,6 +36,8 @@ public sealed class AppScreens(Device device)
 
     public CookbookSharingScreen CookbookSharing { get; } = new(device);
 
+    public RecipeSharingScreen RecipeSharing { get; } = new(device);
+
     public RecipeCommentsScreen RecipeComments { get; } = new(device);
 
     public CookbookActivityScreen CookbookActivity { get; } = new(device);
