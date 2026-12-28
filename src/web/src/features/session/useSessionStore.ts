@@ -16,6 +16,7 @@ import {
   type JsonElement,
   type StartPage,
 } from '@/api'
+import { limitRequestTime } from '@/api/limitRequestTime'
 import { pendingSignUpInvite } from '@/features/invitations/pendingInvitation'
 import { bindOfflineAccount, clearOffline } from '@/features/offline/offlineStore'
 import {
@@ -205,7 +206,7 @@ export const useSessionStore = defineStore('session', () => {
     try {
       const { data } = await getSignedInAccount({ signal: controller.signal })
       // A start page saved since the question was sent is newer than the answer.
-      const savedSince = startPageSaves !== savesBefore && account.value?.id === data.id
+      const savedSince = startPageSaves !== savesBefore && queue?.accountId === data.id
       if (controller === latest) recordFoundSession(savedSince ? { ...data, startPage: keptStartPage.value } : data)
     } catch (error) {
       if (controller !== latest) {
@@ -284,7 +285,7 @@ export const useSessionStore = defineStore('session', () => {
   async function sendStartPage(page: StartPage, press: number, from: StartPageQueue): Promise<SignInFailure | null> {
     if (from !== queue) return null
     try {
-      await setStartPage({ body: { startPage: page } })
+      await setStartPage({ ...limitRequestTime(), body: { startPage: page } })
     } catch (error) {
       if (from !== queue || press !== from.presses) return null
       pressedStartPage.value = null

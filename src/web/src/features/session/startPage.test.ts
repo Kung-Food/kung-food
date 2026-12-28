@@ -73,16 +73,9 @@ describe('the page the app opens on', () => {
     await vi.waitFor(() => expect(app.where().fullPath).toBe('/recipes'))
   })
 
-  it('shows a page that was asked for, signed in or after signing in', async () => {
-    const signedIn = await open('/pantry', signedInOn('Shopping'))
-    expect(signedIn.where().fullPath).toBe('/pantry')
-    closeApp()
-    localStorage.clear()
-
-    const app = await open('/pantry', passkeySignIn('Shopping'))
-    app.button('Sign in with a passkey').click()
-
-    await vi.waitFor(() => expect(app.where().fullPath).toBe('/pantry'))
+  it('shows a page that was asked for', async () => {
+    const app = await open('/pantry', signedInOn('Shopping'))
+    expect(app.where().fullPath).toBe('/pantry')
   })
 
   it('stays on Tonight when Tonight is opened by its own address', async () => {

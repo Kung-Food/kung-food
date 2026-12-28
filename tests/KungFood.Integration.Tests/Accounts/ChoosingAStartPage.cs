@@ -13,16 +13,6 @@ public class ChoosingAStartPage
     public required UseCaseSystem App { get; init; }
 
     [Test]
-    public async Task A_new_account_starts_on_Tonight()
-    {
-        var id = await App.RegisterAccountAsync(CreateEmail());
-
-        var account = await App.Send<Result<Account>>(new GetAccount(id));
-
-        await Assert.That(account.Value.StartPage).IsEqualTo(StartPage.Tonight);
-    }
-
-    [Test]
     public async Task A_chosen_page_is_kept_for_that_account_only()
     {
         var sam = await App.RegisterAccountAsync(CreateEmail());

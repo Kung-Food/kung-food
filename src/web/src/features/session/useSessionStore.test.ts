@@ -428,7 +428,10 @@ describe('session store', () => {
         const key = describeRequest(request)
         if (key === 'PUT /api/auth/me/start-page') {
           saved.push(((await request.json()) as { startPage: string }).startPage)
-          return new Promise<Response>((resolve) => saves.push(resolve))
+          return new Promise<Response>((resolve, reject) => {
+            saves.push(resolve)
+            request.signal.addEventListener('abort', () => reject(new DOMException('timed out', 'TimeoutError')))
+          })
         }
         if (key === 'GET /api/auth/me') return new Promise<Response>((resolve) => questions.push(resolve))
         if (key === 'POST /api/auth/sign-out') return new Response(null, { status: 204 })
@@ -456,6 +459,19 @@ describe('session store', () => {
       expect(held.saved).toEqual(['Recipes'])
       expect(session.startPage).toBe('Tonight')
       expect(localStorage.getItem('kf-start-page')).toBeNull()
+    })
+
+    it('says nothing when the server refuses after signing out', async () => {
+      const held = holdAnswers()
+      const session = useSessionStore()
+      await session.signIn()
+      const pressed = session.chooseStartPage('Recipes')
+      await vi.waitFor(() => expect(held.saves).toHaveLength(1))
+
+      await session.signOut()
+      held.refuse()
+
+      expect(await pressed).toBeNull()
     })
 
     it('does not send a press queued before signing out once the same account is back', async () => {
@@ -510,6 +526,75 @@ describe('session store', () => {
 
       expect(session.account).toMatchObject({ displayName: 'Cookie', startPage: 'Shopping' })
       expect(localStorage.getItem('kf-start-page')).toBe('Shopping')
+    })
+
+    it('keeps the saved page when the server could not be reached between the save and an older answer', async () => {
+      const held = holdAnswers()
+      const session = useSessionStore()
+      await session.signIn()
+      const pressed = session.chooseStartPage('Shopping')
+      await vi.waitFor(() => expect(held.saves).toHaveLength(1))
+      const failed = session.reload()
+      await vi.waitFor(() => expect(held.questions).toHaveLength(1))
+      held.questions[0]!(new Response(null, { status: 502 }))
+      await failed
+      expect(session.status).toBe('unreachable')
+      const asked = session.reload()
+      await vi.waitFor(() => expect(held.questions).toHaveLength(2))
+      held.accept()
+      await pressed
+
+      held.questions[1]!(Response.json(cook))
+      await asked
+
+      expect(session.startPage).toBe('Shopping')
+      expect(localStorage.getItem('kf-start-page')).toBe('Shopping')
+    })
+
+    it('still answers for a press when the account is read again meanwhile', async () => {
+      const held = holdAnswers()
+      const session = useSessionStore()
+      await session.signIn()
+      const pressed = session.chooseStartPage('Shopping')
+      await vi.waitFor(() => expect(held.saves).toHaveLength(1))
+      const asked = session.reload()
+      await vi.waitFor(() => expect(held.questions).toHaveLength(1))
+      held.questions[0]!(Response.json(cook))
+      await asked
+      expect(session.startPage).toBe('Shopping')
+
+      held.refuse()
+
+      expect(await pressed).toEqual({ message: 'That was not saved.' })
+      expect(session.startPage).toBe('Tonight')
+    })
+
+    it('gives up a save that gets no answer, and sends the next press', async () => {
+      const limits: AbortController[] = []
+      const timeout = vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => {
+        const limit = new AbortController()
+        limits.push(limit)
+        return limit.signal
+      })
+      try {
+        const held = holdAnswers()
+        const session = useSessionStore()
+        await session.signIn()
+        const first = session.chooseStartPage('Recipes')
+        const second = session.chooseStartPage('Shopping')
+        await vi.waitFor(() => expect(held.saves).toHaveLength(1))
+        expect(limits).toHaveLength(1)
+
+        limits[0]!.abort()
+        expect(await first).toBeNull()
+        await vi.waitFor(() => expect(held.saved).toEqual(['Recipes', 'Shopping']))
+        limits[1]!.abort()
+
+        expect((await second)?.message).toContain('Could not reach Kung Food')
+        expect(session.startPage).toBe('Tonight')
+      } finally {
+        timeout.mockRestore()
+      }
     })
 
     it('keeps showing the last press, and says nothing, when only an earlier one fails', async () => {
