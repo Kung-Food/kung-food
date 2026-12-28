@@ -1040,14 +1040,11 @@ public static class ImportsHandlers
         return await KeepImageAsync(photo, 0, images, blobs, householdId, made, cancellationToken);
     }
 
-    private static async Task<(ImportImage? Image, ImportImageFailure? Failure)> KeepImageAsync(
-        byte[] content,
-        int minEdge,
+    /// <summary>Reads a picture's facts, or why it cannot be a recipe's photo.</summary>
+    internal static (ImageFacts? Facts, ImportImageFailure? Failure) ReadUsablePicture(
         IImageProcessor images,
-        HouseholdFiles blobs,
-        Guid householdId,
-        List<BlobId> made,
-        CancellationToken cancellationToken
+        byte[] content,
+        int minEdge
     )
     {
         var read = images.ReadFacts(content);
@@ -1059,6 +1056,22 @@ public static class ImportsHandlers
             return (null, ImportImageFailure.Unsupported);
         if (Math.Max(facts.DisplayWidth, facts.DisplayHeight) < minEdge)
             return (null, ImportImageFailure.TooSmall);
+        return (facts, null);
+    }
+
+    private static async Task<(ImportImage? Image, ImportImageFailure? Failure)> KeepImageAsync(
+        byte[] content,
+        int minEdge,
+        IImageProcessor images,
+        HouseholdFiles blobs,
+        Guid householdId,
+        List<BlobId> made,
+        CancellationToken cancellationToken
+    )
+    {
+        var (facts, unusable) = ReadUsablePicture(images, content, minEdge);
+        if (facts is null)
+            return (null, unusable);
 
         var written = await images.WriteVariantsAsync(
             content,
@@ -1100,7 +1113,7 @@ public static class ImportsHandlers
         );
     }
 
-    private static ImportImageFailure ToImportImageFailure(ImageRefusal refusal) =>
+    internal static ImportImageFailure ToImportImageFailure(ImageRefusal refusal) =>
         refusal switch
         {
             ImageRefusal.Unsupported => ImportImageFailure.Unsupported,

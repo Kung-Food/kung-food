@@ -97,7 +97,7 @@ public class McpSavingARecipeOverTheApi
             (
                 "recipes",
                 AccessTokenPermissions.ChangeRecipes,
-                ["import_recipe", "save_recipe", "set_recipe_tags"]
+                ["import_recipe", "save_recipe", "set_recipe_photo", "set_recipe_tags"]
             ),
             ("cook log", AccessTokenPermissions.ChangeCookLog, ["log_cook"]),
             ("pantry", AccessTokenPermissions.ChangePantry, ["update_pantry"]),
@@ -113,6 +113,7 @@ public class McpSavingARecipeOverTheApi
                     "add_week_to_shopping_list",
                     "import_recipe",
                     "save_recipe",
+                    "set_recipe_photo",
                     "set_recipe_tags",
                     "update_shopping_list",
                 ]
@@ -126,6 +127,7 @@ public class McpSavingARecipeOverTheApi
                     "import_recipe",
                     "log_cook",
                     "save_recipe",
+                    "set_recipe_photo",
                     "set_recipe_tags",
                     "update_pantry",
                     "update_shopping_list",

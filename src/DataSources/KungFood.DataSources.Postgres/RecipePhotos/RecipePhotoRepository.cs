@@ -53,12 +53,11 @@ internal sealed class RecipePhotoRepository(KungFoodDbContext db) : IRecipePhoto
                 householdId,
                 async () =>
                 {
-                    var previous = await db
-                        .RecipePhotos.AsNoTracking()
-                        .FirstOrDefaultAsync(
-                            p => p.HouseholdId == householdId && p.RecipeId == photo.RecipeId,
-                            cancellationToken
-                        );
+                    var previous = await FindLockedAsync(
+                        householdId,
+                        photo.RecipeId,
+                        cancellationToken
+                    );
                     if (previous is not null)
                         await db
                             .RecipePhotos.Where(p =>
@@ -66,27 +65,79 @@ internal sealed class RecipePhotoRepository(KungFoodDbContext db) : IRecipePhoto
                             )
                             .ExecuteDeleteAsync(cancellationToken);
 
-                    // The rows share a key, so an earlier row this context saved must not stay tracked beside the new one.
-                    foreach (
-                        var tracked in db
-                            .ChangeTracker.Entries<RecipePhoto>()
-                            .Where(e =>
-                                e.Entity.HouseholdId == householdId
-                                && e.Entity.RecipeId == photo.RecipeId
-                            )
-                            .ToList()
-                    )
-                        tracked.State = EntityState.Detached;
-
-                    var row = photo.ToRow(householdId);
-                    db.RecipePhotos.Add(row);
-                    await db.SaveChangesAsync(cancellationToken);
-                    db.Entry(row).State = EntityState.Detached;
+                    await InsertAsync(householdId, photo, cancellationToken);
                     return previous;
                 },
                 cancellationToken
             )
         )?.ToDomain();
+
+    public Task<bool> AddAsync(
+        Guid householdId,
+        Domain.RecipePhotos.RecipePhoto photo,
+        CancellationToken cancellationToken = default
+    ) =>
+        db.RunInHouseholdTransactionAsync(
+            householdId,
+            async () =>
+            {
+                if (
+                    await FindLockedAsync(householdId, photo.RecipeId, cancellationToken)
+                    is not null
+                )
+                    return false;
+
+                await InsertAsync(householdId, photo, cancellationToken);
+                return true;
+            },
+            cancellationToken
+        );
+
+    /// <summary>Reads the recipe's photo with the recipe and the photo locked, so changes of the photo go one after another.</summary>
+    private async Task<RecipePhoto?> FindLockedAsync(
+        Guid householdId,
+        Guid recipeId,
+        CancellationToken cancellationToken
+    )
+    {
+        await db.Database.ExecuteSqlAsync(
+            $"""SELECT "Id" FROM "Recipes" WHERE "HouseholdId" = {householdId} AND "Id" = {recipeId} FOR NO KEY UPDATE""",
+            cancellationToken
+        );
+        await db.Database.ExecuteSqlAsync(
+            $"""SELECT "Id" FROM "RecipePhotos" WHERE "HouseholdId" = {householdId} AND "RecipeId" = {recipeId} FOR UPDATE""",
+            cancellationToken
+        );
+        return await db
+            .RecipePhotos.AsNoTracking()
+            .FirstOrDefaultAsync(
+                p => p.HouseholdId == householdId && p.RecipeId == recipeId,
+                cancellationToken
+            );
+    }
+
+    private async Task InsertAsync(
+        Guid householdId,
+        Domain.RecipePhotos.RecipePhoto photo,
+        CancellationToken cancellationToken
+    )
+    {
+        // The rows share a key, so an earlier row this context saved must not stay tracked beside the new one.
+        foreach (
+            var tracked in db
+                .ChangeTracker.Entries<RecipePhoto>()
+                .Where(e =>
+                    e.Entity.HouseholdId == householdId && e.Entity.RecipeId == photo.RecipeId
+                )
+                .ToList()
+        )
+            tracked.State = EntityState.Detached;
+
+        var row = photo.ToRow(householdId);
+        db.RecipePhotos.Add(row);
+        await db.SaveChangesAsync(cancellationToken);
+        db.Entry(row).State = EntityState.Detached;
+    }
 
     public async Task<Domain.RecipePhotos.RecipePhoto?> RemoveAsync(
         Guid householdId,
@@ -94,16 +145,11 @@ internal sealed class RecipePhotoRepository(KungFoodDbContext db) : IRecipePhoto
         CancellationToken cancellationToken = default
     ) =>
         (
-            await db.RunInHouseholdAsync(
+            await db.RunInHouseholdTransactionAsync(
                 householdId,
                 async () =>
                 {
-                    var existing = await db
-                        .RecipePhotos.AsNoTracking()
-                        .FirstOrDefaultAsync(
-                            p => p.HouseholdId == householdId && p.RecipeId == recipeId,
-                            cancellationToken
-                        );
+                    var existing = await FindLockedAsync(householdId, recipeId, cancellationToken);
                     if (existing is null)
                         return null;
 

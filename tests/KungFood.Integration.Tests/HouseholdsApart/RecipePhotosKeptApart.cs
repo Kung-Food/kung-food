@@ -2,6 +2,7 @@ using KungFood.Domain.Blobs;
 using KungFood.Domain.Images;
 using KungFood.Domain.RecipePhotos;
 using KungFood.Domain.Recipes;
+using KungFood.Integration.Tests.UseCases;
 using KungFood.Repositories;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -114,6 +115,53 @@ public class RecipePhotosKeptApart
         await Assert.That(staleReady).IsFalse();
         await Assert.That(removed!.Id).IsEqualTo(second.Id);
         await Assert.That(removedAgain).IsNull();
+    }
+
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task A_photo_replaced_or_removed_as_its_copies_finish_is_returned_with_them(
+        bool replace
+    )
+    {
+        var seeded = await Databases.SeedTwoHouseholds(System);
+        await using var services = await ApplicationHost.Build(System);
+        await using var scope = services.CreateAsyncScope();
+        var (recipes, photos) = GetRepositories(scope);
+        var recipe = CreateSoup();
+        await recipes.AddAsync(seeded.HouseholdA, recipe, seeded.AccountA);
+        var photo = CreateProcessingPhoto(recipe.Id, seeded.AccountA);
+        await photos.ReplaceAsync(seeded.HouseholdA, photo);
+        var copy = Guid.NewGuid();
+        await using var finisher = await Databases.Open(System, Databases.AdminResource);
+        await using var finishing = await finisher.BeginTransactionAsync();
+        await Databases.Run(
+            finisher,
+            $$"""
+            UPDATE "RecipePhotos" SET "Variants" =
+                '[{"edge":320,"width":320,"height":240,"format":"Avif","blob":"{{copy}}","bytes":9}]'
+            WHERE "Id" = '{{photo.Id}}'
+            """
+        );
+
+        var changing = replace
+            ? photos.ReplaceAsync(
+                seeded.HouseholdA,
+                CreateProcessingPhoto(recipe.Id, seeded.AccountA)
+            )
+            : photos.RemoveAsync(seeded.HouseholdA, recipe.Id);
+        await using var watcher = await Databases.Open(System, Databases.AdminResource);
+        await Eventually.MustHoldAsync(
+            async () =>
+                await Databases.QueryScalarAsync<long>(
+                    watcher,
+                    $"SELECT count(*) FROM pg_stat_activity WHERE {finisher.ProcessID} = ANY(pg_blocking_pids(pid))"
+                ) == 1,
+            "the change to wait for the copies"
+        );
+        await finishing.CommitAsync();
+
+        await Assert.That((await changing)!.Blobs).Contains(new BlobId(copy));
     }
 
     [Test]

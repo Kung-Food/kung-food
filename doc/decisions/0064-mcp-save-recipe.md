@@ -35,4 +35,4 @@ For quantities the tool sends text and the server reads the amount with the Kitc
 6. A `sourceUrl` is a claim the assistant makes; nothing checks that the page exists or holds that recipe.
 7. A restore into another household keeps the token's name as text but not its id.
 
-Added later: see [0126](0126-mcp-import-recipe.md).
+Added later: see [0126](0126-mcp-import-recipe.md) and [0217](0217-mcp-sets-a-recipes-photo.md).

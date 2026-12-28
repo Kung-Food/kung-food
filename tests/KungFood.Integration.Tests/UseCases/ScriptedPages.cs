@@ -28,8 +28,15 @@ public sealed class ScriptedPages : IPageFetcher
     public void Refuse(Uri url, ImportFailure failure) =>
         _pages[url] = PageFetchOutcome.Failed(failure);
 
-    public void ServeImage(Uri url, byte[] content, string? contentType = "image/jpeg") =>
-        _images[url] = ImageFetchOutcome.Fetched(new FetchedImage(content, url, contentType));
+    public void ServeImage(
+        Uri url,
+        byte[] content,
+        string? contentType = "image/jpeg",
+        Uri? final = null
+    ) =>
+        _images[url] = ImageFetchOutcome.Fetched(
+            new FetchedImage(content, final ?? url, contentType)
+        );
 
     public void RefuseImage(Uri url, ImportFailure failure) =>
         _images[url] = ImageFetchOutcome.Failed(failure);

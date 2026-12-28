@@ -6,6 +6,7 @@ namespace KungFood.Web.Mcp.Outputs;
 /// <param name="Yield">What the recipe makes at this scale, such as "6 servings"; null when it has no yield.</param>
 /// <param name="Source">Where the recipe came from, including an assistant that saved it; null for one written by hand.</param>
 /// <param name="HasEstimatedWeights">True when some amount is a weight estimated from average weights (USDA), marked with ~.</param>
+/// <param name="Photo">"ready", "preparing" or "failed"; null when the recipe has no photo.</param>
 internal sealed record RecipeOutput(
     Guid Id,
     int Version,
@@ -21,5 +22,6 @@ internal sealed record RecipeOutput(
     IReadOnlyList<string> Notes,
     IReadOnlyList<string> Tags,
     string? Source,
-    bool HasEstimatedWeights
+    bool HasEstimatedWeights,
+    string? Photo
 );
