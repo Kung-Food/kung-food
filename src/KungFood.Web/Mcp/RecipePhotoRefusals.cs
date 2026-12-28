@@ -16,7 +16,7 @@ internal static class RecipePhotoRefusals
             NoSuchRecipe =>
                 "there is no recipe with that id in this household. Use search_recipes to find one.",
             RecipePhotoAddressInvalid =>
-                "the address must be a full http or https address such as https://example.com/soup.jpg.",
+                $"the address must be a full http or https address with no user name, at most {ImportRules.UrlMaxLength} characters, such as https://example.com/soup.jpg.",
             RecipeHasPhoto =>
                 "the recipe already has a photo, and a replaced photo cannot be brought back. Ask the person, then call again with confirm true.",
             StorageQuotaReached =>
@@ -32,7 +32,7 @@ internal static class RecipePhotoRefusals
             ImportFailure.NothingReadable =>
                 "that page names no recipe photo. Send the picture's own address as photoUrl.",
             ImportFailure.BlockedAddress =>
-                "that page's address is private, or leads somewhere private, so it was not fetched. Send a public page.",
+                "that page's address is private, leads somewhere private, or uses a port other than 80 or 443, so it was not fetched. Send a public page.",
             ImportFailure.TooLarge =>
                 "that page is larger than the size limit. Send the picture's own address as photoUrl.",
             ImportFailure.NotAWebPage =>
@@ -52,7 +52,7 @@ internal static class RecipePhotoRefusals
             ImportImageFailure.NotAnAddress =>
                 "the picture the page names is not a web address that can be fetched. Send another picture's address as photoUrl.",
             ImportImageFailure.BlockedAddress or ImportImageFailure.NotAllowedByRobots =>
-                "the picture's address is private, or leads somewhere private, so it was not fetched. Send a picture on a public site.",
+                "the picture's address is private, leads somewhere private, or uses a port other than 80 or 443, so it was not fetched. Send a picture on a public site.",
             ImportImageFailure.TooLarge =>
                 "the picture is larger than 15 MB, or has too many pixels. Send a smaller one.",
             ImportImageFailure.TimedOut =>
@@ -62,7 +62,7 @@ internal static class RecipePhotoRefusals
             ImportImageFailure.BadStatus =>
                 "the site answered with an error instead of the picture. Check the address, or send another.",
             ImportImageFailure.NotAnImage =>
-                "what the address gave is not a picture that can be read. Send the address of the picture itself.",
+                "what the address gave is not a picture, or is a damaged one. Send the address of the picture itself.",
             ImportImageFailure.Unsupported =>
                 "the picture is not a JPEG, PNG, WebP or HEIC that can be used. Send another picture.",
             ImportImageFailure.TooSmall =>

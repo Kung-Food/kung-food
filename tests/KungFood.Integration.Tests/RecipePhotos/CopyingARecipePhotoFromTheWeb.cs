@@ -90,14 +90,16 @@ public class CopyingARecipePhotoFromTheWeb
     {
         var photos = await PhotoWorld.StartAsync(App);
         var picture = GeneratedPictures.CreatePng(1200, 800);
-        var address = ServePicture(picture);
+        var address = App.Pages.CreateUrl("soup.jpg");
+        var final = App.Pages.CreateUrl("moved.jpg");
+        App.Pages.ServeImage(address, picture, final: final);
 
         var copied = await CopyAsync(photos, address);
 
         await Assert.That(copied.IsSuccess).IsTrue();
         await Assert
             .That(copied.Value)
-            .IsEqualTo(new RecipePhotoCopied(photos.Recipe.Id, "Omelette", false, address));
+            .IsEqualTo(new RecipePhotoCopied(photos.Recipe.Id, "Omelette", false, final));
         var ready = await photos.WaitUntilSettledAsync();
         await Assert.That(ready.State).IsEqualTo(RecipePhotoState.Ready);
         await Assert.That((ready.Width, ready.Height)).IsEqualTo((1200, 800));
@@ -184,7 +186,50 @@ public class CopyingARecipePhotoFromTheWeb
         var copied = await copying;
 
         await Assert.That(copied.HasError<RecipeHasPhoto>()).IsTrue();
+        await Assert.That(await photos.WaitForBlobCountAsync(blobs)).IsTrue();
         await AssertPhotoKeptAsync(photos, added, blobs);
+    }
+
+    [Test]
+    public async Task Of_several_calls_at_once_without_confirm_one_sets_the_photo_and_the_others_replace_nothing()
+    {
+        var photos = await PhotoWorld.StartAsync(App);
+        var addresses = Enumerable
+            .Range(0, 6)
+            .Select(_ => ServePicture(GeneratedPictures.CreatePng(400, 300)))
+            .ToArray();
+        var releases = addresses.Select(App.Pages.HoldImage).ToArray();
+        var copying = addresses.Select(a => CopyAsync(photos, a)).ToArray();
+        await Eventually.MustHoldAsync(
+            () => Task.FromResult(addresses.All(a => App.Pages.CountImageRequests(a) == 1)),
+            "every picture to be asked for"
+        );
+
+        foreach (var release in releases)
+            release();
+        var copied = await Task.WhenAll(copying);
+
+        await Assert.That(copied.Count(c => c.IsSuccess)).IsEqualTo(1);
+        await Assert.That(copied.Count(c => c.HasError<RecipeHasPhoto>())).IsEqualTo(5);
+        var ready = await photos.WaitUntilSettledAsync();
+        await Assert.That(ready.State).IsEqualTo(RecipePhotoState.Ready);
+        await Assert.That(await photos.WaitForBlobCountAsync(ready.Blobs.Count)).IsTrue();
+    }
+
+    [Test]
+    public async Task Of_several_calls_at_once_with_confirm_the_last_photo_stays_and_no_file_is_left()
+    {
+        var photos = await StartWithAPhotoAsync();
+        var addresses = Enumerable
+            .Range(0, 4)
+            .Select(_ => ServePicture(GeneratedPictures.CreatePng(400, 300)))
+            .ToArray();
+
+        var copied = await Task.WhenAll(addresses.Select(a => CopyAsync(photos, a, confirm: true)));
+
+        await Assert.That(copied.All(c => c.IsSuccess && c.Value.Replaced)).IsTrue();
+        var ready = await photos.WaitUntilSettledAsync();
+        await Assert.That(await photos.WaitForBlobCountAsync(ready.Blobs.Count)).IsTrue();
     }
 
     [Test]
@@ -232,6 +277,7 @@ public class CopyingARecipePhotoFromTheWeb
             ("A recipe, not a photograph."u8.ToArray(), ImportImageFailure.NotAnImage),
             (avif, ImportImageFailure.Unsupported),
             (HostileImages.CreateCompressiblePng(199, 150), ImportImageFailure.TooSmall),
+            (GeneratedPictures.CreatePng(1200, 800)[..^4000], ImportImageFailure.NotAnImage),
         ];
 
         foreach (var (content, reason) in refused)

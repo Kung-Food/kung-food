@@ -59,24 +59,49 @@ public static class RecipePhotosHandlers
         CancellationToken cancellationToken
     )
     {
+        var (stored, messages) = await StoreAsync(
+            command,
+            mayReplace: true,
+            recipes,
+            photos,
+            images,
+            blobs,
+            clock,
+            cancellationToken
+        );
+        return (stored.Map(s => s.Photo), messages);
+    }
+
+    /// <summary>Stores the original and keeps the photo; without <paramref name="mayReplace"/> only when the recipe has none.</summary>
+    private static async Task<(
+        Result<(RecipePhoto Photo, RecipePhoto? Replaced)>,
+        OutgoingMessages
+    )> StoreAsync(
+        AddRecipePhoto command,
+        bool mayReplace,
+        IRecipeRepository recipes,
+        IRecipePhotoRepository photos,
+        IImageProcessor images,
+        HouseholdFiles blobs,
+        TimeProvider clock,
+        CancellationToken cancellationToken
+    )
+    {
         var householdId = command.Caller.HouseholdId;
         if (!await recipes.ExistsAsync(householdId, command.RecipeId, cancellationToken))
-            return (Result.Fail<RecipePhoto>(new NoSuchRecipe()), []);
+            return Refuse(new NoSuchRecipe());
         if (command.Content.Length == 0)
-            return (Result.Fail<RecipePhoto>(new RecipePhotoInvalid(RecipePhotoReason.Empty)), []);
+            return Refuse(new RecipePhotoInvalid(RecipePhotoReason.Empty));
         if (command.Content.LongLength > RecipePhotoRules.MaxBytes)
-            return (Result.Fail<RecipePhoto>(new RecipePhotoTooLarge()), []);
+            return Refuse(new RecipePhotoTooLarge());
 
         var read = images.ReadFacts(command.Content);
         if (read.IsRefused)
-            return (Result.Fail<RecipePhoto>(ToError(read.Refusal.Value)), []);
+            return Refuse(ToError(read.Refusal.Value));
 
         var facts = read.Value;
         if (!RecipePhotoRules.IsAcceptedFormat(facts.Format))
-            return (
-                Result.Fail<RecipePhoto>(new RecipePhotoInvalid(RecipePhotoReason.Unsupported)),
-                []
-            );
+            return Refuse(new RecipePhotoInvalid(RecipePhotoReason.Unsupported));
 
         var original = await blobs.StoreAsync(
             householdId,
@@ -96,10 +121,16 @@ public static class RecipePhotosHandlers
             clock.GetUtcNow()
         );
 
-        RecipePhoto? replaced;
+        RecipePhoto? replaced = null;
         try
         {
-            replaced = await photos.ReplaceAsync(householdId, photo, cancellationToken);
+            if (mayReplace)
+                replaced = await photos.ReplaceAsync(householdId, photo, cancellationToken);
+            else if (!await photos.AddAsync(householdId, photo, cancellationToken))
+                return Refuse(
+                    new RecipeHasPhoto(),
+                    new RemovePhotoBlobs(command.Caller, [original])
+                );
         }
         catch
         {
@@ -113,7 +144,12 @@ public static class RecipePhotosHandlers
         ];
         if (replaced is not null)
             messages.Add(new RemovePhotoBlobs(command.Caller, replaced.Blobs));
-        return (Result.Ok(photo), messages);
+        return (Result.Ok((photo, replaced)), messages);
+
+        static (Result<(RecipePhoto Photo, RecipePhoto? Replaced)>, OutgoingMessages) Refuse(
+            Error error,
+            params object[] messages
+        ) => (Result.Fail<(RecipePhoto Photo, RecipePhoto? Replaced)>(error), [.. messages]);
     }
 
     public static async Task<(Result<RecipePhotoCopied>, OutgoingMessages)> Handle(
@@ -137,7 +173,10 @@ public static class RecipePhotosHandlers
             return Refuse(new NoSuchRecipe());
         if (ImportRules.ParseSource(command.Address) is not { } address)
             return Refuse(new RecipePhotoAddressInvalid());
-        if (!command.Confirm && await HasPhotoAsync())
+        if (
+            !command.Confirm
+            && await photos.FindAsync(householdId, command.RecipeId, cancellationToken) is not null
+        )
             return Refuse(new RecipeHasPhoto());
         if (await quotas.IsReachedAsync(householdId, cancellationToken))
             return Refuse(new StorageQuotaReached());
@@ -170,13 +209,21 @@ public static class RecipePhotosHandlers
         if (picture.Failure is { } unusable)
             return Refuse(new RecipePhotoNotCopied(unusable));
 
-        // The fetch takes time, in which someone may have given the recipe a photo.
-        var replaces = await HasPhotoAsync();
-        if (replaces && !command.Confirm)
-            return Refuse(new RecipeHasPhoto());
+        var decoded = images.ReadPreview(
+            fetched.Image.Content,
+            RecipePhotoRules.PreviewEdge,
+            cancellationToken
+        );
+        if (decoded.IsRefused)
+            return Refuse(
+                new RecipePhotoNotCopied(
+                    ImportsHandlers.ToImportImageFailure(decoded.Refusal.Value)
+                )
+            );
 
-        var (added, messages) = await AddAsync(
+        var (stored, messages) = await StoreAsync(
             new AddRecipePhoto(command.Caller, command.RecipeId, fetched.Image.Content),
+            mayReplace: command.Confirm,
             recipes,
             photos,
             images,
@@ -184,17 +231,15 @@ public static class RecipePhotosHandlers
             clock,
             cancellationToken
         );
-        return added.IsFailed
-            ? (added.ToResult<RecipePhotoCopied>(), messages)
-            : (
-                Result.Ok(
-                    new RecipePhotoCopied(recipe.Id, recipe.Title, replaces, fetched.Image.FinalUrl)
-                ),
-                messages
-            );
-
-        async Task<bool> HasPhotoAsync() =>
-            await photos.FindAsync(householdId, command.RecipeId, cancellationToken) is not null;
+        return (
+            stored.Map(s => new RecipePhotoCopied(
+                recipe.Id,
+                recipe.Title,
+                s.Replaced is not null,
+                fetched.Image.FinalUrl
+            )),
+            messages
+        );
 
         static (Result<RecipePhotoCopied>, OutgoingMessages) Refuse(Error error) =>
             (Result.Fail<RecipePhotoCopied>(error), []);

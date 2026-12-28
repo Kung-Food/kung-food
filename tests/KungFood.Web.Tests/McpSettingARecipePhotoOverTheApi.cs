@@ -166,11 +166,11 @@ public class McpSettingARecipePhotoOverTheApi
         (IError Refusal, string Expected)[] refusals =
         [
             (new NoSuchRecipe(), "search_recipes"),
-            (new RecipePhotoAddressInvalid(), "full http or https address"),
+            (new RecipePhotoAddressInvalid(), "no user name, at most 2048 characters"),
             (new RecipeHasPhoto(), "cannot be brought back"),
             (new StorageQuotaReached(), "storage limit"),
             (CreatePageRefusal(ImportFailure.NothingReadable), "names no recipe photo"),
-            (CreatePageRefusal(ImportFailure.BlockedAddress), "page's address is private"),
+            (CreatePageRefusal(ImportFailure.BlockedAddress), "port other than 80 or 443"),
             (CreatePageRefusal(ImportFailure.TooLarge), "page is larger"),
             (CreatePageRefusal(ImportFailure.NotAWebPage), "did not give a web page"),
             (CreatePageRefusal(ImportFailure.TimedOut), "page took too long"),
@@ -180,10 +180,7 @@ public class McpSettingARecipePhotoOverTheApi
                 CreatePictureRefusal(ImportImageFailure.NotAnAddress),
                 "not a web address that can be fetched"
             ),
-            (
-                CreatePictureRefusal(ImportImageFailure.BlockedAddress),
-                "picture's address is private"
-            ),
+            (CreatePictureRefusal(ImportImageFailure.BlockedAddress), "port other than 80 or 443"),
             (CreatePictureRefusal(ImportImageFailure.TooLarge), "larger than 15 MB"),
             (CreatePictureRefusal(ImportImageFailure.TimedOut), "picture took too long"),
             (
@@ -191,7 +188,7 @@ public class McpSettingARecipePhotoOverTheApi
                 "picture's site could not be reached"
             ),
             (CreatePictureRefusal(ImportImageFailure.BadStatus), "error instead of the picture"),
-            (CreatePictureRefusal(ImportImageFailure.NotAnImage), "not a picture that can be read"),
+            (CreatePictureRefusal(ImportImageFailure.NotAnImage), "is a damaged one"),
             (CreatePictureRefusal(ImportImageFailure.Unsupported), "JPEG, PNG, WebP or HEIC"),
             (CreatePictureRefusal(ImportImageFailure.TooSmall), "under 200 pixels"),
             (CreatePictureRefusal(ImportImageFailure.Unavailable), "could not be copied"),

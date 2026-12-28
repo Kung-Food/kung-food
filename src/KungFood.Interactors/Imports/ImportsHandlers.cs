@@ -1113,7 +1113,7 @@ public static class ImportsHandlers
         );
     }
 
-    private static ImportImageFailure ToImportImageFailure(ImageRefusal refusal) =>
+    internal static ImportImageFailure ToImportImageFailure(ImageRefusal refusal) =>
         refusal switch
         {
             ImageRefusal.Unsupported => ImportImageFailure.Unsupported,

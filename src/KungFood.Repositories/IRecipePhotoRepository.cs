@@ -28,6 +28,16 @@ public interface IRecipePhotoRepository
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>
+    /// Keeps <paramref name="photo"/> as its recipe's photo when the recipe has none. False, with nothing changed, when it has one,
+    /// however many add at once. An exception is thrown when the household has no such recipe.
+    /// </summary>
+    Task<bool> AddAsync(
+        Guid householdId,
+        RecipePhoto photo,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>Removes the recipe's photo and returns it, or returns null when there was none.</summary>
     Task<RecipePhoto?> RemoveAsync(
         Guid householdId,
