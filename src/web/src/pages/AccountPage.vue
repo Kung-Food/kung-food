@@ -32,6 +32,7 @@ import { loadModelUsage } from '@/features/models/modelUsageSource'
 import { formatUsageSentence } from '@/features/models/modelUsageText'
 import { findGoogleProblem } from '@/features/session/googleSignIn'
 import SignInPanel from '@/features/session/SignInPanel.vue'
+import StartPageToggle from '@/features/session/StartPageToggle.vue'
 import { describeSignInWays } from '@/features/session/signInWays'
 import { useProvidersStore } from '@/features/session/useProvidersStore'
 import { useSessionStore } from '@/features/session/useSessionStore'
@@ -238,7 +239,7 @@ onMounted(async () => {
         <div class="flex items-center gap-1">
           <RouterLink
             v-if="!wide && !household.suspended"
-            to="/"
+            to="/tonight"
             aria-label="Tonight"
             class="kf-hit -ml-2.5 flex size-11 shrink-0 items-center justify-center rounded-full"
           >
@@ -342,6 +343,11 @@ onMounted(async () => {
             @open="show({ kind: 'sign-in' })"
           />
           <AccountRow row="apps" label="Connected apps" :value="appsWords" opens="apps" :expanded="expanded === 'apps'" @open="show({ kind: 'apps' })" />
+          <AccountRow row="start-page" label="Start page">
+            <template #control>
+              <StartPageToggle />
+            </template>
+          </AccountRow>
           <AccountRow row="theme" label="Theme">
             <template #control><AppThemeToggle /></template>
           </AccountRow>

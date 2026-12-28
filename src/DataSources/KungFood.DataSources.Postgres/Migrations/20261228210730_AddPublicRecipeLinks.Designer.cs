@@ -15,8 +15,8 @@ using NpgsqlTypes;
 namespace KungFood.DataSources.Postgres.Migrations;
 
 [DbContext(typeof(KungFoodDbContext))]
-[Migration("20261228184833_AddPublicRecipeLinks")]
-partial class _20261228184833_AddPublicRecipeLinks
+[Migration("20261228210730_AddPublicRecipeLinks")]
+partial class _20261228210730_AddPublicRecipeLinks
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -103,6 +103,13 @@ partial class _20261228184833_AddPublicRecipeLinks
 
                 b.Property<DateTimeOffset?>("LastSignInAt")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("StartPage")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)")
+                    .HasDefaultValue("Tonight");
 
                 b.HasKey("Id");
 

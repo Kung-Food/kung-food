@@ -3,7 +3,7 @@ namespace KungFood.DataSources.Postgres.Accounts;
 internal static class AccountMapping
 {
     public static Domain.Accounts.Account ToDomain(this Account row) =>
-        new(row.Id, row.Email, row.DisplayName);
+        new(row.Id, row.Email, row.DisplayName, row.StartPage);
 
     public static Domain.Accounts.Passkey ToDomain(this Passkey row) =>
         new(

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace KungFood.DataSources.Postgres.Migrations;
 
 /// <inheritdoc />
-public partial class _20261228184833_AddPublicRecipeLinks : Migration
+public partial class _20261228210730_AddPublicRecipeLinks : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)

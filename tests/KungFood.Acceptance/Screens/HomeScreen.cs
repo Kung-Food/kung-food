@@ -10,7 +10,7 @@ public sealed class HomeScreen(Device device)
 {
     public async Task ShouldBeShownAsync()
     {
-        await Expect(device.Page).ToHaveURLAsync(new Regex("^https?://[^/]+/$"));
+        await Expect(device.Page).ToHaveURLAsync(new Regex("^https?://[^/]+/tonight$"));
         await Expect(
                 device
                     .Page.GetByRole(AriaRole.Navigation, new() { Name = "Main" })

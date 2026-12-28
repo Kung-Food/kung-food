@@ -262,8 +262,8 @@ describe('register page', () => {
     app.stop()
   })
 
-  it('sends a new account that was going nowhere in particular to the welcome page', async () => {
-    const app = await mountRoutedApp('/register', ceremony)
+  it.each(['/register', '/register?redirect=/tonight'])('sends a new account that was going nowhere in particular to the welcome page from %s', async (address) => {
+    const app = await mountRoutedApp(address, ceremony)
     await fillIn(app)
     await vi.waitFor(() => expect(app.where().name).toBe('welcome'))
     app.stop()
@@ -424,7 +424,7 @@ describe('register page on a server that may be invite only', () => {
     const finish = app.requests.find((r) => r.url.endsWith('/register/finish'))!
     expect(await begin.json()).toEqual({ email: 'cook@example.com', displayName: 'Cook', invitation: token })
     expect(finish.headers.get('X-KF-Invitation')).toBe(token)
-    await vi.waitFor(() => expect(app.where().fullPath).toBe('/'))
+    await vi.waitFor(() => expect(app.where().fullPath).toBe('/tonight'))
     expect(pendingInvitation.read()).toBeNull()
     app.stop()
   })
@@ -447,7 +447,7 @@ describe('register page on a server that may be invite only', () => {
       password: 'correct horse battery',
       invitation: token,
     })
-    await vi.waitFor(() => expect(app.where().fullPath).toBe('/'))
+    await vi.waitFor(() => expect(app.where().fullPath).toBe('/tonight'))
     expect(pendingInvitation.read()).toBeNull()
     app.stop()
   })
@@ -673,7 +673,7 @@ describe('register page on a server that may be invite only', () => {
     await app.settle()
     listHouseholds(Response.json([maple]))
 
-    await vi.waitFor(() => expect(app.where().fullPath).toBe('/'))
+    await vi.waitFor(() => expect(app.where().fullPath).toBe('/tonight'))
     expect(visited).not.toContain('/households/join')
     app.stop()
   })

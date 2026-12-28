@@ -24,6 +24,7 @@ import {
   type CookbookListItem,
   type RecipeListItem,
 } from '@/api'
+import { limitRequestTime } from '@/api/limitRequestTime'
 import { useHouseholdStore } from '@/features/household/useHouseholdStore'
 import { type Failure, refreshKeptRecipes } from '@/features/recipe/recipeSource'
 import { announceRecipesChanged } from '@/features/recipe/recipesChange'
@@ -56,11 +57,6 @@ export interface RecipeCookbook {
   id: string
   name: string
 }
-
-const REQUEST_TIME_LIMIT_MS = 20_000
-
-/** Gives up a request that gets no answer, which would otherwise hold back every later change to the cookbook. */
-export const limitRequestTime = () => ({ signal: AbortSignal.timeout(REQUEST_TIME_LIMIT_MS) })
 
 // Cookbooks are read from the server each time and kept nowhere offline.
 export const needsConnection = 'Cookbooks need a connection. Check your connection and try again.'

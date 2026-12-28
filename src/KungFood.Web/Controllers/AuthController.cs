@@ -7,6 +7,7 @@ using KungFood.Contracts;
 using KungFood.Domain.Accounts;
 using KungFood.Web.Auth;
 using KungFood.Web.Hosting;
+using KungFood.Web.Mapping;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -493,6 +494,35 @@ public sealed class AuthController(
             : ToRefusal(read);
     }
 
+    /// <summary>Sets the page the app opens on for the signed-in account.</summary>
+    /// <param name="request">The page.</param>
+    /// <response code="204">The page is kept.</response>
+    /// <response code="400">The page is not one of the three, or the request header is missing.</response>
+    /// <response code="401">Nobody is signed in, or the account no longer exists.</response>
+    [HttpPut("me/start-page", Name = "SetStartPage")]
+    [Authorize(Policy = SignedInPolicy.Name)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
+    public async Task<ActionResult> SetStartPage(
+        StartPageChoice request,
+        CancellationToken cancellationToken
+    )
+    {
+        // The request reader also takes a number, which may name no page.
+        if (!Enum.IsDefined(request.StartPage))
+        {
+            ModelState.AddModelError("startPage", "There is no such page.");
+            return ValidationProblem(ModelState);
+        }
+
+        var set = await bus.InvokeAsync<Result>(
+            new SetStartPage(User.GetAccountId(), request.StartPage.ToDomain()),
+            cancellationToken
+        );
+        return set.IsSuccess ? NoContent() : ToRefusal(set);
+    }
+
     /// <summary>Says which outside sign-in providers this server is set up for, so a sign-in page knows which buttons to show.</summary>
     /// <response code="200">The providers.</response>
     [HttpGet("providers", Name = "GetExternalProviders")]
@@ -614,7 +644,13 @@ public sealed class AuthController(
             new IsInstanceAdmin(account.Id),
             cancellationToken
         );
-        return new(account.Id, account.Email, account.DisplayName, admin.IsSuccess && admin.Value);
+        return new(
+            account.Id,
+            account.Email,
+            account.DisplayName,
+            admin.IsSuccess && admin.Value,
+            account.StartPage.ToContract()
+        );
     }
 
     /// <summary>Runs a passkey ceremony, returning null when its state cookie is absent.</summary>

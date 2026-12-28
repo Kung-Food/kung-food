@@ -1,9 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using FluentResults;
 using KungFood.Application.Accounts;
 using KungFood.Contracts;
+using DomainStartPage = KungFood.Domain.Accounts.StartPage;
 
 namespace KungFood.Web.Tests;
 
@@ -71,6 +73,75 @@ public class AccountsOverTheApi
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         await Assert.That(body.GetProperty("isInstanceAdmin").GetBoolean()).IsTrue();
+    }
+
+    [Test]
+    public async Task Me_says_which_page_the_account_starts_on()
+    {
+        using var site = new EdgeOnlySite();
+        site.Bus.WhenInvokedMessageOf<GetAccount>(c => c.Id == Sam)
+            .RespondWith(
+                Result.Ok(
+                    new KungFood.Domain.Accounts.Account(
+                        Sam,
+                        "sam@example.com",
+                        "Sam",
+                        DomainStartPage.Recipes
+                    )
+                )
+            );
+
+        var response = await site.CreateClient(Sam).GetAsync("/api/auth/me");
+
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        await Assert.That(body.GetProperty("startPage").GetString()).IsEqualTo("Recipes");
+    }
+
+    [Test]
+    public async Task Choosing_a_start_page_sends_the_signed_in_accounts_own_id_and_answers_204()
+    {
+        using var site = new EdgeOnlySite();
+        site.Bus.WhenInvokedMessageOf<SetStartPage>(c =>
+                c.AccountId == Sam && c.StartPage == DomainStartPage.Shopping
+            )
+            .RespondWith(Result.Ok());
+
+        var response = await site.CreateClient(Sam)
+            .PutAsJsonAsync("/api/auth/me/start-page", new { startPage = "Shopping" });
+
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.NoContent);
+    }
+
+    [Test]
+    public async Task Choosing_a_start_page_with_nobody_signed_in_is_a_401_and_sends_nothing()
+    {
+        using var site = new EdgeOnlySite();
+
+        var response = await site.CreateClient()
+            .PutAsJsonAsync("/api/auth/me/start-page", new { startPage = "Shopping" });
+
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
+        await Assert.That(site.Bus.Invoked.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    [Arguments("{\"startPage\":\"Pantry\"}")]
+    [Arguments("{\"startPage\":7}")]
+    [Arguments("{}")]
+    public async Task A_start_page_that_is_not_one_of_the_three_is_a_400_and_stores_nothing(
+        string body
+    )
+    {
+        using var site = new EdgeOnlySite();
+
+        var response = await site.CreateClient(Sam)
+            .PutAsync(
+                "/api/auth/me/start-page",
+                new StringContent(body, Encoding.UTF8, "application/json")
+            );
+
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
+        await Assert.That(site.Bus.Invoked.OfType<SetStartPage>()).IsEmpty();
     }
 
     [Test]

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EaterDetail } from '@/api'
 import { closePanel, findOpener, findPanel, findPanelFrame, openPanel } from '@/test/accountPage'
-import { cook, stubPasskeyBrowser } from '@/test/authFakes'
+import { cook, makeProblemResponse, stubPasskeyBrowser } from '@/test/authFakes'
 import { mountRoutedApp } from '@/test/mountRoutedApp'
 import { household, householdId } from '@/test/recipeFakes'
 import { clickElement, readText } from '@/test/queries'
@@ -203,7 +203,7 @@ describe('account page', () => {
   it('offers no way back for a suspended household, and one on a phone otherwise', async () => {
     stubViewport(390)
     const app = await openLoaded()
-    expect(app.root.querySelector('main header a[aria-label="Tonight"]')?.getAttribute('href')).toBe('/')
+    expect(app.root.querySelector('main header a[aria-label="Tonight"]')?.getAttribute('href')).toBe('/tonight')
     expect(app.root.querySelector('main header')!.textContent).not.toContain('Cook, cook@example.com')
     expect(app.root.querySelector('main header')!.textContent).toContain('cook@example.com')
 
@@ -387,5 +387,118 @@ describe('the account page offline, on reconnect and between panels', () => {
     await openPanel(app, `person:${casey}`)
 
     expect(top).toBe(0)
+  })
+})
+
+const findStartPages = (app: Mounted) => [...app.root.querySelectorAll<HTMLElement>('[data-account-row="start-page"] [role="radio"]')]
+const readStartPage = (app: Mounted) => readText(findStartPages(app).find((radio) => radio.getAttribute('aria-checked') === 'true')?.closest('label'))
+const pressStartPage = (app: Mounted, label: string) => findStartPages(app).find((radio) => readText(radio.closest('label')) === label)!.click()
+
+/** A start page endpoint that answers only when the test says, keeping what each request asked for. */
+function holdStartPageAnswers() {
+  const asked: string[] = []
+  const answers: ((response: Response) => void)[] = []
+  const answer = async (request: Request) => {
+    asked.push(((await request.json()) as { startPage: string }).startPage)
+    return new Promise<Response>((resolve) => answers.push(resolve))
+  }
+  const accept = () => answers.shift()!(new Response(null, { status: 204 }))
+  const refuse = () => answers.shift()!(makeProblemResponse(500, 'oops', 'That was not saved.'))
+  return { asked, routes: { 'PUT /api/auth/me/start-page': answer }, accept, refuse }
+}
+
+describe('start page row', () => {
+  it('stands above Theme with the three pages, the saved one chosen', async () => {
+    const app = await openLoaded('/account', { 'GET /api/auth/me': () => Response.json({ ...cook, startPage: 'Recipes' }) })
+
+    const rows = [...app.root.querySelectorAll('[aria-labelledby="you-heading"] [data-account-row]')].map((row) => row.getAttribute('data-account-row'))
+    expect(rows).toEqual(['sign-in', 'apps', 'start-page', 'theme'])
+    expect(app.root.querySelector('[data-account-row="start-page"] [role="radiogroup"]')?.getAttribute('aria-label')).toBe('Start page')
+    expect(findStartPages(app).map((radio) => readText(radio.closest('label')))).toEqual(['Tonight', 'Recipes', 'Shopping'])
+    expect(readStartPage(app)).toBe('Recipes')
+  })
+
+  it('saves a page as it is pressed, and the main address then leads there', async () => {
+    const held = holdStartPageAnswers()
+    const app = await openLoaded('/account', held.routes)
+
+    pressStartPage(app, 'Shopping')
+    await vi.waitFor(() => expect(held.asked).toEqual(['Shopping']))
+    expect(readStartPage(app)).toBe('Shopping')
+    held.accept()
+    await app.settle()
+
+    expect(localStorage.getItem('kf-start-page')).toBe('Shopping')
+    await app.router.push('/')
+    expect(app.where().path).toBe('/shopping')
+  })
+
+  it('goes back to the saved page with a message when the choice cannot be saved', async () => {
+    const held = holdStartPageAnswers()
+    const app = await openLoaded('/account', held.routes)
+
+    pressStartPage(app, 'Recipes')
+    await vi.waitFor(() => expect(held.asked).toHaveLength(1))
+    held.refuse()
+
+    await expectToast('That was not saved.')
+    expect(readStartPage(app)).toBe('Tonight')
+    expect(localStorage.getItem('kf-start-page')).toBe('Tonight')
+  })
+
+  it('says that the choice was not saved after the member has left the page', async () => {
+    const held = holdStartPageAnswers()
+    const app = await openLoaded('/account', held.routes)
+    pressStartPage(app, 'Recipes')
+    await vi.waitFor(() => expect(held.asked).toHaveLength(1))
+
+    await app.router.push('/about')
+    await app.settle()
+    held.refuse()
+
+    await expectToast('That was not saved.')
+  })
+
+  it('stores the last page pressed, sending one after another', async () => {
+    const held = holdStartPageAnswers()
+    const app = await openLoaded('/account', held.routes)
+
+    pressStartPage(app, 'Recipes')
+    await app.settle()
+    pressStartPage(app, 'Shopping')
+    await app.settle()
+    expect(held.asked).toEqual(['Recipes'])
+    expect(readStartPage(app)).toBe('Shopping')
+
+    held.accept()
+    await vi.waitFor(() => expect(held.asked).toEqual(['Recipes', 'Shopping']))
+    held.accept()
+    await app.settle()
+    expect(readStartPage(app)).toBe('Shopping')
+    expect(localStorage.getItem('kf-start-page')).toBe('Shopping')
+  })
+
+  it('goes back to the last page the server accepted when a later press fails', async () => {
+    const held = holdStartPageAnswers()
+    const app = await openLoaded('/account', held.routes)
+
+    pressStartPage(app, 'Recipes')
+    await app.settle()
+    pressStartPage(app, 'Shopping')
+    await vi.waitFor(() => expect(held.asked).toHaveLength(1))
+    held.accept()
+    await vi.waitFor(() => expect(held.asked).toHaveLength(2))
+    held.refuse()
+
+    await expectToast('That was not saved.')
+    expect(readStartPage(app)).toBe('Recipes')
+  })
+
+  it('is off with no connection', async () => {
+    const app = await openLoaded()
+    setOffline()
+    window.dispatchEvent(new Event('offline'))
+
+    await vi.waitFor(() => expect(findStartPages(app).map((radio) => radio.hasAttribute('disabled'))).toEqual([true, true, true]))
   })
 })

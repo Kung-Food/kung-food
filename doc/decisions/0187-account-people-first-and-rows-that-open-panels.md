@@ -42,3 +42,5 @@ Changing your own display name; adding, naming or removing a passkey (only their
 
 1. **A panel for each row.** Moving between two would close one and open another, and the page would jump.
 2. **Rows that open pages.** The page is short enough to stay on, and the person is compared with the others.
+
+Added later: see [0219](0219-a-member-chooses-the-start-page.md). The start page, like the theme, changes in its row and opens no panel.

@@ -1,6 +1,6 @@
 # Public recipes
 
-One recipe has its own public link, `/r/<token>`, that anyone reads with no account. Decision: [ADR 0219](../../../doc/decisions/0219-a-public-link-for-one-recipe.md).
+One recipe has its own public link, `/r/<token>`, that anyone reads with no account. Decision: [ADR 0220](../../../doc/decisions/0220-a-public-link-for-one-recipe.md).
 
 ## Rules
 
