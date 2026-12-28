@@ -45,3 +45,5 @@ The dinner panel, Swap with a shelf of dishes, the plan's new look, the food pan
 3. **The recipe page as the offline copy of tonight.** It does not say which recipe tonight is.
 
 Added later: see [0175](0175-the-week-plan-has-a-shelf-and-a-panel.md). The plan page reads a kept week offline too.
+
+Added later: see [0219](0219-a-member-chooses-the-start-page.md). A member chooses the start page; `/` leads to it, and Tonight is at `/tonight`.

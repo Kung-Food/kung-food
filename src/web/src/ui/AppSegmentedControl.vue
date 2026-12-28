@@ -9,6 +9,7 @@ defineProps<{
   large?: boolean
   /** Keeps each label on one line, for a control that has room. */
   nowrap?: boolean
+  disabled?: boolean
 }>()
 </script>
 
@@ -16,6 +17,7 @@ defineProps<{
   <URadioGroup
     v-model="model"
     :items="options"
+    :disabled="disabled"
     :aria-label="label"
     orientation="horizontal"
     variant="table"

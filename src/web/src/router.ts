@@ -18,7 +18,9 @@ export const routes: RouteRecordRaw[] = [
     meta: { public: true },
   },
   { path: '/welcome', name: 'welcome', component: () => import('./pages/WelcomePage.vue'), meta: { fullscreen: true } },
-  { path: '/', name: 'tonight', component: () => import('./pages/TonightPage.vue') },
+  // Never shown: the session guard sends it on to the chosen page once it knows who is asking.
+  { path: '/', name: 'start', component: { render: () => null } },
+  { path: '/tonight', name: 'tonight', component: () => import('./pages/TonightPage.vue') },
   { path: '/recipes', name: 'recipes', component: () => import('./pages/RecipesPage.vue') },
   { path: '/recipes/new', name: 'recipe-new', component: () => import('./pages/RecipeNewPage.vue') },
   {

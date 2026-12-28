@@ -109,7 +109,7 @@ describe('making and removing an admin', () => {
     press('Remove admin')
 
     // The start page loads its code the first time, which can pass a second on a cold cache.
-    await vi.waitFor(() => expect(app.where().path).toBe('/'), 5000)
+    await vi.waitFor(() => expect(app.where().path).toBe('/tonight'), 5000)
   })
 
   it('shows the server’s refusal for the last admin in the dialog', async () => {
@@ -159,7 +159,7 @@ describe('making and removing an admin', () => {
     await vi.waitFor(() => expect(readAskedText()).toContain('Sign in again'))
     press('Use a passkey')
 
-    await vi.waitFor(() => expect(app.where().path).toBe('/'))
+    await vi.waitFor(() => expect(app.where().path).toBe('/tonight'))
     expect(calls).toBe(1)
   })
 
@@ -179,7 +179,7 @@ describe('making and removing an admin', () => {
 
     release()
 
-    await vi.waitFor(() => expect(app.where().path).toBe('/'))
+    await vi.waitFor(() => expect(app.where().path).toBe('/tonight'))
   })
 
   it('stays signed in after a wrong password, and goes on with the right one', async () => {

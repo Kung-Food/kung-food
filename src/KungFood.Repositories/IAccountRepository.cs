@@ -54,6 +54,13 @@ public interface IAccountRepository
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>Sets the page the app opens on for the account. False when there is no such account.</summary>
+    Task<bool> SetStartPageAsync(
+        Guid accountId,
+        StartPage startPage,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>Whether the account may sign in: it does not exist, is enabled, or an admin has disabled it. One read by primary key.</summary>
     Task<AccountStatus> GetStatusAsync(
         Guid accountId,

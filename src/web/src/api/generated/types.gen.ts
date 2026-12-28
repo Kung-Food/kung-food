@@ -118,6 +118,10 @@ export type AccountSummary = {
      * Whether the account has authority over the whole server.
      */
     isInstanceAdmin: boolean;
+    /**
+     * The page the app opens on.
+     */
+    startPage: StartPage;
 };
 
 /**
@@ -5050,6 +5054,21 @@ export type SkippedEntryDetail = {
     reason: string;
 };
 
+/**
+ * The page the app opens on.
+ */
+export type StartPage = 'Tonight' | 'Recipes' | 'Shopping';
+
+/**
+ * A choice of the page the app opens on.
+ */
+export type StartPageChoice = {
+    /**
+     * The page.
+     */
+    startPage: StartPage;
+};
+
 export type StepDetail = {
     /**
      * The step's id.
@@ -7067,6 +7086,38 @@ export type GetSignedInAccountResponses = {
 };
 
 export type GetSignedInAccountResponse = GetSignedInAccountResponses[keyof GetSignedInAccountResponses];
+
+export type SetStartPageData = {
+    /**
+     * The page.
+     */
+    body: StartPageChoice;
+    path?: never;
+    query?: never;
+    url: '/api/auth/me/start-page';
+};
+
+export type SetStartPageErrors = {
+    /**
+     * The page is not one of the three, or the request header is missing.
+     */
+    400: ProblemDetails;
+    /**
+     * Nobody is signed in, or the account no longer exists.
+     */
+    401: ProblemDetails;
+};
+
+export type SetStartPageError = SetStartPageErrors[keyof SetStartPageErrors];
+
+export type SetStartPageResponses = {
+    /**
+     * The page is kept.
+     */
+    204: void;
+};
+
+export type SetStartPageResponse = SetStartPageResponses[keyof SetStartPageResponses];
 
 export type GetExternalProvidersData = {
     body?: never;

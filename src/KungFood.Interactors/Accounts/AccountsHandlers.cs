@@ -312,6 +312,15 @@ public static class AccountsHandlers
             _ => Result.Fail(new NoSuchAccount()),
         };
 
+    public static async Task<Result> Handle(
+        SetStartPage command,
+        IAccountRepository accounts,
+        CancellationToken cancellationToken
+    ) =>
+        await accounts.SetStartPageAsync(command.AccountId, command.StartPage, cancellationToken)
+            ? Result.Ok()
+            : Result.Fail(new NoSuchAccount());
+
     public static async Task<Result<Account>> Handle(
         GetAccount query,
         IAccountRepository accounts,

@@ -34,6 +34,7 @@ public static class HouseholdScopeAllowList
             [typeof(GetPasskey)] = AccountBelongsToAPerson,
             [typeof(RemovePasskey)] = AccountBelongsToAPerson,
             [typeof(GetAccount)] = AccountBelongsToAPerson,
+            [typeof(SetStartPage)] = AccountBelongsToAPerson,
             [typeof(SignInWithExternalLogin)] =
                 "The account exists before any household; a first sign-in starts its first.",
             [typeof(LinkExternalLogin)] = AccountBelongsToAPerson,

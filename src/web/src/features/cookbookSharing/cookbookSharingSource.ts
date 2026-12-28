@@ -27,7 +27,7 @@ import { useHouseholdStore } from '@/features/household/useHouseholdStore'
 import { getOfflineEpoch } from '@/features/offline/offlineStore'
 import { recipeFromApi } from '@/features/recipe/recipeFromApi'
 import { keepMadeRecipe } from '@/features/recipe/recipeSource'
-import { limitRequestTime } from '@/features/cookbook/cookbookSource'
+import { limitRequestTime } from '@/api/limitRequestTime'
 import { announceRecipesChanged } from '@/features/recipe/recipesChange'
 import type { Recipe } from '@/features/recipe/recipeModel'
 

@@ -33,7 +33,7 @@ describe('welcome page', () => {
 
   it.each([
     ['Add your first recipe', '/recipes'],
-    ['Look around', '/'],
+    ['Look around', '/tonight'],
   ])('goes from "%s" to %s, in place of itself in the history', async (label, path) => {
     const app = await mountRoutedApp('/about', withHousehold)
     await app.router.push('/welcome')
@@ -52,7 +52,7 @@ describe('welcome page', () => {
     app.stop()
 
     const back = await mountRoutedApp('/sign-in?redirect=/welcome', signedIn)
-    expect(back.where().fullPath).toBe('/')
+    expect(back.where().fullPath).toBe('/tonight')
     back.stop()
   })
 })

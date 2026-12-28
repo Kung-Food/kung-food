@@ -5,10 +5,9 @@ interface NavItem {
   to: string
   icon: AppIconName
   alsoUnder?: string[]
-  exact?: boolean
 }
 
-const tonight: NavItem = { label: 'Tonight', to: '/', icon: 'lucide:flame', exact: true }
+const tonight: NavItem = { label: 'Tonight', to: '/tonight', icon: 'lucide:flame' }
 const recipes: NavItem = { label: 'Recipes', to: '/recipes', icon: 'lucide:book-open' }
 const plan: NavItem = { label: 'Plan', to: '/plan', icon: 'lucide:calendar-days' }
 const rest: NavItem[] = [

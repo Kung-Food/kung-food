@@ -8,6 +8,8 @@ public sealed class Account
 
     public string DisplayName { get; set; } = "";
 
+    public Domain.Accounts.StartPage StartPage { get; set; }
+
     public DateTimeOffset? CreatedAt { get; set; }
 
     public DateTimeOffset? LastSignInAt { get; set; }

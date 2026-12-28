@@ -89,6 +89,7 @@ internal sealed class AccountRepository(KungFoodDbContext db) : IAccountReposito
             Id = account.Id,
             Email = account.Email,
             DisplayName = account.DisplayName,
+            StartPage = account.StartPage,
             CreatedAt = createdAt,
         };
 
@@ -227,6 +228,16 @@ internal sealed class AccountRepository(KungFoodDbContext db) : IAccountReposito
         db
             .Accounts.Where(a => a.Id == accountId)
             .ExecuteUpdateAsync(a => a.SetProperty(x => x.LastSignInAt, at), cancellationToken);
+
+    public async Task<bool> SetStartPageAsync(
+        Guid accountId,
+        Domain.Accounts.StartPage startPage,
+        CancellationToken cancellationToken = default
+    ) =>
+        await db
+            .Accounts.Where(a => a.Id == accountId)
+            .ExecuteUpdateAsync(a => a.SetProperty(x => x.StartPage, startPage), cancellationToken)
+        > 0;
 
     public async Task<Domain.Accounts.AccountStatus> GetStatusAsync(
         Guid accountId,

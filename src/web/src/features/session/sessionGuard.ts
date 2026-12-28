@@ -3,6 +3,7 @@ import type { RouteLocationNormalized, Router } from 'vue-router'
 import { useSessionStore } from './useSessionStore'
 
 const entryRoutes = ['sign-in', 'register', 'welcome']
+const startRoutes = { Tonight: 'tonight', Recipes: 'recipes', Shopping: 'shopping' } as const
 
 /** The path to return to after entry: inside the app and never an entry page. */
 export function getReturnTarget(route: Pick<RouteLocationNormalized, 'query'>) {
@@ -25,7 +26,8 @@ export function installSessionGuard(router: Router) {
 
     if (to.meta.public) return signedIn && entryRoutes.includes(String(to.name)) ? getReturnTarget(to) : true
     if (to.meta.admin && !session.isInstanceAdmin && (signedIn || session.mayWorkOffline)) return buildNotFoundRedirect(to)
-    if (signedIn || session.mayWorkOffline) return true
+    if (signedIn || session.mayWorkOffline)
+      return to.name === 'start' ? { name: startRoutes[session.startPage], query: to.query, hash: to.hash } : true
     return { name: 'sign-in', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } }
   })
 
