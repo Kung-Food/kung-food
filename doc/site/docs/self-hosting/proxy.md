@@ -10,7 +10,7 @@ The API serves plain HTTP on `127.0.0.1:8080`. Put a reverse proxy in front of i
 ## The public origin
 
 - **Passkeys require HTTPS** on any host except `localhost`, and are bound to the host name in `KUNG_FOOD_HOST`.
-- **Absolute URLs** the API generates, such as the OAuth issuer and public cookbook links, use the configured origin, not the request's `Host`. A wrong value breaks Claude and ChatGPT sign-in.
+- **Absolute URLs** the API generates, such as the OAuth issuer and public cookbook and recipe links, use the configured origin, not the request's `Host`. A wrong value breaks Claude and ChatGPT sign-in.
 
 The compose file sets [`Passkeys:ServerDomain`](../configuration/reference.md#passkeys) to `KUNG_FOOD_HOST` and `Passkeys:Origins:0` to `https://` plus that host.
 

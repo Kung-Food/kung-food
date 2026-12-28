@@ -4070,6 +4070,20 @@ export type PublicCookbookLinkStatus = {
     createdAt: null | string;
 };
 
+/**
+ * The public link of a recipe: where its page is, or nothing when the page is off.
+ */
+export type PublicRecipeLinkStatus = {
+    /**
+     * The page's path on this server, `/r/{token}`; null when the page is off. Whoever has it can read the recipe.
+     */
+    path: null | string;
+    /**
+     * When the link was made; null when the page is off.
+     */
+    createdAt: null | string;
+};
+
 export type RecipeAmountView = 'Us' | 'Metric' | 'Grams' | 'Ounces';
 
 /**
@@ -12343,6 +12357,128 @@ export type TurnOnPublicCookbookLinkResponses = {
 };
 
 export type TurnOnPublicCookbookLinkResponse = TurnOnPublicCookbookLinkResponses[keyof TurnOnPublicCookbookLinkResponses];
+
+export type TurnOffPublicRecipeLinkData = {
+    body?: never;
+    path: {
+        /**
+         * The household's id.
+         */
+        householdId: string;
+        /**
+         * The recipe's id.
+         */
+        recipeId: string;
+    };
+    query?: never;
+    url: '/api/households/{householdId}/recipes/{recipeId}/public-link';
+};
+
+export type TurnOffPublicRecipeLinkErrors = {
+    /**
+     * The request header is missing.
+     */
+    400: ProblemDetails;
+    /**
+     * Nobody is signed in.
+     */
+    401: ProblemDetails;
+    /**
+     * There is no such household, or no such recipe in it.
+     */
+    404: ProblemDetails;
+};
+
+export type TurnOffPublicRecipeLinkError = TurnOffPublicRecipeLinkErrors[keyof TurnOffPublicRecipeLinkErrors];
+
+export type TurnOffPublicRecipeLinkResponses = {
+    /**
+     * The public page is off.
+     */
+    204: void;
+};
+
+export type TurnOffPublicRecipeLinkResponse = TurnOffPublicRecipeLinkResponses[keyof TurnOffPublicRecipeLinkResponses];
+
+export type GetPublicRecipeLinkData = {
+    body?: never;
+    path: {
+        /**
+         * The household's id.
+         */
+        householdId: string;
+        /**
+         * The recipe's id.
+         */
+        recipeId: string;
+    };
+    query?: never;
+    url: '/api/households/{householdId}/recipes/{recipeId}/public-link';
+};
+
+export type GetPublicRecipeLinkErrors = {
+    /**
+     * Nobody is signed in.
+     */
+    401: ProblemDetails;
+    /**
+     * There is no such household, or no such recipe in it.
+     */
+    404: ProblemDetails;
+};
+
+export type GetPublicRecipeLinkError = GetPublicRecipeLinkErrors[keyof GetPublicRecipeLinkErrors];
+
+export type GetPublicRecipeLinkResponses = {
+    /**
+     * The link's path and when it was made; both are null when the public page is off.
+     */
+    200: PublicRecipeLinkStatus;
+};
+
+export type GetPublicRecipeLinkResponse = GetPublicRecipeLinkResponses[keyof GetPublicRecipeLinkResponses];
+
+export type TurnOnPublicRecipeLinkData = {
+    body?: never;
+    path: {
+        /**
+         * The household's id.
+         */
+        householdId: string;
+        /**
+         * The recipe's id.
+         */
+        recipeId: string;
+    };
+    query?: never;
+    url: '/api/households/{householdId}/recipes/{recipeId}/public-link';
+};
+
+export type TurnOnPublicRecipeLinkErrors = {
+    /**
+     * The request header is missing.
+     */
+    400: ProblemDetails;
+    /**
+     * Nobody is signed in.
+     */
+    401: ProblemDetails;
+    /**
+     * There is no such household, or no such recipe in it. A recipe of another household is the same response, also when it is shared with this one.
+     */
+    404: ProblemDetails;
+};
+
+export type TurnOnPublicRecipeLinkError = TurnOnPublicRecipeLinkErrors[keyof TurnOnPublicRecipeLinkErrors];
+
+export type TurnOnPublicRecipeLinkResponses = {
+    /**
+     * The link's path and when it was made.
+     */
+    200: PublicRecipeLinkStatus;
+};
+
+export type TurnOnPublicRecipeLinkResponse = TurnOnPublicRecipeLinkResponses[keyof TurnOnPublicRecipeLinkResponses];
 
 export type ListRecipeCommentsData = {
     body?: never;

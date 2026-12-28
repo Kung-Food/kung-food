@@ -9,6 +9,7 @@ using KungFood.Domain.Cookbooks;
 using KungFood.Domain.CookLog;
 using KungFood.Domain.Imports;
 using KungFood.Domain.PublicCookbooks;
+using KungFood.Domain.PublicPages;
 using KungFood.Domain.RecipePhotos;
 using KungFood.Domain.Recipes;
 using KungFood.Integration.Tests.Cookbooks;
@@ -374,7 +375,7 @@ public class ReadingAPublicCookbook
         await Assert
             .That(recipe.JsonLd)
             .Contains(
-                $"\"image\": \"{Origin}{PublicCookbookRules.BuildPhotoPath(link.Token, pie.Id, recipe.Recipe.Photo!, PublicCookbookRules.FindPreviewVariant(recipe.Recipe.Photo)!)}\""
+                $"\"image\": \"{Origin}{PublicPhotoRules.BuildPhotoPath(PublicCookbookRules.BuildRecipePath(link.Token, pie.Id), recipe.Recipe.Photo!, PublicPhotoRules.FindPreviewVariant(recipe.Recipe.Photo)!)}\""
             );
 
         await App.Send<Result>(new TurnOffPublicCookbookLink(a, cookbook.Id));

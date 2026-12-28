@@ -11,7 +11,7 @@ import AppSegmentedControl from '@/ui/AppSegmentedControl.vue'
 import AppSelect from '@/ui/AppSelect.vue'
 import AppSidePanel from '@/ui/AppSidePanel.vue'
 import { useErrorToast } from '@/ui/useErrorToast'
-import type { CookbookShare, ShareRole } from './cookbookSharingSource'
+import { loadPublicPage, turnPublicPageOff, turnPublicPageOn, type CookbookShare, type ShareRole } from './cookbookSharingSource'
 import PublicPageSection from './PublicPageSection.vue'
 import {
   anotherHouseholdHeading,
@@ -22,6 +22,7 @@ import {
   formatAddedLine,
   formatLinkLine,
   formatStopQuestion,
+  publicPageInfo,
   readLine,
   roleOptions,
   stopWarning,
@@ -33,6 +34,12 @@ const props = defineProps<{ cookbookId: string; cookbookName: string }>()
 const open = defineModel<boolean>('open', { default: false })
 
 const online = useOnline()
+const publicPage = {
+  load: () => loadPublicPage(props.cookbookId),
+  turnOn: () => turnPublicPageOn(props.cookbookId),
+  turnOff: () => turnPublicPageOff(props.cookbookId),
+  unreachable: needsConnection,
+}
 const root = ref<HTMLElement | null>(null)
 const role = ref<ShareRole>('Viewer')
 const { shares, link, working, loadFailure, problem, announcement, refusals, load, make, end, changeRole, copy, reset } = useCookbookShares(props.cookbookId)
@@ -159,7 +166,7 @@ const focusAfterStopping = () => (stopped ? root.value?.querySelector<HTMLElemen
           </ul>
         </div>
       </section>
-      <PublicPageSection :cookbook-id="cookbookId" :active="open" />
+      <PublicPageSection class="border-t border-line pt-4" :source="publicPage" :info="publicPageInfo" offline-id="cookbook-share-offline" :active="open" />
     </div>
     <template #foot>
       <AppButton class="flex-1" label="Done" data-cookbook-share-close @click="open = false" />

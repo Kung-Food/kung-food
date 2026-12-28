@@ -6,6 +6,7 @@ using KungFood.Application.Cookbooks;
 using KungFood.Application.CookbookSharing;
 using KungFood.Application.Households;
 using KungFood.Application.PublicCookbooks;
+using KungFood.Application.PublicRecipes;
 using KungFood.Application.Recipes;
 using KungFood.Domain.AccessTokens;
 using KungFood.Domain.Admin;
@@ -20,6 +21,7 @@ using KungFood.Integration.Tests.Cookbooks;
 using KungFood.Integration.Tests.CookbookSharing;
 using KungFood.Integration.Tests.Households;
 using KungFood.Integration.Tests.PublicCookbooks;
+using KungFood.Integration.Tests.PublicRecipes;
 using KungFood.Integration.Tests.UseCases;
 
 namespace KungFood.Integration.Tests.Admin;
@@ -184,6 +186,23 @@ public class SuspendingAHousehold
         await Assert.That(during.Photo.HasError<NoSuchPublicPage>()).IsTrue();
         await Assert.That(after.Cookbook.IsSuccess).IsTrue();
         await Assert.That(after.Recipe.IsSuccess).IsTrue();
+    }
+
+    [Test]
+    public async Task A_recipes_public_page_reads_as_missing_while_it_is_suspended_and_works_again_when_it_is_resumed()
+    {
+        var admin = await RegisterAdminAsync();
+        var (a, _) = await App.CreateTwoHouseholdsAsync();
+        var (_, link) = await App.PublishRecipeAsync(a, "Pie");
+        var read = new ReadLinkedRecipe(link.Token, "https://kung.example");
+
+        await Suspend(admin, a);
+        var during = await App.Send<Result<PublicRecipePage>>(read);
+        await Resume(admin, a);
+        var after = await App.Send<Result<PublicRecipePage>>(read);
+
+        await Assert.That(during.HasError<NoSuchPublicPage>()).IsTrue();
+        await Assert.That(after.IsSuccess).IsTrue();
     }
 
     [Test]

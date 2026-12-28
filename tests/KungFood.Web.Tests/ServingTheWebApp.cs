@@ -63,6 +63,20 @@ public class ServingTheWebApp
     }
 
     [Test]
+    public async Task An_address_under_r_is_the_public_pages_while_recipes_is_still_the_app()
+    {
+        using var site = new StubbedWebRootSite();
+        using var client = site.CreateClient();
+
+        var linked = await client.GetAsync("/r/a/b/c/d");
+        var recipes = await client.GetAsync("/recipes");
+
+        await Assert.That((int)linked.StatusCode).IsEqualTo(404);
+        await Assert.That(await linked.Content.ReadAsStringAsync()).IsNotEqualTo(IndexHtml);
+        await Assert.That(await recipes.Content.ReadAsStringAsync()).IsEqualTo(IndexHtml);
+    }
+
+    [Test]
     public async Task Built_assets_are_served_as_files()
     {
         using var site = new StubbedWebRootSite();

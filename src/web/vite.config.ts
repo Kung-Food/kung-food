@@ -43,7 +43,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{html,js,css,woff2,png,svg,webmanifest}'],
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/oauth\//, /^\/\.well-known\//, /^\/c\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/oauth\//, /^\/\.well-known\//, /^\/c\//, /^\/r\//],
         cleanupOutdatedCaches: true,
       },
     }),
@@ -72,6 +72,7 @@ export default defineConfig({
           '/oauth': { target: process.env.API_URL },
           '/.well-known': { target: process.env.API_URL },
           '/c/': { target: process.env.API_URL },
+          '/r/': { target: process.env.API_URL },
         }
       : undefined,
   },

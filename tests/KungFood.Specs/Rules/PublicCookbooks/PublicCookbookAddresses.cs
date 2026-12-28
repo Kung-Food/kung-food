@@ -1,6 +1,7 @@
 using KungFood.Domain.Blobs;
 using KungFood.Domain.Images;
 using KungFood.Domain.PublicCookbooks;
+using KungFood.Domain.PublicPages;
 using KungFood.Domain.RecipePhotos;
 
 namespace KungFood.Specs.Rules.PublicCookbooks;
@@ -50,7 +51,13 @@ public class PublicCookbookAddresses
             .That(PublicCookbookRules.BuildRecipePath(token, recipe))
             .IsEqualTo($"/c/{token}/{recipe}");
         await Assert
-            .That(PublicCookbookRules.BuildPhotoPath(token, recipe, photo, photo.Variants[0]))
+            .That(
+                PublicPhotoRules.BuildPhotoPath(
+                    PublicCookbookRules.BuildRecipePath(token, recipe),
+                    photo,
+                    photo.Variants[0]
+                )
+            )
             .IsEqualTo($"/c/{token}/{recipe}/photo/640.webp?v={photo.Id:N}");
     }
 
@@ -69,18 +76,18 @@ public class PublicCookbookAddresses
             CreateVariant(1920, PhotoVariantFormat.WebP)
         );
 
-        await Assert.That(PublicCookbookRules.FindPreviewVariant(several)!.Edge).IsEqualTo(1280);
+        await Assert.That(PublicPhotoRules.FindPreviewVariant(several)!.Edge).IsEqualTo(1280);
         await Assert
-            .That(PublicCookbookRules.FindPreviewVariant(several)!.Format)
+            .That(PublicPhotoRules.FindPreviewVariant(several)!.Format)
             .IsEqualTo(PhotoVariantFormat.WebP);
-        await Assert.That(PublicCookbookRules.FindPreviewVariant(onlyLarge)!.Edge).IsEqualTo(1920);
+        await Assert.That(PublicPhotoRules.FindPreviewVariant(onlyLarge)!.Edge).IsEqualTo(1920);
         await Assert
             .That(
-                PublicCookbookRules.FindPreviewVariant(
+                PublicPhotoRules.FindPreviewVariant(
                     CreatePhoto(CreateVariant(320, PhotoVariantFormat.Avif))
                 )
             )
             .IsNull();
-        await Assert.That(PublicCookbookRules.FindPreviewVariant(null)).IsNull();
+        await Assert.That(PublicPhotoRules.FindPreviewVariant(null)).IsNull();
     }
 }

@@ -5,19 +5,21 @@ using Reqnroll;
 namespace KungFood.Acceptance.Steps;
 
 [Binding]
-public sealed class PublishingACookbookSteps(AppScreens screens, SignedOutReader reader)
+public sealed class PublishingACookbookSteps(
+    AppScreens screens,
+    SignedOutReader reader,
+    PublicLink link
+)
 {
-    private string _link = "";
-
     [When("I turn on the public page of this cookbook")]
     public async Task WhenITurnOnThePublicPage() =>
-        _link = await screens.CookbookSharing.TurnOnThePublicPageAsync();
+        link.Address = await screens.CookbookSharing.TurnOnThePublicPageAsync();
 
     [When("someone who is signed out and has JavaScript off opens the link")]
     public async Task WhenTheyOpenTheLink()
     {
         await reader.StartAsync();
-        await reader.Page.OpenAsync(_link);
+        await reader.Page.OpenAsync(link.Address);
     }
 
     [Then("they see the cookbook {string} with the recipes {string} then {string}")]

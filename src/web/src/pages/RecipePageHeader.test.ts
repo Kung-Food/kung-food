@@ -68,12 +68,12 @@ describe('the buttons on a recipe', () => {
       expect(names).not.toContain(gone)
   })
 
-  it('keep I cooked this, Edit, Cookbooks, Versions, Download and Print in the menu with Delete last', async () => {
+  it('keep I cooked this, Edit, Cookbooks, Share, Versions, Download and Print in the menu with Delete last', async () => {
     const app = await open()
 
     await openMenu(moreForThisRecipe(app))
 
-    expect(findMenuEntries().map((entry) => readText(entry))).toEqual(['I cooked this', 'Edit', 'Cookbooks', 'Versions', 'Download', 'Print', 'Delete'])
+    expect(findMenuEntries().map((entry) => readText(entry))).toEqual(['I cooked this', 'Edit', 'Cookbooks', 'Share', 'Versions', 'Download', 'Print', 'Delete'])
     expect(findEntryNamed('Edit')!.getAttribute('href')).toBe(`/recipes/${soupId}/edit`)
     expect(findEntryNamed('Versions')!.getAttribute('href')).toBe(`/recipes/${soupId}/history`)
     const download = findEntryNamed('Download')!
@@ -253,7 +253,7 @@ describe('a recipe shown from the copy on the device', () => {
     })
 
     const line = offlineApp.root.querySelector('[data-offline-needs]')!
-    expect(readText(line)).toBe('These need a connection: plan, shopping, cooked, download, print and delete.')
+    expect(readText(line)).toBe('These need a connection: plan, shopping, share, cooked, download, print and delete.')
     expect(offlineApp.root.querySelectorAll('[data-offline-needs]')).toHaveLength(1)
     const disabled = (label: string) => [...offlineApp.root.querySelectorAll('button')].find((b) => readText(b) === label)!.disabled
     expect(disabled('Plan')).toBe(true)
