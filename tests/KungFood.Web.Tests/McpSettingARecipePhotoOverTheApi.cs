@@ -170,7 +170,7 @@ public class McpSettingARecipePhotoOverTheApi
             (new RecipeHasPhoto(), "cannot be brought back"),
             (new StorageQuotaReached(), "storage limit"),
             (CreatePageRefusal(ImportFailure.NothingReadable), "names no recipe photo"),
-            (CreatePageRefusal(ImportFailure.BlockedAddress), "port other than 80 or 443"),
+            (CreatePageRefusal(ImportFailure.BlockedAddress), "port that is not the standard one"),
             (CreatePageRefusal(ImportFailure.TooLarge), "page is larger"),
             (CreatePageRefusal(ImportFailure.NotAWebPage), "did not give a web page"),
             (CreatePageRefusal(ImportFailure.TimedOut), "page took too long"),
@@ -180,7 +180,10 @@ public class McpSettingARecipePhotoOverTheApi
                 CreatePictureRefusal(ImportImageFailure.NotAnAddress),
                 "not a web address that can be fetched"
             ),
-            (CreatePictureRefusal(ImportImageFailure.BlockedAddress), "port other than 80 or 443"),
+            (
+                CreatePictureRefusal(ImportImageFailure.BlockedAddress),
+                "port that is not the standard one"
+            ),
             (CreatePictureRefusal(ImportImageFailure.TooLarge), "larger than 15 MB"),
             (CreatePictureRefusal(ImportImageFailure.TimedOut), "picture took too long"),
             (

@@ -32,7 +32,7 @@ internal static class RecipePhotoRefusals
             ImportFailure.NothingReadable =>
                 "that page names no recipe photo. Send the picture's own address as photoUrl.",
             ImportFailure.BlockedAddress =>
-                "that page's address is private, leads somewhere private, or uses a port other than 80 or 443, so it was not fetched. Send a public page.",
+                "that page's address is private, leads somewhere private, or uses a port that is not the standard one, so it was not fetched. Send a public page.",
             ImportFailure.TooLarge =>
                 "that page is larger than the size limit. Send the picture's own address as photoUrl.",
             ImportFailure.NotAWebPage =>
@@ -52,7 +52,7 @@ internal static class RecipePhotoRefusals
             ImportImageFailure.NotAnAddress =>
                 "the picture the page names is not a web address that can be fetched. Send another picture's address as photoUrl.",
             ImportImageFailure.BlockedAddress or ImportImageFailure.NotAllowedByRobots =>
-                "the picture's address is private, leads somewhere private, or uses a port other than 80 or 443, so it was not fetched. Send a picture on a public site.",
+                "the picture's address is private, leads somewhere private, or uses a port that is not the standard one, so it was not fetched. Send a picture on a public site.",
             ImportImageFailure.TooLarge =>
                 "the picture is larger than 15 MB, or has too many pixels. Send a smaller one.",
             ImportImageFailure.TimedOut =>

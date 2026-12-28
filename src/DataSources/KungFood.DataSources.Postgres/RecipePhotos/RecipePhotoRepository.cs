@@ -93,7 +93,7 @@ internal sealed class RecipePhotoRepository(KungFoodDbContext db) : IRecipePhoto
             cancellationToken
         );
 
-    /// <summary>Reads the recipe's photo with the recipe's row locked, so changes of its photo go one after another.</summary>
+    /// <summary>Reads the recipe's photo with the recipe and the photo locked, so changes of the photo go one after another.</summary>
     private async Task<RecipePhoto?> FindLockedAsync(
         Guid householdId,
         Guid recipeId,
@@ -102,6 +102,10 @@ internal sealed class RecipePhotoRepository(KungFoodDbContext db) : IRecipePhoto
     {
         await db.Database.ExecuteSqlAsync(
             $"""SELECT "Id" FROM "Recipes" WHERE "HouseholdId" = {householdId} AND "Id" = {recipeId} FOR NO KEY UPDATE""",
+            cancellationToken
+        );
+        await db.Database.ExecuteSqlAsync(
+            $"""SELECT "Id" FROM "RecipePhotos" WHERE "HouseholdId" = {householdId} AND "RecipeId" = {recipeId} FOR UPDATE""",
             cancellationToken
         );
         return await db
@@ -141,16 +145,11 @@ internal sealed class RecipePhotoRepository(KungFoodDbContext db) : IRecipePhoto
         CancellationToken cancellationToken = default
     ) =>
         (
-            await db.RunInHouseholdAsync(
+            await db.RunInHouseholdTransactionAsync(
                 householdId,
                 async () =>
                 {
-                    var existing = await db
-                        .RecipePhotos.AsNoTracking()
-                        .FirstOrDefaultAsync(
-                            p => p.HouseholdId == householdId && p.RecipeId == recipeId,
-                            cancellationToken
-                        );
+                    var existing = await FindLockedAsync(householdId, recipeId, cancellationToken);
                     if (existing is null)
                         return null;
 
