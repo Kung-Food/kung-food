@@ -544,6 +544,23 @@ public class UsingAModelOnAnImport
     }
 
     [Test]
+    public async Task Drafting_again_while_the_model_is_unavailable_leaves_the_draft_only_it_could_read()
+    {
+        var sam = await App.CreateHouseholdAsync();
+        var title = $"Smoky Lentil Stew {ImportScenes.CreateUniqueWord()}";
+        App.Models.Answer(ModelAsk.Mentioning(title), CreateWholePageAnswer(title), CreateUsage());
+        var first = await ImportPageAsync(sam, $"<html><body><p>{title}</p></body></html>");
+        App.Models.AnswerUnavailable(ModelAsk.Mentioning(title), "The model is down.");
+
+        await App.Send(new BuildImportDraft(sam, first.Id));
+
+        var again = await ImportScenes.ReadAsync(App, sam, first.Id);
+        await Assert.That(first.Status).IsEqualTo(ImportStatus.Drafted);
+        await Assert.That(again.Status).IsEqualTo(ImportStatus.Drafted);
+        await Assert.That(again.Draft!.Title).IsEqualTo(title);
+    }
+
+    [Test]
     public async Task A_recipe_saved_from_an_ai_filled_draft_says_a_model_filled_gaps_and_which()
     {
         var sam = await App.CreateHouseholdAsync();

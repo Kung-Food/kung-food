@@ -53,4 +53,7 @@ public enum ImportFailure
 
     /// <summary>The household's own model key could not be used to read a scan or a photo.</summary>
     ModelKeyNotUsable,
+
+    /// <summary>The page or file was not read for a reason of ours.</summary>
+    Unexpected,
 }

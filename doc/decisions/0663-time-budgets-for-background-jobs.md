@@ -31,9 +31,9 @@ A message sent with `InvokeAsync`, as controllers and MCP tools send theirs, has
 3. A new queued handler has to remember to take a budget; nothing checks it.
 4. A recipe the member edited, renamed or deleted while the restore ran is added again if the app stops and starts.
 5. After a timeout the recipe in flight may lack its photo or cook log, and bringing the file in again skips it as already here.
-6. Records stuck before this change stay stuck, their messages being in the error queue. A restore that says it is running blocks a new one on the page.
+6. Records stuck before this change stay stuck, their messages being in the error queue. A restore that says it is running blocks a new one on the page. Added later: see [0666](0666-unexpected-failures-of-an-import.md).
 7. A model limit of over 29 minutes meets the hour's cut, and such an import fails as `TimedOut`.
-8. A stop in the moment between marking an import and sending its next message can still leave it waiting.
+8. A stop in the moment between marking an import and sending its next message can still leave it waiting. Added later: a fetch run again now sends the reading; the first message of a start and the one for the photo can still be lost, see [0666](0666-unexpected-failures-of-an-import.md).
 9. Cook log entries already there are counted, not compared: a cook the member logs on the recipe in flight between the stop and the start makes one archived entry be skipped.
 10. After a page that was fetched but not read in time, the import page still suggests the bookmark, as it does for every `TimedOut`.
 

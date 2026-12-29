@@ -203,16 +203,12 @@ internal sealed class ImportRepository(KungFoodDbContext db) : IImportRepository
                     .Imports.Where(i =>
                         i.HouseholdId == householdId
                         && i.Id == importId
-                        && i.Status != ImportStatus.Failed
-                        && i.Status != ImportStatus.Saved
-                        && i.Status != ImportStatus.RecipeDeleted
-                        && i.Status != ImportStatus.Discarded
+                        && (i.Status == ImportStatus.Queued || i.Status == ImportStatus.Fetched)
                     )
                     .ExecuteUpdateAsync(
                         set =>
                             set.SetProperty(i => i.Status, ImportStatus.Failed)
-                                .SetProperty(i => i.Failure, failure)
-                                .SetProperty(i => i.Draft, (string?)null),
+                                .SetProperty(i => i.Failure, failure),
                         cancellationToken
                     ),
             cancellationToken

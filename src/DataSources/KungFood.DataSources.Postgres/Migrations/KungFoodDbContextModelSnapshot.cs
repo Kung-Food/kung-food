@@ -19,7 +19,7 @@ partial class KungFoodDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228210730_AddPublicRecipeLinks";
+    public override string LastMigrationId => "20261229211042_FailStuckBackgroundJobs";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {

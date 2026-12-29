@@ -15,6 +15,7 @@ public sealed class ScriptedBlobs(IBlobStore inner) : IBlobStore
     private readonly ConcurrentDictionary<Guid, int> _stored = new();
     private readonly ConcurrentDictionary<Guid, bool> _refusingRemovals = new();
     private readonly ConcurrentDictionary<Guid, int> _reads = new();
+    private readonly ConcurrentDictionary<Guid, bool> _failingReads = new();
     private readonly ConcurrentDictionary<
         Guid,
         (int After, bool Uncancellable, ScriptedHold Hold)
@@ -33,6 +34,9 @@ public sealed class ScriptedBlobs(IBlobStore inner) : IBlobStore
 
     /// <summary>The household's store fails every store after this many more.</summary>
     public void FailStoresAfter(Guid householdId, int stores) => _storesLeft[householdId] = stores;
+
+    /// <summary>The household's store fails every read from now on.</summary>
+    public void FailReads(Guid householdId) => _failingReads[householdId] = true;
 
     /// <summary>
     /// Holds the one store of the household that comes after this many more. An uncancellable one is a store already on its way: it
@@ -79,6 +83,9 @@ public sealed class ScriptedBlobs(IBlobStore inner) : IBlobStore
     )
     {
         _reads.AddOrUpdate(householdId, 1, (_, n) => n + 1);
+        if (_failingReads.GetValueOrDefault(householdId))
+            throw new IOException("The blob store is down.");
+
         return inner.ReadAsync(householdId, id, cancellationToken);
     }
 

@@ -202,6 +202,8 @@ internal static class ImportMapping
     ) =>
         failure switch
         {
+            ImportFailure.Unexpected =>
+                "Something went wrong here, so this was not read. Try again.",
             ImportFailure.NoTextLayer =>
                 "This PDF is a scan or a photo, and the AI model that reads those is not available right now. It may be switched off, or this month's allowance may be used up.",
             ImportFailure.ModelKeyNotUsable =>

@@ -6,6 +6,7 @@ using KungFood.Testing;
 
 namespace KungFood.Integration.Tests.Archives;
 
+[NotInParallel(nameof(RestartableUseCaseSystem))]
 public class ResumingARestore
 {
     [ClassDataSource<RestartableUseCaseSystem>(Shared = SharedType.None)]
