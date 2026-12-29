@@ -9,7 +9,7 @@ public class DecisionIndexRules
         "The file is named NNNN-title.md, its first line is \"# NNNN: Title\" and its third is \"Date: 2026-12-29. Area: pantry. Status: accepted.\" (doc/decisions/README.md).";
 
     /// <summary>The numbers a branch that still counts would take next; the issues with these numbers are closed.</summary>
-    private const int FirstRefusedNumber = 221;
+    private const int FirstRefusedNumber = 222;
     private const int LastRefusedNumber = 240;
 
     [Test]

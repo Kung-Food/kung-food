@@ -10,7 +10,7 @@ One file per decision. This folder has no committed index, so branches that each
 
 ## Add one
 
-1. Name the file `NNNN-title.md`, where `NNNN` is the number of the issue it belongs to, in four digits. When that number is taken, by another decision of the issue or by an old record, add a letter: `0655b-title.md`. Records up to 0220 were numbered by counting and keep their numbers.
+1. Name the file `NNNN-title.md`, where `NNNN` is the number of the issue it belongs to, in four digits. When that number is taken, by another decision of the issue or by an old record, add a letter: `0655b-title.md`. Records up to 0221 were numbered by counting and keep their numbers.
 2. Start it with these three lines. The areas are separated by commas, the main one first; use one the index already has when it fits.
 
    ```

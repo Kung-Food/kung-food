@@ -9,7 +9,7 @@ Several sessions build slices at the same time, each in its own worktree and pul
 ## Decision
 
 1. **The decision index is built, not committed.** Each ADR's third line has its date, area and status. `./build.ps1 Generate-Decisions` writes `artifacts/decisions.md` from them, and the architecture tests fail for a record it could not list.
-2. **A new ADR has its issue's number.** Two branches never share an issue, so they never pick one number. When the number is taken, by another ADR of the issue or by an old record, it adds a letter. Records 0001 to 0220 keep their numbers. A test refuses 0221 to 0240, the numbers a branch that still counts would take; the issues with those numbers are closed.
+2. **A new ADR has its issue's number.** Two branches never share an issue, so they never pick one number. When the number is taken, by another ADR of the issue or by an old record, it adds a letter. Records 0001 to 0221 keep their numbers. A test refuses 0222 to 0240, the numbers a branch that still counts would take; the issues with those numbers are closed.
 3. **The generated client has no `index.ts`**, which nothing imported, and Prettier formats the rest, so an import list has one name per line.
 4. **A generated file is never merged by hand.** [Merge conflicts](../merge-conflicts.md) says how to make each one again.
 
