@@ -118,6 +118,17 @@ public class HandlerRules
     }
 
     [Test]
+    [Arguments("Handle(PinNote command)")]
+    [Arguments("HandleAsync(PinNote command, CancellationToken token)")]
+    [Arguments("Consume(PinNote command)")]
+    [Arguments("Handle(KungFood.Application.Notes.PinNote command)")]
+    [Arguments("Handle([NotBody] PinNote command)")]
+    public async Task A_handled_message_is_found_however_the_method_is_written(string method) =>
+        await Assert
+            .That(HandlerSource.ListHandledMessages($"public static void {method}").Single())
+            .IsEqualTo("PinNote");
+
+    [Test]
     public async Task No_code_calls_a_handler_class_by_name()
     {
         var ours = HandlerSource

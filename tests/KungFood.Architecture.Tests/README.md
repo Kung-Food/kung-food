@@ -12,7 +12,7 @@ The rules of the layout, as tests. They read the `.csproj` files, the restored p
 |---|---|
 | `DependencyRules` | The allowed project references of each project (the diagram in [doc/architecture/projects.md](../../doc/architecture/projects.md) is drawn from this table), package purity, the image library reached only through its port, no data source reachable from Interactors, `HouseholdFiles` the only Interactors type that names `IBlobStore` |
 | `AcceptanceRules` | The acceptance tests reference only the AppHost and never name the database or the core |
-| `HandlerRules` | `[WolverineHandler]` classes only in Interactors, named `<Area>Handlers`; one handler for each message, and no call to a handler class by name |
+| `HandlerRules` | `[WolverineHandler]` classes only in Interactors, named `<Area>Handlers`; one handler for each message, and no call in `src` to a handler class by name |
 | `RepositoryRules` | Repositories declares only interfaces, Application none |
 | `TransportRules` | Controllers only, declared responses, a policy on every action |
 | `WebLayoutRules` | The root of `src/KungFood.Web` holds `Program.cs` and `AssemblyInfo.cs` only |

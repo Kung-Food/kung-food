@@ -12,7 +12,7 @@ The rule against calling another slice's handler was written down and not tested
 
 1. **A slice may have several `[WolverineHandler]` classes, one for each job**, named for the job: `<Area>Handlers`. A slice with one job keeps one class. There is no limit on lines; a second job is the reason to split.
 2. **A message has one handler.** With several classes in a slice, a second `Handle` for the same message would compile, so an architecture test fails it.
-3. **No code calls a handler class by name**, in the same slice or another. What two handler classes share is in an internal helper class of the slice it belongs to: `WeekPlanReading`, `ImportSnapshotReading`, `ImportPictureReading`, `RecipeWriting`, `RecipePhotoStoring`. An architecture test names the file and the class.
+3. **No code in `src` calls a handler class by name**, in the same slice or another. A test may. What two handler classes share is in an internal helper class of the slice it belongs to: `WeekPlanReading`, `ImportSnapshotReading`, `ImportPictureReading`, `RecipeWriting`, `RecipePhotoStoring`. An architecture test names the file and the class.
 4. **A `Configure(HandlerChain)` stays in the class that handles its message**, since Wolverine applies it to the chains of that class only.
 
 ## Costs accepted

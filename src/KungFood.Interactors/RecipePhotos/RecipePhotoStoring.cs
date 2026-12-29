@@ -118,7 +118,7 @@ internal static class RecipePhotoStoring
         ) => (Result.Fail<(RecipePhoto Photo, RecipePhoto? Replaced)>(error), [.. messages]);
     }
 
-    internal static Error ToError(ImageRefusal refusal) =>
+    private static Error ToError(ImageRefusal refusal) =>
         refusal switch
         {
             ImageRefusal.TooLarge => new RecipePhotoTooLarge(),

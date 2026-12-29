@@ -9,7 +9,7 @@ The use cases: the Wolverine handler classes of each slice, and `AddKungFoodInte
 ## Rules
 
 1. A `[WolverineHandler]` class holds one job of its slice and is named for it, `<Area>Handlers`, with one `Handle` per message. A small slice has one class; when a class holds a second job, that job gets its own ([ADR 0221](../../doc/decisions/0221-handler-classes-by-job.md)). Handlers live only here (`HandlerRules`, [hard rule 12](../../CLAUDE.md#hard-rules)).
-2. Handlers reach the outside world through ports only. No code calls a handler class by name (`No_code_calls_a_handler_class_by_name`): what two handler classes share is in an internal helper class of the slice it belongs to, such as `WeekPlanReading` or `RecipePhotoStoring`.
+2. Handlers reach the outside world through ports only. No code in `src` calls a handler class by name (`No_code_calls_a_handler_class_by_name`): what two handler classes share is in an internal helper class of the slice it belongs to, such as `WeekPlanReading` or `RecipePhotoStoring`.
 3. Only the household handlers make a `Caller` (`Only_the_household_handlers_make_a_Caller`).
 4. Time comes from an injected `TimeProvider`, never `DateTime.UtcNow`; `AddKungFoodInteractors` registers the system clock unless a host (a spec) registered one first.
 5. An adapter is internal to its data source, so each port that has one is listed in `InteractorServices.cs` for service location.
