@@ -51,7 +51,7 @@ Phone layout is its own design, not the desktop squeezed. Screenshots are lazy-l
 
 | Section | Pages | Reader |
 |---|---|---|
-| Introduction | What Kung Food is; status and roadmap (links `08-roadmap.md`); principles; the words it uses (links the glossary) | everyone |
+| Introduction | What Kung Food is; status and roadmap (links the index, `08-roadmap.md`); principles; the words it uses (links the glossary) | everyone |
 | Self-hosting | Requirements; the images on ghcr.io; Postgres; an S3-compatible blob store; running the migrator; reverse proxy and TLS; the public origin and passkeys; first sign-in; optional Google sign-in; optional model provider; backups and upgrades | self-hoster |
 | Configuration | How settings are read (files, environment variables, `__` for `:`); the generated reference; worked examples: choosing a model provider, Google sign-in, a blob store | self-hoster |
 | Connect Claude or ChatGPT | Make an access token; add the MCP server in Claude and in ChatGPT; what the tools can do; revoking | member |

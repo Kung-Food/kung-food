@@ -1,6 +1,6 @@
 # Web app
 
-The Vue 3 and TypeScript single-page app, built with Vite and Nuxt UI. It calls the API through a generated client and holds the TypeScript port of the Kitchen engine. What it does is in [the roadmap](../../doc/plans/08-roadmap.md); why it is built this way is in the ADRs ([decisions](../../doc/decisions/README.md)), and the frontend's design is in [the architecture plan](../../doc/plans/01-architecture.md) under Frontend.
+The Vue 3 and TypeScript single-page app, built with Vite and Nuxt UI. It calls the API through a generated client and holds the TypeScript port of the Kitchen engine. What it does is in [the roadmap](../../doc/plans/08-roadmap.md) and its item files; why it is built this way is in the ADRs ([decisions](../../doc/decisions/README.md)), and the frontend's design is in [the architecture plan](../../doc/plans/01-architecture.md) under Frontend.
 
 ## References
 
@@ -46,7 +46,7 @@ Something that polls (an import, a photo being made) stops when the page is hidd
 2. Make `src/features/<feature>/` with a source, a composable, the pure logic and the components, and a page in `src/pages/` with its route. Add a navigation entry in `layout/navItems.ts` if people should reach it from the shell.
 3. Write the Vitest specs first, beside the code ([hard rule 2](../../CLAUDE.md#hard-rules)); take expected amounts from the golden fixtures, not from the code under test.
 4. Use the `ui/` wrappers. If a control is missing, add a wrapper.
-5. Record why in an ADR and update the roadmap in the same change (hard rule 6).
+5. Record why in an ADR and update the item's file in `doc/plans/roadmap/` in the same change (hard rule 6).
 
 ## Conventions
 

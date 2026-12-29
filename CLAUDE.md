@@ -2,7 +2,7 @@
 
 Household recipe management, meal planning, pantry and shopping. .NET 11, PostgreSQL, ports and adapters with vertical slices, MCP server for users' own Claude and ChatGPT.
 
-Status: roadmap Phases 0 and 1 are built except what the roadmap marks as not built (notably the Google Drive and Paprika importers); each Phase 2 item has a first version; Phase 3 is not started. Slices: sign-in, households and eaters, invitations, recipes and versions, import, photos, search and tags, cookbooks, cook mode, cook log, export and restore, food catalogue and weights, shopping list, week plan, calendar feed, MCP server and access tokens. Status and what is not built live in `doc/plans/08-roadmap.md`.
+Status: `doc/plans/08-roadmap.md` lists every item as built, partly built or not built, and links the item's own file, which is the only place that says what is built and what is not. The slices are the folders of `src/KungFood.Interactors`.
 
 ## Where to look
 
@@ -10,7 +10,7 @@ Read only what the task needs.
 
 | Need | Read |
 |---|---|
-| What is built, and what is not | `doc/plans/08-roadmap.md` |
+| What is built, and what is not | `doc/plans/08-roadmap.md` (an index), then the one item's file in `doc/plans/roadmap/` |
 | What a feature should do | `doc/plans/README.md`, then the one plan it points to |
 | How the system is put together | `doc/architecture/README.md` |
 | The rules for changing a slice | `src/KungFood.Interactors/<Slice>/README.md` |
@@ -31,7 +31,7 @@ Read only what the task needs.
 3. AI proposes, people approve. AI output is saved only as a Proposal the user accepts. AI never does quantity arithmetic.
 4. Stored quantities are exact. Rounding happens at display time.
 5. Every query and command is scoped to a household.
-6. One home per kind of fact, and a change updates only that home. What is built or not built: its item in `doc/plans/08-roadmap.md`. Why a choice was made: one ADR in `doc/decisions/`. A rule for changing a slice: that slice's `README.md` beside its handlers (a project-wide rule: that project's `README.md`). A term: `doc/GLOSSARY.md`. A refusal: `Problems.cs`, which the problems list must match. `CLAUDE.md` and `doc/architecture/README.md` change only when a hard rule or the system's shape (a project, a layer, a mechanism every slice uses) changes, never per slice.
+6. One home per kind of fact, and a change updates only that home. What is built or not built: its item's file in `doc/plans/roadmap/`. Why a choice was made: one ADR in `doc/decisions/`. A rule for changing a slice: that slice's `README.md` beside its handlers (a project-wide rule: that project's `README.md`). A term: `doc/GLOSSARY.md`. A refusal: `Problems.cs`, which the problems list must match. `CLAUDE.md` and `doc/architecture/README.md` change only when a hard rule or the system's shape (a project, a layer, a mechanism every slice uses) changes, never per slice.
 7. Aspire runs everything. Start the system with the AppHost, never by hand. Any new dependency is declared in the AppHost. Tests that need infrastructure start it through `Aspire.Hosting.Testing`.
 8. The C# Kitchen engine is the authority for quantity maths. The TypeScript port in the web app must pass the same shared golden fixtures; change the fixtures first.
 9. Feature code in the web app imports our `ui/` wrappers, never Nuxt UI directly.

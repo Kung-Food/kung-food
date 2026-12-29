@@ -16,7 +16,7 @@ It has no built-in chatbot. AI is used in two places:
 
 Kung Food is in active development. Recipes, import, scaling, cook mode, export, the week plan, menus with a timeline for a special day, the shopping list and the MCP server have first versions. The pantry and shared cookbooks are in progress.
 
-The [roadmap](https://github.com/Kung-Food/kung-food/blob/main/doc/plans/08-roadmap.md) tracks what is built.
+The [roadmap](https://github.com/Kung-Food/kung-food/blob/main/doc/plans/08-roadmap.md) lists what is built, with a file for each item.
 
 ## Principles
 

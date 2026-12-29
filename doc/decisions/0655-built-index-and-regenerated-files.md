@@ -4,7 +4,7 @@ Date: 2026-12-29. Area: build, docs. Status: accepted.
 
 ## Context
 
-Several sessions build slices at the same time, each in its own worktree and pull request. Replaying all 449 merge commits with `git merge-tree` gave 100 conflicts, and 81 of them were only in Markdown or generated files: `doc/decisions/README.md` in 64, `generated/index.ts` and `08-roadmap.md` in 27 each, `generated/sdk.gen.ts` in 18, the EF model snapshot in 14. Most were two branches adding to the same end of a list, or to the same long line. The roadmap is split in a change of its own.
+Several sessions build slices at the same time, each in its own worktree and pull request. Replaying all 449 merge commits with `git merge-tree` gave 100 conflicts, and 81 of them were only in Markdown or generated files: `doc/decisions/README.md` in 64, `generated/index.ts` and `08-roadmap.md` in 27 each, `generated/sdk.gen.ts` in 18, the EF model snapshot in 14. Most were two branches adding to the same end of a list, or to the same long line. The roadmap is split in [ADR 0658](0658-one-file-per-roadmap-item.md).
 
 ## Decision
 
