@@ -1,6 +1,6 @@
 # 0099: Activity of a shared cookbook: read from what is already kept, and what is new is counted per person
 
-Date: 2026-12-17. Status: accepted.
+Date: 2026-12-17. Area: cookbooks, recipes, households, web app. Status: accepted.
 
 ## Context
 

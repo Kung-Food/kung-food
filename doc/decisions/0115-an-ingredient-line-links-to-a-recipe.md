@@ -1,6 +1,6 @@
 # 0115: An ingredient line links to a recipe: the link is stored on the line, loops are refused at save, deleting the recipe unlinks, restoring drops what no longer holds
 
-Date: 2026-12-18. Status: accepted.
+Date: 2026-12-18. Area: recipes, cookbooks, web app. Status: accepted.
 
 ## Context
 

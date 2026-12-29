@@ -1,6 +1,6 @@
 # 0050: The shopping list works offline: a copy on the device and a queue of changes
 
-Date: 2026-12-10. Status: accepted.
+Date: 2026-12-10. Area: shopping. Status: accepted.
 
 ## Context
 

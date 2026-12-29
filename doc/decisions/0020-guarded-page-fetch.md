@@ -1,6 +1,6 @@
 # 0020: A page is fetched only through guards, and only the fetcher decides what it may reach
 
-Date: 2026-12-08. Status: accepted.
+Date: 2026-12-08. Area: import. Status: accepted; its reading of robots.txt is superseded by [0162](0162-an-import-ignores-robots-txt.md), its test-only loopback option is superseded by [0148](0148-loopback-for-tests-is-not-a-setting.md).
 
 ## Context
 

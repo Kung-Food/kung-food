@@ -1,6 +1,6 @@
 # 0072: Renaming and merging tags
 
-Date: 2026-12-14. Status: accepted.
+Date: 2026-12-14. Area: recipes. Status: accepted.
 
 ## Context
 

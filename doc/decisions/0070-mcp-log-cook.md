@@ -1,6 +1,6 @@
 # 0070: MCP log_cook
 
-Date: 2026-12-14. Status: accepted.
+Date: 2026-12-14. Area: MCP. Status: accepted.
 
 ## Context
 

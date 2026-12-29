@@ -1,6 +1,6 @@
 # 0190: Menus are cards, and one menu is bars that end at serving
 
-Date: 2026-12-24. Status: accepted.
+Date: 2026-12-24. Area: menus, web app. Status: accepted.
 
 ## Context
 

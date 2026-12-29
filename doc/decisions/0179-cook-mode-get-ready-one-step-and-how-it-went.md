@@ -1,6 +1,6 @@
 # 0179: Cook mode gets ready, shows one step with named timers, and asks how it went
 
-Date: 2026-12-23. Status: accepted.
+Date: 2026-12-23. Area: cooking, web app. Status: accepted.
 
 ## Context
 

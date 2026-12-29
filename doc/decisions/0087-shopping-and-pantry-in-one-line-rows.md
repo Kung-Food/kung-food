@@ -1,6 +1,6 @@
 # 0087: Shopping and pantry are lists of one-line rows
 
-Date: 2026-12-16. Status: accepted.
+Date: 2026-12-16. Area: web app, shopping, pantry. Status: accepted.
 
 ## Context
 

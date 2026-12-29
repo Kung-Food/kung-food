@@ -1,6 +1,6 @@
 # 0037: Searching the household's recipes with Postgres full-text and trigrams
 
-Date: 2026-12-09. Status: accepted.
+Date: 2026-12-09. Area: search. Status: accepted.
 
 ## Context
 

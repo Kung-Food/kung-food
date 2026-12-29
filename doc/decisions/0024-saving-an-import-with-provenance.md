@@ -1,6 +1,6 @@
 # 0024: Saving an import makes a recipe with provenance the import stamps
 
-Date: 2026-12-09. Status: accepted.
+Date: 2026-12-09. Area: import. Status: accepted.
 
 ## Context
 

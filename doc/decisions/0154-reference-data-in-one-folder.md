@@ -1,6 +1,6 @@
 # 0154: Reference data in one folder, and the USDA download fetched by a build target
 
-Date: 2026-12-20. Status: accepted.
+Date: 2026-12-20. Area: data, build. Status: accepted.
 
 ## Context
 

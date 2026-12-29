@@ -1,6 +1,6 @@
 # 0106: Scale from an ingredient: the factor is what you have over the line's amount, exact, with a rounding to a sensible multiplier offered
 
-Date: 2026-12-17. Status: accepted.
+Date: 2026-12-17. Area: kitchen, recipes, web app. Status: accepted.
 
 ## Context
 

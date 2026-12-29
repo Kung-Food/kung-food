@@ -1,6 +1,6 @@
 # 0004: Ports in their own library, one library per data source, one handler class per slice
 
-Date: 2026-12-07. Status: accepted. Supersedes the earlier layout in which ports were interfaces inside `KungFood.Application` and a single Infrastructure project held every adapter.
+Date: 2026-12-07. Area: layout. Status: accepted. Supersedes the earlier layout in which ports were interfaces inside `KungFood.Application` and a single Infrastructure project held every adapter.
 
 ## Context
 

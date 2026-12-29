@@ -1,6 +1,6 @@
 # 0189: The public page in the app's look
 
-Date: 2026-12-24. Status: accepted.
+Date: 2026-12-24. Area: cookbooks, web app. Status: accepted.
 
 ## Context
 

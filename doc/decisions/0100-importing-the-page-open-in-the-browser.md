@@ -1,6 +1,6 @@
 # 0100: The page open in the member's browser is handed over by a bookmark, in a tab we own
 
-Date: 2026-12-17. Status: accepted.
+Date: 2026-12-17. Area: import, web app. Status: accepted.
 
 ## Context
 

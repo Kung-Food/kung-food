@@ -1,6 +1,6 @@
 # 0058: Eaters in the web app
 
-Date: 2026-12-11. Status: accepted.
+Date: 2026-12-11. Area: eaters. Status: accepted.
 
 ## Context
 

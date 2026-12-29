@@ -1,6 +1,6 @@
 # 0178: The pantry with what to use first and a panel for one item
 
-Date: 2026-12-23. Status: accepted.
+Date: 2026-12-23. Area: pantry, web app. Status: accepted.
 
 ## Context
 

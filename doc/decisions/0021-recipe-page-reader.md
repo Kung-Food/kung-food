@@ -1,6 +1,6 @@
 # 0021: AngleSharp and a hand-written JSON-LD walker read a recipe page
 
-Date: 2026-12-08. Status: accepted.
+Date: 2026-12-08. Area: import. Status: accepted.
 
 ## Context
 

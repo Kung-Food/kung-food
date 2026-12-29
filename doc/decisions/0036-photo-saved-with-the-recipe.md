@@ -1,6 +1,6 @@
 # 0036: The editor holds a photo change and sends it with Save, after the recipe
 
-Date: 2026-12-09. Status: accepted.
+Date: 2026-12-09. Area: photos. Status: accepted.
 
 ## Context
 

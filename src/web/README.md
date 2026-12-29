@@ -1,6 +1,6 @@
 # Web app
 
-The Vue 3 and TypeScript single-page app, built with Vite and Nuxt UI. It calls the API through a generated client and holds the TypeScript port of the Kitchen engine. What it does is in [the roadmap](../../doc/plans/08-roadmap.md); why it is built this way is in the ADRs ([index](../../doc/decisions/README.md)), and the frontend's design is in [the architecture plan](../../doc/plans/01-architecture.md) under Frontend.
+The Vue 3 and TypeScript single-page app, built with Vite and Nuxt UI. It calls the API through a generated client and holds the TypeScript port of the Kitchen engine. What it does is in [the roadmap](../../doc/plans/08-roadmap.md); why it is built this way is in the ADRs ([decisions](../../doc/decisions/README.md)), and the frontend's design is in [the architecture plan](../../doc/plans/01-architecture.md) under Frontend.
 
 ## References
 

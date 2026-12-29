@@ -1,6 +1,6 @@
 # 0108: Leave the pantry off a week's list: the server leaves out the lines the pantry covers with the recipe line rule, and names the foods it left out
 
-Date: 2026-12-17. Status: accepted.
+Date: 2026-12-17. Area: planning, pantry, shopping, web app. Status: accepted.
 
 ## Context
 

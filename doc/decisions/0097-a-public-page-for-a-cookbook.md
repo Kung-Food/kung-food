@@ -1,6 +1,6 @@
 # 0097: A public page for a cookbook: a link in the path opens a server-rendered page that needs no account and no script
 
-Date: 2026-12-16. Status: accepted.
+Date: 2026-12-16. Area: cookbooks, recipes, export, photos, web app. Status: accepted.
 
 ## Context
 

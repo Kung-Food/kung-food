@@ -1,6 +1,6 @@
 # 0038: Tags on a recipe
 
-Date: 2026-12-09. Status: accepted.
+Date: 2026-12-09. Area: recipes. Status: accepted.
 
 ## Context
 

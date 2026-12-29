@@ -1,6 +1,6 @@
 # 0011: PWA shell with a prompted update and no runtime caching
 
-Date: 2026-12-07. Status: accepted.
+Date: 2026-12-07. Area: web shell. Status: accepted.
 
 ## Context
 

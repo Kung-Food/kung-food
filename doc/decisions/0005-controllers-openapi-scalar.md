@@ -1,6 +1,6 @@
 # 0005: Controllers, OpenAPI and Scalar for the HTTP API
 
-Date: 2026-12-07. Status: accepted. Decided by the owner.
+Date: 2026-12-07. Area: HTTP API. Status: accepted. Decided by the owner.
 
 ## Context
 

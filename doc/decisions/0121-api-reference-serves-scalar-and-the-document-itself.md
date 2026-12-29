@@ -1,6 +1,6 @@
 # 0121: The API reference serves Scalar and the OpenAPI document from the site
 
-Date: 2026-12-18. Status: accepted. Built by issue 423. Serving the bundle from the site was replaced by loading it from jsDelivr at a pinned version ([ADR 0147](0147-api-reference-loads-scalar-from-jsdelivr.md)).
+Date: 2026-12-18. Area: docs. Status: accepted; serving the bundle is superseded by [0147](0147-api-reference-loads-scalar-from-jsdelivr.md). Built by issue 423. Serving the bundle from the site was replaced by loading it from jsDelivr at a pinned version ([ADR 0147](0147-api-reference-loads-scalar-from-jsdelivr.md)).
 
 ## Context
 

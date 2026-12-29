@@ -1,6 +1,6 @@
 # 0187: Account is people first, then rows that open panels
 
-Date: 2026-12-24. Status: accepted.
+Date: 2026-12-24. Area: accounts, households, web app. Status: accepted.
 
 ## Context
 

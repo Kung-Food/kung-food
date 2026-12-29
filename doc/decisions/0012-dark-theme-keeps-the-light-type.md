@@ -1,6 +1,6 @@
 # 0012: The dark theme keeps the light theme's type
 
-Date: 2026-12-07. Status: accepted.
+Date: 2026-12-07. Area: web shell. Status: accepted; its heading font is superseded by [0169](0169-green-bars-new-type-and-two-greens.md).
 
 ## Context
 

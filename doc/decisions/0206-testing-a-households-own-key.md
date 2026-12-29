@@ -1,6 +1,6 @@
 # 0206: A household's saved key is tested with one real call
 
-Date: 2026-12-26. Status: accepted. Built by issue 619, the fourth slice of epic 600.
+Date: 2026-12-26. Area: models, web app. Status: accepted. Built by issue 619, the fourth slice of epic 600.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0088: The week plan shows the week at a glance
 
-Date: 2026-12-16. Status: accepted.
+Date: 2026-12-16. Area: web app, planning. Status: accepted.
 
 ## Context
 

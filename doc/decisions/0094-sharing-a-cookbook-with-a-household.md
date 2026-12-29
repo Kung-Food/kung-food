@@ -1,6 +1,6 @@
 # 0094: Sharing a cookbook with a household: a single-use link gives another household a read-only view of it
 
-Date: 2026-12-16. Status: accepted.
+Date: 2026-12-16. Area: cookbooks, households, web app. Status: accepted.
 
 ## Context
 

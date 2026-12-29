@@ -61,7 +61,7 @@ Done when every scenario has survived an attack, the last round confirmed nothin
 
 ## 5. Check
 
-Commit, merge `origin/main` in, then run only the quick format and warnings check yourself:
+Commit, merge `origin/main` in (a conflict in a generated file: [merge-conflicts.md](../../../doc/merge-conflicts.md)), then run only the quick format and warnings check yourself:
 
 ```
 ./build.ps1 Build --configuration Release

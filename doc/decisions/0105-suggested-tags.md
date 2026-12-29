@@ -1,6 +1,6 @@
 # 0105: Suggested tags: a model suggests tags for a cookbook's recipes, code guards the answer, the member accepts
 
-Date: 2026-12-17. Status: accepted.
+Date: 2026-12-17. Area: cookbooks, recipes, models, web app. Status: accepted.
 
 ## Context
 

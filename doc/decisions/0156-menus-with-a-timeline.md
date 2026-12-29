@@ -1,6 +1,6 @@
 # 0156: Menus with a timeline
 
-Date: 2026-12-20. Status: accepted.
+Date: 2026-12-20. Area: menus, planning, web app. Status: accepted.
 
 ## Context
 

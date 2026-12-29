@@ -1,6 +1,6 @@
 # 0077: Preferences for the week: wishes the solver keeps by points, and the answer says which are met
 
-Date: 2026-12-14. Status: accepted.
+Date: 2026-12-14. Area: planning. Status: accepted.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0060: Calendar feed
 
-Date: 2026-12-12. Status: accepted.
+Date: 2026-12-12. Area: planning. Status: accepted.
 
 ## Context
 

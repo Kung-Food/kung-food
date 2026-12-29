@@ -1,6 +1,6 @@
 # 0057: Foods an eater does not eat
 
-Date: 2026-12-11. Status: accepted.
+Date: 2026-12-11. Area: eaters. Status: accepted.
 
 ## Context
 

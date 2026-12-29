@@ -176,6 +176,20 @@ Task("Generate-Problems")
         )
     );
 
+Task("Generate-Decisions")
+    .Description("Writes the index of doc/decisions to artifacts/decisions.md. Not committed.")
+    .IsDependentOn("Restore")
+    .Does(() =>
+    {
+        Test(
+            "KungFood.Architecture.Tests",
+            "decisions",
+            new Dictionary<string, string?> { ["WRITE_DECISIONS"] = "1" },
+            "--treenode-filter /*/*/DecisionIndexRules/*"
+        );
+        Information("The index is in artifacts/decisions.md.");
+    });
+
 var downloadsFile = root.CombineWithFilePath("src/KungFood.Domain/Data/downloads.json");
 var downloads = root.Combine("artifacts/downloads");
 

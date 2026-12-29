@@ -1,6 +1,6 @@
 # 0110: Similar foods: hand-written groups let a to-buy line name a like food the pantry has
 
-Date: 2026-12-17. Status: accepted.
+Date: 2026-12-17. Area: pantry, recipes, web app. Status: accepted.
 
 ## Context
 

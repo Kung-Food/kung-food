@@ -1,6 +1,6 @@
 # 0047: The weight view shows a recipe in grams, from the API's estimate scaled in the browser, with estimates marked
 
-Date: 2026-12-10. Status: accepted.
+Date: 2026-12-10. Area: foods. Status: accepted.
 
 ## Context
 

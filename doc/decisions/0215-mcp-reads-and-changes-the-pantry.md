@@ -1,6 +1,6 @@
 # 0215: MCP tools read and change the pantry, with changes behind their own permission
 
-Date: 2026-12-27. Status: accepted.
+Date: 2026-12-27. Area: MCP, pantry, accounts. Status: accepted.
 
 ## Context
 

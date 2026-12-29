@@ -1,6 +1,6 @@
 # 0177: The shopping list by type or by dinner, with a cart
 
-Date: 2026-12-23. Status: accepted.
+Date: 2026-12-23. Area: shopping, pantry, web app. Status: accepted.
 
 ## Context
 

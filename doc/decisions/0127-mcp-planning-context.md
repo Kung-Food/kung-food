@@ -1,6 +1,6 @@
 # 0127: MCP get_planning_context
 
-Date: 2026-12-18. Status: accepted.
+Date: 2026-12-18. Area: MCP, planning. Status: accepted.
 
 ## Context
 

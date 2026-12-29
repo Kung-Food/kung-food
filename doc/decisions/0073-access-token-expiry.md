@@ -1,6 +1,6 @@
 # 0073: Access tokens can expire
 
-Date: 2026-12-14. Status: accepted.
+Date: 2026-12-14. Area: MCP. Status: accepted.
 
 ## Context
 

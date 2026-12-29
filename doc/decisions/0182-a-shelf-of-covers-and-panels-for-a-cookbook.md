@@ -1,6 +1,6 @@
 # 0182: A shelf of covers, sections named in place, and panels for a cookbook
 
-Date: 2026-12-24. Status: accepted.
+Date: 2026-12-24. Area: cookbooks, web app. Status: accepted.
 
 ## Context
 

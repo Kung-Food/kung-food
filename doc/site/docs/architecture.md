@@ -86,5 +86,5 @@ The Aspire AppHost defines and starts the whole system: Postgres, an S3 emulator
 ## Further reading
 
 - [Architecture overview](https://github.com/Kung-Food/kung-food/blob/main/doc/architecture/README.md)
-- [Architecture decision records](https://github.com/Kung-Food/kung-food/blob/main/doc/decisions/README.md)
+- [Architecture decision records](https://github.com/Kung-Food/kung-food/tree/main/doc/decisions)
 - [Original architecture plan](https://github.com/Kung-Food/kung-food/blob/main/doc/plans/01-architecture.md)

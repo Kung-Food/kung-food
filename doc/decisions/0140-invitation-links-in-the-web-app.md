@@ -1,6 +1,6 @@
 # 0140: Invitation links in the web app
 
-Date: 2026-12-19. Status: accepted.
+Date: 2026-12-19. Area: households, web app. Status: accepted.
 
 ## Context
 

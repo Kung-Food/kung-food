@@ -1,6 +1,6 @@
 # 0109: Data protection keys are kept in Postgres, sealed
 
-Date: 2026-12-18. Status: accepted. Built by issue 395.
+Date: 2026-12-18. Area: auth. Status: accepted. Built by issue 395.
 
 ## Context
 

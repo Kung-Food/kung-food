@@ -1,6 +1,6 @@
 # 0198: A household's model key is sealed in the Postgres data source
 
-Date: 2026-12-25. Status: accepted. Built by issue 601, the first slice of epic 600.
+Date: 2026-12-25. Area: models, platform. Status: accepted. Built by issue 601, the first slice of epic 600.
 
 ## Context
 

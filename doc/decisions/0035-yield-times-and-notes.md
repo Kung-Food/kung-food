@@ -1,6 +1,6 @@
 # 0035: Yield, times and notes are recipe content, and servings scale the recipe by an exact factor
 
-Date: 2026-12-09. Status: accepted.
+Date: 2026-12-09. Area: recipes. Status: accepted.
 
 ## Context
 

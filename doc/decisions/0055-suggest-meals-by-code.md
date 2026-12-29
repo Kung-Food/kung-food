@@ -1,6 +1,6 @@
 # 0055: Suggest meals by code
 
-Date: 2026-12-11. Status: accepted.
+Date: 2026-12-11. Area: planning. Status: accepted.
 
 ## Context
 

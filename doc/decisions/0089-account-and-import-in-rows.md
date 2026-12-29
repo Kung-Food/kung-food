@@ -1,6 +1,6 @@
 # 0089: The account page and import are lines and rows, not boxes
 
-Date: 2026-12-16. Status: accepted.
+Date: 2026-12-16. Area: web app, accounts, import. Status: accepted.
 
 ## Context
 

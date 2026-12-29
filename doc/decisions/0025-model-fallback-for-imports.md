@@ -1,6 +1,6 @@
 # 0025: An import may ask a model for what the page lacks, and the member confirms what it gave
 
-Date: 2026-12-09. Status: accepted.
+Date: 2026-12-09. Area: import. Status: accepted.
 
 ## Context
 

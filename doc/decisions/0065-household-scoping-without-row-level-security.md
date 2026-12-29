@@ -1,6 +1,6 @@
 # 0065: Households are kept apart in the data source and its tests, without row-level security
 
-Date: 2026-12-13. Status: accepted. Supersedes [0013](0013-row-level-security.md). Built by issue 256.
+Date: 2026-12-13. Area: households. Status: accepted. Supersedes [0013](0013-row-level-security.md). Built by issue 256.
 
 ## Context
 

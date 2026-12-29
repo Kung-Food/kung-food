@@ -1,6 +1,6 @@
 # 0201: Each Release run from main ends with a GitHub release
 
-Date: 2026-12-26. Status: accepted. Built by issue 608.
+Date: 2026-12-26. Area: platform. Status: accepted. Built by issue 608.
 
 ## Context
 

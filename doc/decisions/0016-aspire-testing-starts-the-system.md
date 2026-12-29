@@ -1,6 +1,6 @@
 # 0016: Integration and acceptance tests start the AppHost through Aspire.Hosting.Testing
 
-Date: 2026-12-07. Status: accepted. The Phase 0 check passed on 2026-12-07 (see Check results). The architecture plan stated this as a ground rule from the start; it had no ADR, and the Phase 0 check (issue 2) asked for its outcome to be recorded in one.
+Date: 2026-12-07. Area: build. Status: accepted. The Phase 0 check passed on 2026-12-07 (see Check results). The architecture plan stated this as a ground rule from the start; it had no ADR, and the Phase 0 check (issue 2) asked for its outcome to be recorded in one.
 
 ## Context
 

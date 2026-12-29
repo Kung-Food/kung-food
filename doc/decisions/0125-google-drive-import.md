@@ -1,6 +1,6 @@
 # 0125: A Google Drive file is read by the server with the member's own token, then imported as an uploaded file
 
-Date: 2026-12-18. Status: accepted.
+Date: 2026-12-18. Area: import, auth. Status: accepted.
 
 ## Context
 

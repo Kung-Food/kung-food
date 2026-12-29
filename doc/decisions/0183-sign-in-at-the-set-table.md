@@ -1,6 +1,6 @@
 # 0183: Sign in has a set table, one main button and the way used last
 
-Date: 2026-12-24. Status: accepted.
+Date: 2026-12-24. Area: accounts, web app. Status: accepted.
 
 ## Context
 

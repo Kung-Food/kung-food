@@ -1,6 +1,6 @@
 # 0090: Pantry fit on recipes: each line is on hand, to buy, a staple or unknown, and "What can I make" orders the list by fewest things to buy
 
-Date: 2026-12-16. Status: accepted.
+Date: 2026-12-16. Area: pantry, recipes, planning. Status: accepted.
 
 Added later: see [ADR 0092](0092-curated-substitutes.md): a to-buy line that something on hand can stand in for is a substitute line and is not missing.
 

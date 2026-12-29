@@ -1,6 +1,6 @@
 # 0076: The week solver: night rules, a plan check and a search over the whole week, in the Domain
 
-Date: 2026-12-14. Status: accepted.
+Date: 2026-12-14. Area: planning. Status: accepted.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0209: MCP search_recipes answers in pages, with a total and each recipe's time
 
-Date: 2026-12-27. Status: accepted.
+Date: 2026-12-27. Area: MCP, recipes. Status: accepted.
 
 ## Context
 

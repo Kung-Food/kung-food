@@ -1,6 +1,6 @@
 # 0023: One model gateway, many providers by configuration, a monthly cap per household
 
-Date: 2026-12-09. Status: accepted.
+Date: 2026-12-09. Area: models. Status: accepted.
 
 ## Context
 

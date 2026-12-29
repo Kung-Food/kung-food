@@ -1,6 +1,6 @@
 # 0153: Nutrition per serving: eight USDA nutrients per 100 g on the foods, worked out exactly from the weights a recipe's lines already have, rounded as a label rounds only when shown
 
-Date: 2026-12-20. Status: accepted.
+Date: 2026-12-20. Area: nutrition, foods, recipes, kitchen. Status: accepted.
 
 ## Context
 

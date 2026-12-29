@@ -16,7 +16,8 @@ Read only what the task needs.
 | The rules for changing a slice | `src/KungFood.Interactors/<Slice>/README.md` |
 | A project's rules | the `README.md` in that project's folder (`tests/README.md` for the test tiers) |
 | Where the app's reference data comes from | `src/KungFood.Domain/Data/README.md` |
-| Why a choice was made | `doc/decisions/README.md` (the index of decisions), then the one ADR; `doc/research/` for evidence |
+| Why a choice was made | `doc/decisions/README.md` (how to find and add a decision), then the one ADR; `doc/research/` for evidence |
+| How to resolve a merge conflict in a generated file | `doc/merge-conflicts.md` |
 | What a term means | `doc/GLOSSARY.md` |
 | The public explanation of the project (pitch, guides) | `doc/site/README.md`, then the page in `doc/site/docs` |
 | Which project references which | `doc/architecture/projects.md` |
@@ -75,6 +76,7 @@ From the repository root. Every check is a target in `build/build.cs`, run throu
 ./build.ps1 Docs-Build         # typecheck and build the documentation site in doc/site; broken links fail it
 ./build.ps1 Docs-Serve         # the documentation site's dev server
 ./build.ps1 Generate-Problems  # rewrite doc/problems.md from src/KungFood.Web/Problems/Problems.cs after a problem changes
+./build.ps1 Generate-Decisions # write the index of doc/decisions, by area and with each status, to artifacts/decisions.md (not committed)
 ./build.ps1 Download-Data      # fetch the external downloads in src/KungFood.Domain/Data/downloads.json into artifacts/downloads (hash-checked, skipped when present)
 ./build.ps1 Generate-FoodData  # Download-Data, then rewrite food-weights.json and food-nutrients.json from the USDA SR Legacy files
 ./build.ps1 Generate-Config    # rewrite doc/site/docs/configuration/reference.md from the settings classes and the AppHost after a setting changes

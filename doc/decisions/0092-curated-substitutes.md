@@ -1,6 +1,6 @@
 # 0092: Curated substitutes: a hand-written table says what in the pantry can stand in for a food to buy
 
-Date: 2026-12-16. Status: accepted.
+Date: 2026-12-16. Area: pantry, recipes, web app. Status: accepted.
 
 ## Context
 

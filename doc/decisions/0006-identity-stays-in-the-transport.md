@@ -1,6 +1,6 @@
 # 0006: ASP.NET Core Identity stays in the transport
 
-Date: 2026-12-07. Status: accepted. Decided by the owner.
+Date: 2026-12-07. Area: auth. Status: accepted. Decided by the owner.
 
 ## Context
 

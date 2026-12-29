@@ -1,6 +1,6 @@
 # 0086: The recipe page puts the ingredients first, and the editor is one line for each thing
 
-Date: 2026-12-15. Status: accepted.
+Date: 2026-12-15. Area: web app, recipes. Status: accepted.
 
 ## Context
 
