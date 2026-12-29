@@ -48,6 +48,7 @@ string[] webChecks =
     "check:icons",
     "check:pwa",
     "check:api",
+    "check:features",
     "test",
 ];
 
