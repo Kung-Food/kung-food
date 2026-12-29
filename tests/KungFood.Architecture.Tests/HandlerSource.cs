@@ -12,6 +12,10 @@ internal static class HandlerSource
         @"\[WolverineHandler\]|\bIWolverineHandler\b|\b(?:Handle|HandleAsync|Consume|ConsumeAsync)\s*\(\s*(?:\[[^\]]*\]\s*)?[\w.<>?,\[\]]+\s+\w+"
     );
 
+    private static readonly Regex HandledMessage = new(@"\bHandle\s*\(\s*(\w+)\s+\w+\s*[,)]");
+
+    private static readonly Regex HandlerClassCall = new(@"\b([A-Z]\w*Handlers)\.[A-Z]");
+
     /// <summary>Reads every hand-written file that declares a handler.</summary>
     public static IReadOnlyList<SourceFile> FindHandlerFiles() =>
         [
@@ -31,4 +35,12 @@ internal static class HandlerSource
 
     public static bool CarriesWolverineHandler(string source) =>
         source.Contains("[WolverineHandler]", StringComparison.Ordinal);
+
+    /// <summary>Lists the message type of each <c>Handle</c> method that source declares.</summary>
+    public static IReadOnlyList<string> ListHandledMessages(string source) =>
+        [.. HandledMessage.Matches(source).Select(match => match.Groups[1].Value)];
+
+    /// <summary>Lists the handler classes that source calls a member of.</summary>
+    public static IReadOnlyList<string> ListHandlerClassCalls(string source) =>
+        [.. HandlerClassCall.Matches(source).Select(match => match.Groups[1].Value)];
 }

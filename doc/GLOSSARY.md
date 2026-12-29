@@ -186,7 +186,7 @@ The words this project uses, each with one meaning. Plans and code use these nam
 | Blurhash | A short text that stands for a blurred copy of a picture, painted before the photo arrives ([ADR 0033](decisions/0033-recipe-photos.md)). |
 | Variant | A resized copy of a photo in AVIF or WebP; the original is always kept ([ADR 0033](decisions/0033-recipe-photos.md)). |
 | Contract test | One test class in `KungFood.Testing` that states what every implementation of a port does. |
-| Interactor | A Wolverine handler, one `<Slice>Handlers` class per slice ([ADR 0001](decisions/0001-wolverine-for-messaging.md)). |
+| Interactor | A Wolverine handler. A slice's handlers are in one `<Area>Handlers` class for each of its jobs ([ADR 0001](decisions/0001-wolverine-for-messaging.md), [ADR 0221](decisions/0221-handler-classes-by-job.md)). |
 | Slice | One area of use cases: its commands and queries, and its handlers. |
 | Transport | A way in to the core (HTTP API, MCP tool, background job). It maps a request to a command and contains no logic. |
 
