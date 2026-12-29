@@ -23,7 +23,7 @@ flowchart LR
 
     subgraph Core["Core"]
         direction TB
-        INT["Interactors, one handler class per slice:<br/>AccessTokens, Accounts, Archives, Calendar,<br/>CookLog, CookbookSharing, Cookbooks, Eaters, Export,<br/>Foods, Households, Imports, Invitations, Models,<br/>Planning, RecipePhotos, Recipes, Shopping"]
+        INT["Interactors, the handlers of each slice:<br/>AccessTokens, Accounts, Archives, Calendar,<br/>CookLog, CookbookSharing, Cookbooks, Eaters, Export,<br/>Foods, Households, Imports, Invitations, Models,<br/>Planning, RecipePhotos, Recipes, Shopping"]
         APP["Application<br/>commands, queries, refusals"]
         DOM["Domain<br/>aggregates and pure rules"]
         KIT["Kitchen<br/>quantities, scaling, rounding,<br/>line parsing, food weights"]
@@ -67,7 +67,7 @@ flowchart LR
 1. Dependencies point inward: Domain ← Application and Repositories ← Interactors ← Web. The core references no data source, and a data source references only Domain, Kitchen and Repositories. `DependencyRules` in `tests/KungFood.Architecture.Tests` is the allow-list.
 2. A request flows: controller or MCP tool, `IMessageBus`, a `Handle` in `KungFood.Interactors`, a port in `KungFood.Repositories`, its adapter in `src/DataSources`.
 3. Transports hold no logic: map, send through the bus, map back.
-4. A slice has one `[WolverineHandler]` class, `<Slice>Handlers`, with one `Handle` per message. Its messages are in `KungFood.Application/<Slice>/`.
+4. A slice has a `[WolverineHandler]` class for each of its jobs, `<Area>Handlers`, with one `Handle` per message; a small slice has one. Its messages are in `KungFood.Application/<Slice>/`.
 5. Handlers reach the outside world only through ports. Time comes from an injected `TimeProvider`.
 6. One library per data source type, `src/DataSources/KungFood.DataSources.<Type>`, with `internal sealed` adapters and one `AddKungFood<Type>` method. Only `Program.cs` in Web names a data source.
 7. Domain and Kitchen do no IO. A decision that can be a pure rule lives there, not in a handler.

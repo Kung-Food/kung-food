@@ -1,6 +1,6 @@
-# 0221: One file per roadmap item
+# 0658: One file per roadmap item
 
-Status: accepted, 2026-12-29
+Date: 2026-12-29. Area: docs, build. Status: accepted.
 
 ## Context
 

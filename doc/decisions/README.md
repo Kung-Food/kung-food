@@ -8,7 +8,7 @@ A test fails when a file has no row or a row has no file.
 | [0001](0001-wolverine-for-messaging.md) | Wolverine for command dispatch and background jobs | messaging | accepted |
 | [0002](0002-managed-image-processing.md) | Meziantou.Framework.Imaging for image processing | images | accepted |
 | [0003](0003-vue-frontend.md) | Vue for the frontend | web app | accepted |
-| [0004](0004-ports-and-adapters-layout.md) | Ports in their own library, one library per data source | layout | accepted |
+| [0004](0004-ports-and-adapters-layout.md) | Ports in their own library, one library per data source | layout | accepted; one handler class per slice is superseded by [0221](0221-handler-classes-by-job.md) |
 | [0005](0005-controllers-openapi-scalar.md) | Controllers, OpenAPI and Scalar for the HTTP API | HTTP API | accepted |
 | [0006](0006-identity-stays-in-the-transport.md) | ASP.NET Core Identity stays in the transport | auth | accepted |
 | [0007](0007-household-scoping.md) | Household scoping carried by message and port, checked by tests | households | accepted |
@@ -225,4 +225,5 @@ A test fails when a file has no row or a row has no file.
 | [0218](0218-the-browser-remembers-the-recipe-lists-order.md) | The browser remembers the order last chosen for the recipe list; an order in the address wins, and a new search is by best match | recipes, web | accepted |
 | [0219](0219-a-member-chooses-the-start-page.md) | A member chooses Tonight, Recipes or Shopping as the page the app opens on; it is saved on the account, and Tonight moved to `/tonight` | accounts, web | accepted |
 | [0220](0220-a-public-link-for-one-recipe.md) | A public link for one recipe: `/r/<token>` opens the recipe page of a public cookbook with no cookbook | recipes, sharing, web | accepted |
-| [0221](0221-one-file-per-roadmap-item.md) | One file per roadmap item, one fact per line; the index has a state a test derives from the lists | docs, build | accepted |
+| [0221](0221-handler-classes-by-job.md) | A slice has a handler class for each of its jobs, and no code calls a handler class by name | layout | accepted |
+| [0658](0658-one-file-per-roadmap-item.md) | One file per roadmap item, one fact per line; the index has a state a test derives from the lists | docs, build | accepted |

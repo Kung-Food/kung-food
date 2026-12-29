@@ -231,7 +231,7 @@ internal sealed class ArchiveRestorer(
 
         var bytes = await ArchiveEntryReader.ReadAsync(photo, budget, cancellationToken);
         var command = new AddRecipePhoto(caller, read.Recipe.Id, bytes);
-        var (added, outgoing) = await RecipePhotosHandlers.AddAsync(
+        var (added, outgoing) = await RecipePhotoStoring.AddAsync(
             command,
             recipes,
             photos,
