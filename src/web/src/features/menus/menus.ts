@@ -3,7 +3,7 @@ import { formatScaleText } from '@/features/cookLog/cookLog'
 import { formatDayInWords, formatShortDayMonth } from '@/shared/weekDates'
 import { toRecipeYield } from '@/features/recipe/recipeFromApi'
 import { parseScale } from '@/features/recipe/recipeModel'
-import { computeServings } from '@/features/recipe/servings'
+import { computeServings } from '@/features/recipe/scale/servings'
 import { formatYield, type Rational } from '@/kitchen'
 import { formatClockTime, readDay } from './menuTimes'
 

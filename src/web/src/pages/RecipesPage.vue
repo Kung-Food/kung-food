@@ -10,12 +10,12 @@ import { formatScaleText } from '@/features/cookLog/cookLog'
 import { getFailureMessage, loadCookLog, refreshSummary } from '@/features/cookLog/cookLogSource'
 import { formatFitStatus, formatFitWords, formatUseSoonStatus, formatUseSoonWords } from '@/features/pantry/pantryFit'
 import { useRecipeFits } from '@/features/pantry/useRecipeFits'
-import { keepOrder, readKeptOrder } from '@/features/recipe/keptOrder'
-import { formatListStatus, formatRecipeCount } from '@/features/recipe/listStatus'
+import { keepOrder, readKeptOrder } from '@/features/recipe/list/keptOrder'
+import { formatListStatus, formatRecipeCount } from '@/features/recipe/list/listStatus'
 import { formatPhoneLine } from '@/features/cookbookActivity/cookbookActivityText'
 import { useCookbookActivity } from '@/features/cookbookActivity/useCookbookActivity'
-import RecipeCard from '@/features/recipe/RecipeCard.vue'
-import RecipeFilterSheet from '@/features/recipe/RecipeFilterSheet.vue'
+import RecipeCard from '@/features/recipe/list/RecipeCard.vue'
+import RecipeFilterSheet from '@/features/recipe/list/RecipeFilterSheet.vue'
 import {
   buildFilterQuery,
   countByCookbook,
@@ -26,13 +26,13 @@ import {
   noFilters,
   parseFiltersFromAddress,
   type RecipeFilters,
-} from '@/features/recipe/recipeFilters'
-import { bestMatchLabel, findServerSort, orderGroups, orderLabels, parseOrderFromAddress, sortRecipes, type ListOrder } from '@/features/recipe/recipeOrder'
-import { TAG_FILTER_MAX, countTags, renameTagIn, buildTagKey, type TagCount } from '@/features/recipe/tags'
-import { useCookbooksAndTagsStore } from '@/features/recipe/useCookbooksAndTagsStore'
+} from '@/features/recipe/list/recipeFilters'
+import { bestMatchLabel, findServerSort, orderGroups, orderLabels, parseOrderFromAddress, sortRecipes, type ListOrder } from '@/features/recipe/list/recipeOrder'
+import { TAG_FILTER_MAX, countTags, renameTagIn, buildTagKey, type TagCount } from '@/features/recipe/tags/tags'
+import { useCookbooksAndTagsStore } from '@/features/recipe/tags/useCookbooksAndTagsStore'
 import { useRecipeList } from '@/features/recipe/useRecipes'
-import { useRecipeSearch } from '@/features/recipe/useRecipeSearch'
-import { isAwaitingVerdict, listPeople } from '@/features/recipe/verdicts'
+import { useRecipeSearch } from '@/features/recipe/list/useRecipeSearch'
+import { isAwaitingVerdict, listPeople } from '@/features/recipe/verdicts/verdicts'
 import { useErrorToast } from '@/ui/useErrorToast'
 import { useMediaQuery } from '@/ui/useMediaQuery'
 import AppAlert from '@/ui/AppAlert.vue'

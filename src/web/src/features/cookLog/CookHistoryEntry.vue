@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import type { CookLogEntryDetail } from '@/api'
 import type { RecipeYield } from '@/features/recipe/recipeModel'
-import { verdictMarks } from '@/features/recipe/verdictMarks'
+import { verdictMarks } from '@/features/recipe/verdicts/verdictMarks'
 import { getTodayDate } from '@/shared/weekDates'
 import AppAvatar from '@/ui/AppAvatar.vue'
 import AppIcon from '@/ui/AppIcon.vue'

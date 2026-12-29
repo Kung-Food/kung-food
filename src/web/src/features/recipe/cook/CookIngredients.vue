@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import AppCheckbox from '@/ui/AppCheckbox.vue'
 import AppInfo from '@/ui/AppInfo.vue'
-import IngredientAmount from '../IngredientAmount.vue'
+import IngredientAmount from '../view/IngredientAmount.vue'
 import { describeShownIngredient, formatIngredientLabel, weightNote, type Ingredient, type IngredientGroup, type UnitView, type WeightUnit } from '../recipeModel'
 import type { Rational } from '@/kitchen'
 

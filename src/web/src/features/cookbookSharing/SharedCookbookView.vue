@@ -13,7 +13,7 @@ import { isFocusLost, useRecipePanelOfCookbook } from '@/features/cookbook/useRe
 import { getTodayDate } from '@/shared/weekDates'
 import { useHouseholdStore } from '@/features/household/useHouseholdStore'
 import type { Delta } from '@/features/recipe/editor/moves'
-import RecipeCard from '@/features/recipe/RecipeCard.vue'
+import RecipeCard from '@/features/recipe/list/RecipeCard.vue'
 import { toFailure } from '@/shared/failure'
 import AppButton from '@/ui/AppButton.vue'
 import AppDialog from '@/ui/AppDialog.vue'

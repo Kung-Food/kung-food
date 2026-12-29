@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { CookLogSummaryDetail } from '@/api'
-import LastCookNote from '../LastCookNote.vue'
+import LastCookNote from '../view/LastCookNote.vue'
 import RecipePicture from '../photo/RecipePicture.vue'
 import type { Recipe } from '../recipeModel'
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { CookLogVerdictKind } from '@/api'
-import { verdictMarks } from '@/features/recipe/verdictMarks'
+import { verdictMarks } from '@/features/recipe/verdicts/verdictMarks'
 import AppIcon from '@/ui/AppIcon.vue'
 import { verdictOptions } from './cookLog'
 

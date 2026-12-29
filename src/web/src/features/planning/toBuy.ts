@@ -1,7 +1,7 @@
 import type { Fraction, RecipeLineFitDetail, RecipePantryFitDetail } from '@/api'
 import { formatScaleText } from '@/features/cookLog/cookLog'
 import { formatIngredientAmount, parseScale, type Ingredient, type Recipe } from '@/features/recipe/recipeModel'
-import { getLastUnits } from '@/features/recipe/useRecipeViewSettings'
+import { getLastUnits } from '@/features/recipe/view/useRecipeViewSettings'
 
 export interface ToBuy {
   rows: { id: string; name: string; amount: string }[]

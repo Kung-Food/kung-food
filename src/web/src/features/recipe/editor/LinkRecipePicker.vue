@@ -4,7 +4,7 @@ import AppButton from '@/ui/AppButton.vue'
 import AppLongRows from '@/ui/AppLongRows.vue'
 import AppSearchField from '@/ui/AppSearchField.vue'
 import { useRecipeList } from '../useRecipes'
-import { useRecipeSearch } from '../useRecipeSearch'
+import { useRecipeSearch } from '../list/useRecipeSearch'
 import type { SubRecipe } from './recipeEditor'
 
 const props = defineProps<{ excludeId?: string }>()

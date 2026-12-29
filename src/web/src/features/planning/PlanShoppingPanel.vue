@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import type { PlannedMealDetail, ShoppingListDetail, WeekAddedToShoppingListDetail, WeekPlanDetail } from '@/api'
 import type { FitFacts } from '@/features/pantry/pantryFit'
-import { formatFactor } from '@/features/recipe/servings'
+import { formatFactor } from '@/features/recipe/scale/servings'
 import ShoppingAmount from '@/features/shopping/ShoppingAmount.vue'
 import { formatShownAmount, listRecipes } from '@/features/shopping/shoppingAmount'
 import { groupByType } from '@/features/shopping/shoppingTypes'

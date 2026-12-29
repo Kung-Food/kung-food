@@ -31,7 +31,7 @@ import { formatAddsWords, formatPutOnWords } from '@/features/planning/weekShopp
 import { addDays, formatDayInWords, formatWeekdayNumber, isDate, isMonday, getTodayDate, getMonday, listWeekDays, formatWeekInWords } from '@/shared/weekDates'
 import { loadRecipe } from '@/features/recipe/recipeSource'
 import { useRecipeList } from '@/features/recipe/useRecipes'
-import { chooseToneAfter, listPeople } from '@/features/recipe/verdicts'
+import { chooseToneAfter, listPeople } from '@/features/recipe/verdicts/verdicts'
 import { useShoppingList } from '@/features/shopping/useShoppingList'
 import AppIcon from '@/ui/AppIcon.vue'
 import AppAlert from '@/ui/AppAlert.vue'

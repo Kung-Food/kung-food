@@ -2,7 +2,7 @@ import type { CookLogVerdictKind, Fraction } from '@/api'
 import { createRational, equals, formatYield, ratioToString, scaleYield } from '@/kitchen'
 import { parseScale, type RecipeYield } from '@/features/recipe/recipeModel'
 import { formatDateInWords } from '@/shared/dateWords'
-import { computeServings, formatFactor, getServingsUnit } from '@/features/recipe/servings'
+import { computeServings, formatFactor, getServingsUnit } from '@/features/recipe/scale/servings'
 
 export const NOTE_MAX_LENGTH = 1000
 export const VERDICT_NOTE_MAX_LENGTH = 200

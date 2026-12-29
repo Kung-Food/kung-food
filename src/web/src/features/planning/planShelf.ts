@@ -1,6 +1,6 @@
 import type { RecipeListItem } from '@/api'
 import { countToBuy, type FitFacts } from '@/features/pantry/pantryFit'
-import { hasEverything, type Fits } from '@/features/recipe/recipeFilters'
+import { hasEverything, type Fits } from '@/features/recipe/list/recipeFilters'
 
 export type ShelfChip = 'all' | 'have' | 'quick'
 

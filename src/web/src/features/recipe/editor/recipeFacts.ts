@@ -1,7 +1,7 @@
 import type { ImportDraftDetail, NewRecipe, RecipeDetail, YieldDetail } from '@/api'
 import { formatMinutes } from '@/shared/formatMinutes'
 import { formatMakes, readMakes, readTime } from './factText'
-import { TAGS_MAX, TAG_MAX_LENGTH, buildTagKey } from '../tags'
+import { TAGS_MAX, TAG_MAX_LENGTH, buildTagKey } from '../tags/tags'
 
 export const NOTES_MAX = 20
 export const NOTE_MAX_LENGTH = 2000

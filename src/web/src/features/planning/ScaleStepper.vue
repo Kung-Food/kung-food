@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import type { Fraction } from '@/api'
 import { formatScaleText } from '@/features/cookLog/cookLog'
 import { parseScale } from '@/features/recipe/recipeModel'
-import { formatFactor } from '@/features/recipe/servings'
+import { formatFactor } from '@/features/recipe/scale/servings'
 import AppIconButton from '@/ui/AppIconButton.vue'
 import { stepScale } from './scaleSteps'
 

@@ -3,7 +3,7 @@ import { ApiProblem } from '@/api'
 import { useAppToast } from '@/ui/useAppToast'
 import { loadRecipe, loadVersionChanges, loadVersions, restoreVersion } from '../recipeSource'
 import { type Failure, toFailure } from '@/shared/failure'
-import { useRecipeViewSettings } from '../useRecipeViewSettings'
+import { useRecipeViewSettings } from '../view/useRecipeViewSettings'
 import { describeChanges } from './changeSentences'
 
 export interface HistoryEntry {

@@ -20,12 +20,12 @@ import {
 import { useHouseholdStore } from '@/features/household/useHouseholdStore'
 import { changeOffline, getOfflineEpoch, readOffline, readOfflineWithPrefix, removeOffline, writeOffline } from '@/features/offline/offlineStore'
 import { loadFreshOrSaved, mayUseSavedCopy } from '@/shared/savedCopy'
-import { searchKept } from './keptSearch'
-import { compareByTitle, type ListOrder } from './recipeOrder'
+import { searchKept } from './list/keptSearch'
+import { compareByTitle, type ListOrder } from './list/recipeOrder'
 import { announceRecipesChanged } from './recipesChange'
-import { countTags, renameTagIn, buildTagKey, type TagCount } from './tags'
+import { countTags, renameTagIn, buildTagKey, type TagCount } from './tags/tags'
 import { recipeFromApi } from './recipeFromApi'
-import { listTimeFacts } from './servings'
+import { listTimeFacts } from './scale/servings'
 
 export async function loadRecipeList() {
   const householdId = await useHouseholdStore().resolve()

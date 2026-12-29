@@ -2,10 +2,10 @@
 import { computed, ref } from 'vue'
 import AppIconButton from '@/ui/AppIconButton.vue'
 import AppSegmentedControl from '@/ui/AppSegmentedControl.vue'
-import RecipeScale from '../RecipeScale.vue'
+import RecipeScale from '../scale/RecipeScale.vue'
 import { amountViews, type Recipe, type UnitView, type WeightUnit } from '../recipeModel'
-import { describeCookScale, getServingsLabel, stepServings } from '../servings'
-import { useScaling } from '../useScaling'
+import { describeCookScale, getServingsLabel, stepServings } from '../scale/servings'
+import { useScaling } from '../scale/useScaling'
 
 const props = defineProps<{ recipe: Recipe }>()
 const scale = defineModel<string>('scale', { required: true })
