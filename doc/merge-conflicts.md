@@ -58,4 +58,9 @@ Take `main`'s, run the target, add the file.
 
 ## The decision index
 
-The index is not committed any more ([ADR 0655](decisions/0655-built-index-and-regenerated-files.md)). A branch that added a row to `doc/decisions/README.md` takes `main`'s file, puts the row's area in the third line of its ADR, and names the ADR by its issue's number ([how](decisions/README.md#add-one)).
+The index is not committed any more ([ADR 0655](decisions/0655-built-index-and-regenerated-files.md)). For a branch that added or changed rows in `doc/decisions/README.md`:
+
+1. Before taking `main`'s file, list your rows: `git diff origin/main...HEAD -- doc/decisions/README.md`.
+2. Put the area and status of each into the third line of its ADR. An old ADR that yours partly replaces often has that only in its row, and no test notices when it is lost.
+3. Name your ADR by its issue's number ([how](decisions/README.md#add-one)).
+4. Take `main`'s file: `git checkout --theirs -- doc/decisions/README.md`.

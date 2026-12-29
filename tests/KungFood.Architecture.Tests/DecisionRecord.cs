@@ -21,11 +21,11 @@ internal sealed partial record DecisionRecord(
     private static partial Regex MatchHeading();
 
     [GeneratedRegex(
-        @"^Date: (?<date>\d{4}-\d{2}-\d{2})\. Area: (?<area>[^\s.,][^.]*)\. Status: (?<status>((accepted|proposed)(?=[;.])|(partly )?superseded by \[).*?)\.(?=\s|$)"
+        @"^(?!.*superseded by (?!\[[^\]]+\]\(\d{4}[a-z]?-[^)\s/]+\.md(#[^)]*)?\)))Date: (?<date>\d{4}-\d{2}-\d{2})\. Area: (?<area>[^\s.,][^.]*)\. Status: (?<status>((accepted|proposed)(?=[;.])|(partly )?superseded by \[).*?)\.(?=\s|$)"
     )]
     private static partial Regex MatchFacts();
 
-    [GeneratedRegex(@"\]\((?<file>[^)\s#]+\.md)(#[^)]*)?\)")]
+    [GeneratedRegex(@"\]\((?<file>[^)\s#/]+\.md)(#[^)]*)?\)")]
     private static partial Regex MatchLinkedFile();
 
     /// <summary>Lists every Markdown file of doc/decisions except its README, by name.</summary>

@@ -25,6 +25,16 @@ public class DecisionIndexRules
         "Date: 2026-12-29. Area: a. Status: superseded by [0700](0700-b.md).",
         true
     )]
+    [Arguments(
+        "# 0655: A title",
+        "Date: 2026-12-29. Area: a. Status: superseded by [0700](0700-b).",
+        false
+    )]
+    [Arguments(
+        "# 0655: A title",
+        "Date: 2026-12-29. Area: a. Status: accepted; its undo is superseded by 0700.",
+        false
+    )]
     [Arguments("# 0656: A title", "Date: 2026-12-29. Area: build. Status: accepted.", false)]
     [Arguments("# A title", "Date: 2026-12-29. Area: build. Status: accepted.", false)]
     public async Task The_reader_accepts_only_the_agreed_form(
@@ -43,7 +53,7 @@ public class DecisionIndexRules
     {
         var record = DecisionRecord.Parse(
             "0655b-a-title.md",
-            "# 0655b: A title\n\nDate: 2026-12-29. Area: import. Status: accepted; its reading of robots.txt is superseded by [0162](0162-x.md). See [0163](0163-y.md#why).\n"
+            "# 0655b: A title\n\nDate: 2026-12-29. Area: import. Status: accepted; its reading of robots.txt is superseded by [0162](0162-x.md). See [0163](0163-y.md#why) and [a plan](../plans/z.md).\n"
         );
 
         await Assert
@@ -107,7 +117,10 @@ public class DecisionIndexRules
             )
             .Select(record => record.File);
 
-        await Assert.That(broken).IsEmpty();
+        await Assert
+            .That(broken)
+            .IsEmpty()
+            .Because("the third line of each links to a record that is not in doc/decisions.");
     }
 
     [Test]
