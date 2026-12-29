@@ -3,7 +3,7 @@ import type { WeekPlanDetail } from '@/api'
 import { useLiveStore } from '@/features/live/useLiveStore'
 import { useShoppingList } from '@/features/shopping/useShoppingList'
 import { previewShopping, type ShoppingPreview } from './planningSource'
-import { addDays } from './weekDates'
+import { addDays } from '@/shared/weekDates'
 import { listMealsToPutOn } from './weekShopping'
 
 interface PageState {

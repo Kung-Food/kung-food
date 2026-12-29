@@ -1,6 +1,6 @@
 import { computed, onScopeDispose, ref, shallowRef } from 'vue'
 import { ApiProblem, type ImportDetail } from '@/api'
-import { type Failure, toFailure } from '@/features/recipe/recipeSource'
+import { type Failure, toFailure } from '@/shared/failure'
 import { loadImport } from './importSource'
 
 export const pollIntervalMs = 1500

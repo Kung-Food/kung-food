@@ -2,8 +2,8 @@
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { parseCookbookIdFromAddress } from '@/features/cookbook/cookbookFilter'
-import { ENTRIES_SHOWN, formatEntryName, sortByMostUsed, pickTopEntries } from '@/features/recipe/sideBarEntries'
-import { useCookbooksAndTagsStore } from '@/features/recipe/useCookbooksAndTagsStore'
+import { ENTRIES_SHOWN, formatEntryName, sortByMostUsed, pickTopEntries } from '@/features/recipe/tags/sideBarEntries'
+import { useCookbooksAndTagsStore } from '@/features/recipe/tags/useCookbooksAndTagsStore'
 
 const groups = useCookbooksAndTagsStore()
 const route = useRoute()

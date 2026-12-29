@@ -1,9 +1,9 @@
 import { onBeforeUnmount, shallowRef, watch, type Ref } from 'vue'
 import type { PlannedMealDetail, RecipePhotoDetail } from '@/api'
-import { useOnline } from '@/features/export/useOnline'
+import { useOnline } from '@/shared/useOnline'
 import { onHouseholdChanged } from '@/features/household/householdChange'
 import { readWeek } from '@/features/planning/planningSource'
-import { addDays, getMonday } from '@/features/planning/weekDates'
+import { addDays, getMonday } from '@/shared/weekDates'
 import { loadRecipeList } from '@/features/recipe/recipeSource'
 import { useToday } from '@/features/tonight/useToday'
 

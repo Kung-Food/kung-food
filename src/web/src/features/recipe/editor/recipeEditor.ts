@@ -10,7 +10,7 @@ import { joinGroupAbove, moveGroup, moveItem, stepGroup, stepItem, type Delta, t
 import { readPastedBlock } from './pastedBlock'
 import { toAmount, formatAmount, fromFraction, readAmountText, toFraction } from './quantityText'
 import { placeNameInStep } from './stepWords'
-import { addNotice, addTags, buildTagKey } from '../tags'
+import { addNotice, addTags, buildTagKey } from '../tags/tags'
 import { createBlankFacts, checkFacts, buildFactsBody, toFactsFromRecipe, listFilledNotes, createNoteKey, type FactsDraft, type NoteDraft } from './recipeFacts'
 
 export interface Chips {

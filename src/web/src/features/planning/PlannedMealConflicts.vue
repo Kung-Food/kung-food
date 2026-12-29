@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { RecipeFoodConflictDetail } from '@/api'
-import { buildFoodConflictNotices } from '@/features/recipe/foodConflictNotices'
+import { buildFoodConflictNotices } from '@/features/recipe/view/foodConflictNotices'
 import AppIcon from '@/ui/AppIcon.vue'
 
 const props = defineProps<{ name: string; conflicts: readonly RecipeFoodConflictDetail[] | undefined }>()

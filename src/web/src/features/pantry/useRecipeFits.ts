@@ -1,7 +1,7 @@
 import { onScopeDispose, ref, shallowRef, watch, type Ref } from 'vue'
-import { useOnline } from '@/features/export/useOnline'
+import { useOnline } from '@/shared/useOnline'
 import { onHouseholdChanged } from '@/features/household/householdChange'
-import { toFailure } from '@/features/recipe/recipeSource'
+import { toFailure } from '@/shared/failure'
 import type { FitFacts } from './pantryFit'
 import { loadRecipeFits } from './pantrySource'
 

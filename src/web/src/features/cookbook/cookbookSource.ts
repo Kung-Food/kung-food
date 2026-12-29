@@ -26,7 +26,8 @@ import {
 } from '@/api'
 import { limitRequestTime } from '@/api/limitRequestTime'
 import { useHouseholdStore } from '@/features/household/useHouseholdStore'
-import { type Failure, refreshKeptRecipes } from '@/features/recipe/recipeSource'
+import { refreshKeptRecipes } from '@/features/recipe/recipeSource'
+import type { Failure } from '@/shared/failure'
 import { announceRecipesChanged } from '@/features/recipe/recipesChange'
 import type { SectionIds } from './cookbookLayout'
 

@@ -2,7 +2,7 @@ import { ref, type Ref } from 'vue'
 import type { NewPlannedMeal, ProposalLockRequest, ProposalPreferenceRequest, ProposalNightRequest, ProposalPantryFirst, ProposalPickRequest, WeekAddedToShoppingListDetail, WeekPlanDetail } from '@/api'
 import { findAddedMeal } from './mealSwaps'
 import * as source from './planningSource'
-import { getMonday } from './weekDates'
+import { getMonday } from '@/shared/weekDates'
 
 /** One week's plan as the page shows it. Every change answers with the whole week, which replaces what is held. */
 export function usePlanWeek(monday: Ref<string>) {

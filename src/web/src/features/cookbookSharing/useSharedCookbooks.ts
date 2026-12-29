@@ -1,6 +1,6 @@
 import { ref, shallowRef } from 'vue'
 import type { RecipeDetail } from '@/api'
-import { type Failure, toFailure } from '@/features/recipe/recipeSource'
+import { type Failure, toFailure } from '@/shared/failure'
 import type { Recipe } from '@/features/recipe/recipeModel'
 import {
   type SharedCookbookContents,

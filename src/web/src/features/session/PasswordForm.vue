@@ -2,7 +2,7 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 import { ApiProblem } from '@/api'
 import PanelFoot from '@/features/account/PanelFoot.vue'
-import { toFailure } from '@/features/recipe/recipeSource'
+import { toFailure } from '@/shared/failure'
 import AppButton from '@/ui/AppButton.vue'
 import AppField from '@/ui/AppField.vue'
 import { useAppToast } from '@/ui/useAppToast'

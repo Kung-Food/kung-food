@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { RecipeFoodConflictDetail, RecipeListItem } from '@/api'
-import VerdictMark from '@/features/recipe/VerdictMark.vue'
-import { describeVerdict } from '@/features/recipe/verdicts'
+import VerdictMark from '@/features/recipe/verdicts/VerdictMark.vue'
+import { describeVerdict } from '@/features/recipe/verdicts/verdicts'
 import AppButton from '@/ui/AppButton.vue'
 import AppIconButton from '@/ui/AppIconButton.vue'
 import MealWarnings from './MealWarnings.vue'

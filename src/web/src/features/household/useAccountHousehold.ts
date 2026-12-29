@@ -1,6 +1,6 @@
 import { reactive, ref } from 'vue'
 import type { HouseholdDetail } from '@/api'
-import { toFailure } from '@/features/recipe/recipeSource'
+import { toFailure } from '@/shared/failure'
 import { useHouseholdStore } from './useHouseholdStore'
 import { createKeyedQueue } from './createKeyedQueue'
 import { loadHouseholds, makeHouseholdOwner, renameHouseholdById, stepDownInHousehold } from './householdSource'

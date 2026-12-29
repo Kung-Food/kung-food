@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { StartPage } from '@/api'
-import { useOnline } from '@/features/export/useOnline'
+import { useOnline } from '@/shared/useOnline'
 import AppSegmentedControl from '@/ui/AppSegmentedControl.vue'
 import { useAppToast } from '@/ui/useAppToast'
 import { useSessionStore } from './useSessionStore'

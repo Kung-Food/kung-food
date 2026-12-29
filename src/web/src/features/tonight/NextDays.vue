@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import { getMealName } from '@/features/planning/plannedMeals'
-import { formatDayInWords, formatShortDay } from '@/features/planning/weekDates'
+import { formatDayInWords, formatShortDay } from '@/shared/weekDates'
 import AppIcon from '@/ui/AppIcon.vue'
 import MealPicture from '@/features/planning/MealPicture.vue'
 import MealRow from './MealRow.vue'

@@ -1,6 +1,6 @@
 import { onBeforeUnmount, shallowRef, watch } from 'vue'
 import type { Fraction, PlannedMealDetail } from '@/api'
-import { getMonday } from './weekDates'
+import { getMonday } from '@/shared/weekDates'
 
 export interface MealChanges {
   scale: Fraction

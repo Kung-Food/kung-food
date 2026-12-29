@@ -1,12 +1,8 @@
-import { toDayNumber } from '@/features/cookLog/cookLog'
+import { getWeekday, toDayNumber } from '@/shared/dateWords'
 
 export type UseByTone = 'bad' | 'caution' | 'muted'
 
-const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-
-/** The weekday of a `yyyy-MM-dd` date. */
-export const getWeekday = (date: string) => weekdays[new Date(toDayNumber(date) * 86_400_000).getUTCDay()]!
 
 function formatShortDate(date: string, today: string) {
   const [year, month, day] = date.split('-').map(Number)

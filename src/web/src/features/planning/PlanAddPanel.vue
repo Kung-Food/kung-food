@@ -2,8 +2,8 @@
 import { computed, ref, useTemplateRef, watch } from 'vue'
 import type { NewPlannedMeal, PlannedMealDetail, RecipeListItem } from '@/api'
 import type { FitFacts } from '@/features/pantry/pantryFit'
-import { formatRecipeLine } from '@/features/recipe/recipeLine'
-import { pickerSearchMaxLength, useRecipePicker } from '@/features/recipe/useRecipePicker'
+import { formatRecipeLine } from '@/features/recipe/list/recipeLine'
+import { pickerSearchMaxLength, useRecipePicker } from '@/features/recipe/list/useRecipePicker'
 import AppAlert from '@/ui/AppAlert.vue'
 import AppButton from '@/ui/AppButton.vue'
 import AppIcon from '@/ui/AppIcon.vue'
@@ -17,7 +17,7 @@ import MealPicture from './MealPicture.vue'
 import { compareByPlace, findLeftoverSources } from './plannedMeals'
 import { describeShelfFit, filterByChip, listShelfChips, sortForDinner, type ShelfChip } from './planShelf'
 import { needsConnection } from './planningSource'
-import { formatDayInWords, formatShortDay, getTodayDate } from './weekDates'
+import { formatDayInWords, formatShortDay, getTodayDate } from '@/shared/weekDates'
 
 const props = defineProps<{
   day: string

@@ -1,6 +1,6 @@
 import type { LocationQuery } from 'vue-router'
 import type { CookLogPlannedMeal } from '@/api'
-import { isDate, isMonday } from '@/features/planning/weekDates'
+import { isDate, isMonday } from '@/shared/weekDates'
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 

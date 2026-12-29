@@ -1,4 +1,4 @@
-import { formatDayWords } from '@/features/text/formatDayWords'
+import { formatDayWords } from '@/shared/formatDayWords'
 
 export const maxLength = 1000
 

@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue'
-import { toFailure } from '@/features/recipe/recipeSource'
+import { toFailure } from '@/shared/failure'
 import { discardImportOf } from './importSource'
 
 export interface DiscardTarget {

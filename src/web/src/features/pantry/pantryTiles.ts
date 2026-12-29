@@ -1,5 +1,5 @@
 import type { PantryDetail, PantryLocationDetail, PantryStockDetail } from '@/api'
-import { addDays } from '@/features/planning/weekDates'
+import { addDays } from '@/shared/weekDates'
 import { formatUseByWords, type UseByTone } from './pantryUseBy'
 
 const dueSoonDays = 7

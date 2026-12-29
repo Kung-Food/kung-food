@@ -1,6 +1,6 @@
 import type { PlannedMealDetail } from '@/api'
-import { formatWeekday } from '@/features/planning/weekDates'
-import { formatMinutes } from '@/features/recipe/servings'
+import { formatWeekday } from '@/shared/weekDates'
+import { formatMinutes } from '@/shared/formatMinutes'
 
 /** What stands under a meal's name in a row or a tile. */
 export function describeMealLines(meal: PlannedMealDetail, more = 0): string[] {

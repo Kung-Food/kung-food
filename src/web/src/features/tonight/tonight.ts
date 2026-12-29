@@ -1,9 +1,8 @@
 import type { PantryDetail, PlannedEaterDetail, PlannedMealDetail, RecipePantryFitDetail, ShoppingListDetail } from '@/api'
-import { toDayNumber } from '@/features/cookLog/cookLog'
+import { getWeekday, toDayNumber } from '@/shared/dateWords'
 import { listDueSoonStocks } from '@/features/pantry/pantryTiles'
-import { getWeekday } from '@/features/pantry/pantryUseBy'
 import { compareByPlace, isAwaitingOutcome } from '@/features/planning/plannedMeals'
-import { addDays, getMonday } from '@/features/planning/weekDates'
+import { addDays, getMonday } from '@/shared/weekDates'
 import { groupByType } from '@/features/shopping/shoppingTypes'
 
 const daysAsked = 7

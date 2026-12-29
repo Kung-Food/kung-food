@@ -2,7 +2,7 @@
 import { onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { loadNextPlanned } from './planningSource'
-import { getTodayDate, getMonday, formatPlannedDay } from './weekDates'
+import { getTodayDate, getMonday, formatPlannedDay } from '@/shared/weekDates'
 
 const props = defineProps<{ recipeId: string; offline?: boolean; refresh?: number }>()
 

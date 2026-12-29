@@ -1,6 +1,6 @@
 import { nextTick, reactive, ref } from 'vue'
 import { getFailureMessage } from '@/features/cookbook/cookbookSource'
-import { toFailure } from '@/features/recipe/recipeSource'
+import { toFailure } from '@/shared/failure'
 import { useErrorToast } from '@/ui/useErrorToast'
 import { type OpenInvitation, loadInvitations, makeInvitation, withdrawInvitation } from './invitationsSource'
 import { buildInvitationLink } from './invitationText'

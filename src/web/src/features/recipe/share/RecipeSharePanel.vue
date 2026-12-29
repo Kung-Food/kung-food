@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import PublicPageSection from '@/features/cookbookSharing/PublicPageSection.vue'
-import { useOnline } from '@/features/export/useOnline'
+import { useOnline } from '@/shared/useOnline'
 import AppButton from '@/ui/AppButton.vue'
 import AppSidePanel from '@/ui/AppSidePanel.vue'
 import { buildPublicRecipePageSource, publicRecipePageInfo, sharingNeedsConnection } from './publicRecipePage'
