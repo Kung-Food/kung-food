@@ -1,6 +1,6 @@
 # 0063: MCP week plan tools
 
-Date: 2026-12-12. Status: accepted.
+Date: 2026-12-12. Area: MCP. Status: accepted.
 
 ## Context
 

@@ -1,7 +1,7 @@
 import type { NewPlannedMeal, PlannedMealDetail, WeekPlanDetail } from '@/api'
 import { findAllowedPlaces, getMealName } from './plannedMeals'
 import * as planning from './planningSource'
-import { getMonday } from './weekDates'
+import { getMonday } from '@/shared/weekDates'
 
 /** A meal as `old` was, to add again. */
 export const copyMeal = (old: PlannedMealDetail): NewPlannedMeal => ({

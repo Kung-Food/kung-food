@@ -1,7 +1,9 @@
 import { ref, shallowRef } from 'vue'
 import type { RecipeDetail, RecipeListItem } from '@/api'
 import { recipeFromApi } from './recipeFromApi'
-import { type Failure, type LoadedCopy, toFailure, loadRecipe, loadRecipeList, recordRecipeView } from './recipeSource'
+import { loadRecipe, loadRecipeList, recordRecipeView } from './recipeSource'
+import { type Failure, toFailure } from '@/shared/failure'
+import type { LoadedCopy } from '@/shared/savedCopy'
 import type { Recipe } from './recipeModel'
 
 function useLoaded<T, R>(load: () => Promise<LoadedCopy<T>>, map: (data: T) => R) {

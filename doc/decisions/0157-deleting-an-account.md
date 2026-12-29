@@ -1,6 +1,6 @@
 # 0157: Deleting an account: one transaction settles each household it belonged to, ends its OAuth grants and deletes the row, and what it made stays with the households that carry on
 
-Date: 2026-12-20. Status: accepted.
+Date: 2026-12-20. Area: admin, accounts, households. Status: accepted.
 
 ## Context
 

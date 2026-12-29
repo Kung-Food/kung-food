@@ -1,6 +1,6 @@
 # 0162: An import ignores robots.txt and reads a caption from the page's description
 
-Date: 2026-12-21. Status: accepted.
+Date: 2026-12-21. Area: import. Status: accepted.
 
 ## Context
 

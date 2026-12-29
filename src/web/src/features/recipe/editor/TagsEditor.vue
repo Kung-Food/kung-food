@@ -2,7 +2,7 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import AppTagInput from '@/ui/AppTagInput.vue'
 import { loadRecipeTags } from '../recipeSource'
-import { SUGGESTIONS_MAX, suggestTags, type TagCount } from '../tags'
+import { SUGGESTIONS_MAX, suggestTags, type TagCount } from '../tags/tags'
 import type { RecipeEditor } from './recipeEditor'
 import { useEditorMoves } from './useEditorMoves'
 

@@ -5,7 +5,7 @@ import AppButton from '@/ui/AppButton.vue'
 import AppDialog from '@/ui/AppDialog.vue'
 import AppSelect from '@/ui/AppSelect.vue'
 import { findAllowedPlaces, compareByPlace, getMealName } from './plannedMeals'
-import { formatDayInWords, listWeekDays } from './weekDates'
+import { formatDayInWords, listWeekDays } from '@/shared/weekDates'
 
 const props = defineProps<{
   meal: PlannedMealDetail

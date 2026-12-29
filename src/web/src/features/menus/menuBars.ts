@@ -1,5 +1,5 @@
 import type { MenuDetail } from '@/api'
-import { formatShortDay } from '@/features/planning/weekDates'
+import { formatShortDay } from '@/shared/weekDates'
 import { countStampMinutes, formatClockTime, formatHourLabel, formatStampTime, readDay, writeStamp } from './menuTimes'
 
 /** The least room between the middles of two hour labels, and between the last one and the serving line, in pixels. */

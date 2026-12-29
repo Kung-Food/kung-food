@@ -1,6 +1,6 @@
 # 0207: Recently viewed is kept per person, on the account
 
-Date: 2026-12-26. Status: accepted. Built by issue 622.
+Date: 2026-12-26. Area: recipes, web app, data. Status: accepted. Built by issue 622.
 
 ## Context
 

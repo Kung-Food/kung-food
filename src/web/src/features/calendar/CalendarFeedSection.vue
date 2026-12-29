@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { ApiProblem, type CalendarFeedAddress, type CalendarFeedStatus } from '@/api'
-import { useOnline } from '@/features/export/useOnline'
-import { toFailure } from '@/features/recipe/recipeSource'
+import { useOnline } from '@/shared/useOnline'
+import { toFailure } from '@/shared/failure'
 import AppAlert from '@/ui/AppAlert.vue'
 import AppButton from '@/ui/AppButton.vue'
 import AppDialog from '@/ui/AppDialog.vue'

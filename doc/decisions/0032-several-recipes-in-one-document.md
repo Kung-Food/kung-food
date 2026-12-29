@@ -1,6 +1,6 @@
 # 0032: A document that holds several recipes is split by code, the member chooses, and each choice is an import of its own
 
-Date: 2026-12-09. Status: accepted. Builds on [ADR 0027](0027-importing-pasted-text.md) (pasted text), [ADR 0030](0030-importing-an-uploaded-file.md) (an uploaded file) and [ADR 0029](0029-deleting-a-recipe.md) (what is removed with an import's stored copy).
+Date: 2026-12-09. Area: import. Status: accepted. Builds on [ADR 0027](0027-importing-pasted-text.md) (pasted text), [ADR 0030](0030-importing-an-uploaded-file.md) (an uploaded file) and [ADR 0029](0029-deleting-a-recipe.md) (what is removed with an import's stored copy).
 
 ## Context
 

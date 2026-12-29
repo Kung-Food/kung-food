@@ -1,5 +1,5 @@
 import { reactive, ref, shallowRef } from 'vue'
-import { toFailure } from '@/features/recipe/recipeSource'
+import { toFailure } from '@/shared/failure'
 
 /** A value read from the server, kept by the page. An answer that arrives after a reset or a later read is dropped. */
 export function useReading<T>(read: () => Promise<T>) {

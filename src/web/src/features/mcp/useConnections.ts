@@ -1,7 +1,7 @@
 import { reactive, ref } from 'vue'
 import { ApiProblem, type OAuthConnectionDetail } from '@/api'
 import { useReading } from '@/features/account/useReading'
-import { toFailure } from '@/features/recipe/recipeSource'
+import { toFailure } from '@/shared/failure'
 import { useErrorToast } from '@/ui/useErrorToast'
 import { nameApp } from './connectedApps'
 import { endConnection, loadConnections } from './oauthConnectionsSource'

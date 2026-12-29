@@ -1,7 +1,7 @@
 import { computed, onScopeDispose, ref, shallowReactive, shallowRef, type UnwrapNestedRefs } from 'vue'
 import type { ArchiveRestoreDetail } from '@/api'
 import { useHouseholdStore } from '@/features/household/useHouseholdStore'
-import { type Failure, toFailure } from '@/features/recipe/recipeSource'
+import { type Failure, toFailure } from '@/shared/failure'
 import { useAppToast } from '@/ui/useAppToast'
 import { getArchiveRefusal, loadArchiveRestore, loadLatestArchiveRestore, isSettled, startArchiveRestoreOf } from './archiveRestore'
 

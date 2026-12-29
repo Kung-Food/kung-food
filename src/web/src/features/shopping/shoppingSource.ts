@@ -12,7 +12,7 @@ import {
   type ShoppingListDetail,
 } from '@/api'
 import { useHouseholdStore } from '@/features/household/useHouseholdStore'
-import { toFailure } from '@/features/recipe/recipeSource'
+import { toFailure } from '@/shared/failure'
 import type { TypedAmount } from './shoppingAmountText'
 
 export const needsConnection = 'The shopping list needs a connection.'

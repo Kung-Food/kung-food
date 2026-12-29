@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { useOnline } from '@/features/export/useOnline'
+import { useOnline } from '@/shared/useOnline'
 import CommentThread from './CommentThread.vue'
 import { loadConversations, createOwnCommentSource, type RecipeConversation } from './recipeCommentsSource'
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import type { PantryAmount, PantryStockDetail, StockState } from '@/api'
-import { useOnline } from '@/features/export/useOnline'
+import { useOnline } from '@/shared/useOnline'
 import { useLiveStore } from '@/features/live/useLiveStore'
 import { checkModelAvailable } from '@/features/models/modelUsageSource'
 import PantryAddBox from '@/features/pantry/PantryAddBox.vue'

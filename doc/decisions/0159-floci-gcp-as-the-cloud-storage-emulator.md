@@ -1,6 +1,6 @@
 # 0159: floci-gcp as the Cloud Storage emulator
 
-Date: 2026-12-21. Status: accepted.
+Date: 2026-12-21. Area: storage, dev. Status: accepted.
 
 ## Context
 

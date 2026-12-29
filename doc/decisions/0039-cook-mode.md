@@ -1,6 +1,6 @@
 # 0039: Cook mode is a full-screen route that shows one step at a time
 
-Date: 2026-12-09. Status: accepted.
+Date: 2026-12-09. Area: cook mode. Status: accepted.
 
 ## Context
 

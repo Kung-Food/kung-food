@@ -1,6 +1,6 @@
 # 0136: Signing in again
 
-Date: 2026-12-19. Status: accepted.
+Date: 2026-12-19. Area: auth, admin, web app. Status: accepted.
 
 ## Context
 

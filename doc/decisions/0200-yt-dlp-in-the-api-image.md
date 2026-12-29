@@ -1,6 +1,6 @@
 # 0200: yt-dlp is in the API image, at a version this repository names
 
-Date: 2026-12-26. Status: accepted. Built by issue 608. Replaces decision 3 of [ADR 0164](0164-youtube-videos-are-read-with-yt-dlp.md).
+Date: 2026-12-26. Area: import, platform. Status: accepted. Built by issue 608. Replaces decision 3 of [ADR 0164](0164-youtube-videos-are-read-with-yt-dlp.md).
 
 ## Context
 

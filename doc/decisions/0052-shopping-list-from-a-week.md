@@ -1,6 +1,6 @@
 # 0052: Shopping list from a week
 
-Date: 2026-12-11. Status: accepted.
+Date: 2026-12-11. Area: planning. Status: accepted.
 
 ## Context
 

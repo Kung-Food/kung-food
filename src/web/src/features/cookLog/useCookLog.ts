@@ -1,6 +1,6 @@
 import { ref, type Ref } from 'vue'
 import type { CookLogEntryDetail, CookLogSummaryDetail } from '@/api'
-import { toFailure } from '@/features/recipe/recipeSource'
+import { toFailure } from '@/shared/failure'
 import { loadCookLog, refreshSummary } from './cookLogSource'
 
 interface CookLogState {

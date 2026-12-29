@@ -1,6 +1,6 @@
 # 0074: A Google sign-in can be unlinked, and an account always keeps one way in
 
-Date: 2026-12-14. Status: accepted.
+Date: 2026-12-14. Area: auth. Status: accepted.
 
 ## Context
 

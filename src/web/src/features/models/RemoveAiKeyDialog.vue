@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { ApiProblem } from '@/api'
 import { findPanelControl } from '@/features/account/findPanelControl'
-import { toFailure } from '@/features/recipe/recipeSource'
+import { toFailure } from '@/shared/failure'
 import AppButton from '@/ui/AppButton.vue'
 import AppDialog from '@/ui/AppDialog.vue'
 import { useAppToast } from '@/ui/useAppToast'

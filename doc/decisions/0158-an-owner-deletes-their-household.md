@@ -1,6 +1,6 @@
 # 0158: An owner deletes their household: one command checks in order and, in one transaction, marks it suspended and deleting and tells each other member, then the admin's job removes it
 
-Date: 2026-12-20. Status: accepted.
+Date: 2026-12-20. Area: households, accounts, admin. Status: accepted.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0122: A linked recipe scales with its line: the factor is worked out exactly in the Kitchen engine from the line's amount and the recipe's yield, and the browser multiplies it
 
-Date: 2026-12-18. Status: accepted.
+Date: 2026-12-18. Area: recipes, kitchen. Status: accepted.
 
 ## Context
 

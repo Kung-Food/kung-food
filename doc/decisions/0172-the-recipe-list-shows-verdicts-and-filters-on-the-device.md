@@ -1,6 +1,6 @@
 # 0172: The recipe list shows verdicts and filters on the device
 
-Date: 2026-12-23. Status: accepted.
+Date: 2026-12-23. Area: recipes, web app. Status: accepted.
 
 ## Context
 

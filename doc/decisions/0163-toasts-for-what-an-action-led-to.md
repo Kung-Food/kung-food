@@ -1,6 +1,6 @@
 # 0163: What an action led to is a toast
 
-Date: 2026-12-21. Status: accepted.
+Date: 2026-12-21. Area: web app. Status: accepted.
 
 ## Context
 

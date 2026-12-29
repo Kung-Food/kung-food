@@ -1,6 +1,6 @@
 # 0046: What a cup, a spoon or one of a food weighs, taken from USDA data and worked out when a recipe is read
 
-Date: 2026-12-10. Status: accepted.
+Date: 2026-12-10. Area: foods. Status: partly superseded by [0047](0047-weight-view.md).
 
 ## Context
 

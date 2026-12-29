@@ -1,6 +1,6 @@
 # 0137: A ledger of every stored blob, and storage checks over it
 
-Date: 2026-12-19. Status: accepted.
+Date: 2026-12-19. Area: storage, admin, web app. Status: accepted.
 
 ## Context
 

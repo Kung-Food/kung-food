@@ -1,6 +1,6 @@
 # 0040: Cook mode timers are found by code in a step's text and run on the wall clock
 
-Date: 2026-12-09. Status: accepted.
+Date: 2026-12-09. Area: cook mode. Status: accepted.
 
 ## Context
 

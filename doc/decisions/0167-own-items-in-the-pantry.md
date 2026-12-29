@@ -1,6 +1,6 @@
 # 0167: The pantry also holds own items, in the member's words
 
-Date: 2026-12-22. Status: accepted.
+Date: 2026-12-22. Area: pantry. Status: accepted.
 
 ## Context
 

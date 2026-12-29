@@ -1,6 +1,6 @@
 # 0098: Comments on a shared recipe: a comment belongs to a recipe in one cookbook, and a third role may write it
 
-Date: 2026-12-16. Status: accepted.
+Date: 2026-12-16. Area: cookbooks, recipes, households, web app. Status: accepted.
 
 ## Context
 

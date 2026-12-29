@@ -1,6 +1,6 @@
 # 0128: Take, crop and rotate a photo in the browser before it is sent
 
-Date: 2026-12-18. Status: accepted.
+Date: 2026-12-18. Area: photos, import, web app. Status: accepted.
 
 ## Context
 

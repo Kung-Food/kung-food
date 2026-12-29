@@ -3,14 +3,14 @@ import { computed, ref, watch } from 'vue'
 import type { Fraction, NewPlannedMeal, PlannedMealDetail, WeekPlanDetail } from '@/api'
 import { parseScaleFraction, formatScaleText } from '@/features/cookLog/cookLog'
 import { parseScale } from '@/features/recipe/recipeModel'
-import { formatFactor } from '@/features/recipe/servings'
+import { formatFactor } from '@/features/recipe/scale/servings'
 import AppButton from '@/ui/AppButton.vue'
 import AppCheckbox from '@/ui/AppCheckbox.vue'
 import AppDialog from '@/ui/AppDialog.vue'
 import AppField from '@/ui/AppField.vue'
 import AppSelect from '@/ui/AppSelect.vue'
 import { findLeftoverSources } from './plannedMeals'
-import { formatDayInWords, listWeekDays } from './weekDates'
+import { formatDayInWords, listWeekDays } from '@/shared/weekDates'
 
 const props = defineProps<{
   week: WeekPlanDetail

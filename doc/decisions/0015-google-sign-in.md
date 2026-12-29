@@ -1,6 +1,6 @@
 # 0015: Google sign-in is an OpenID Connect login in the transport, linked by subject and never merged by email
 
-Date: 2026-12-07. Status: accepted.
+Date: 2026-12-07. Area: auth. Status: accepted.
 
 ## Context
 

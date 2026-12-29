@@ -1,6 +1,6 @@
 # 0017: A recipe keeps one full snapshot per save
 
-Date: 2026-12-08. Status: accepted.
+Date: 2026-12-08. Area: recipes. Status: accepted.
 
 ## Context
 

@@ -1,6 +1,6 @@
 import type { MenuTimelineEntryDetail } from '@/api'
-import { formatShortDayMonth, getTodayDate } from '@/features/planning/weekDates'
-import { formatMinutes } from '@/features/recipe/servings'
+import { formatShortDayMonth, getTodayDate } from '@/shared/weekDates'
+import { formatMinutes } from '@/shared/formatMinutes'
 
 const pad = (value: number) => String(value).padStart(2, '0')
 

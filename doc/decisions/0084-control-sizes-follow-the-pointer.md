@@ -1,6 +1,6 @@
 # 0084: A denser look: control sizes follow the pointer, and both themes are green
 
-Date: 2026-12-15. Status: accepted.
+Date: 2026-12-15. Area: web app. Status: accepted; its sizes, colours and heading font are superseded by [0169](0169-green-bars-new-type-and-two-greens.md).
 
 ## Context
 

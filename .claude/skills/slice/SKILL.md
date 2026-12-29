@@ -30,7 +30,7 @@ Give the code and tests to a Sonnet sub-agent working in that worktree; keep des
 - the issue number, the files and ADRs to read, and the design with its numbers and exact words
 - one test tier for each behaviour, the failing test seen red first, and an honest report of which were not
 - for new UI: one short sentence of explanation per section at most, longer text behind the info popover, and screenshots (below)
-- the documents hard rule 6 in `CLAUDE.md` asks for; an accepted ADR keeps its original lines and gains "Added later: see ..."
+- the documents hard rule 6 in `CLAUDE.md` asks for; an accepted ADR keeps its original lines, except its status, and gains "Added later: see ..."
 - the limits: leave changes uncommitted, checks only through `./build.ps1`, the Docker lock below, no model calls, no `aws` or `claude` CLI, no reading `~/.aws`, stop only processes it started
 - the report back: existing tests changed and why, each check with counts, choices the brief did not settle, what was not verified
 
@@ -61,7 +61,7 @@ Done when every scenario has survived an attack, the last round confirmed nothin
 
 ## 5. Check
 
-Commit, merge `origin/main` in, then run only the quick format and warnings check yourself:
+Commit, merge `origin/main` in (a conflict in a generated file: [merge-conflicts.md](../../../doc/merge-conflicts.md)), then run only the quick format and warnings check yourself:
 
 ```
 ./build.ps1 Build --configuration Release

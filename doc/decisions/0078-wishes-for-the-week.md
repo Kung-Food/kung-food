@@ -1,6 +1,6 @@
 # 0078: Wishes for the week: a model reads the words, code guards the answer, the member accepts
 
-Date: 2026-12-15. Status: accepted.
+Date: 2026-12-15. Area: planning. Status: accepted.
 
 ## Context
 

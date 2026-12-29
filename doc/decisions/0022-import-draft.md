@@ -1,6 +1,6 @@
 # 0022: An import keeps a draft that is a pure function of its snapshot
 
-Date: 2026-12-08. Status: accepted.
+Date: 2026-12-08. Area: import. Status: accepted.
 
 ## Context
 

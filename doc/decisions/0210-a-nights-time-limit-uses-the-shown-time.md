@@ -1,6 +1,6 @@
 # 0210: A night's time limit uses the time the recipe list shows
 
-Date: 2026-12-27. Status: accepted.
+Date: 2026-12-27. Area: planning. Status: accepted.
 
 ## Context
 

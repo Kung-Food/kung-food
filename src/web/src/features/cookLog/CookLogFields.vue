@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
-import { useVerdictTones } from '@/features/recipe/useVerdictTones'
+import { useVerdictTones } from '@/features/recipe/verdicts/useVerdictTones'
 import AppAvatar from '@/ui/AppAvatar.vue'
 import AppField from '@/ui/AppField.vue'
 import AppSelect from '@/ui/AppSelect.vue'

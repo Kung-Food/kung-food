@@ -1,6 +1,6 @@
 # 0185: The photo an import was read from is shown while it is checked
 
-Date: 2026-12-24. Status: accepted.
+Date: 2026-12-24. Area: import, web app. Status: accepted.
 
 ## Context
 

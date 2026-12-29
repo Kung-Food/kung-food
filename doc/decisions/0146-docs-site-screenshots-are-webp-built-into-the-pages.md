@@ -1,6 +1,6 @@
 # 0146: The documentation site's screenshots are lossless WebP, built into the pages once
 
-Date: 2026-12-20. Status: accepted.
+Date: 2026-12-20. Area: docs, build. Status: accepted.
 
 ## Context
 

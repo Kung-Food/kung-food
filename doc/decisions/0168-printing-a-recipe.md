@@ -1,6 +1,6 @@
 # 0168: Printing a recipe: the cookbook's print page for one recipe, with the amounts the recipe page shows
 
-Date: 2026-12-22. Status: accepted.
+Date: 2026-12-22. Area: recipes, print. Status: accepted.
 
 ## Context
 

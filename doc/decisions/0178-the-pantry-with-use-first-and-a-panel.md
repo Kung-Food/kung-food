@@ -1,6 +1,6 @@
 # 0178: The pantry with what to use first and a panel for one item
 
-Date: 2026-12-23. Status: accepted.
+Date: 2026-12-23. Area: pantry, web app. Status: accepted; its state that steps on a press is superseded by [0654](0654-a-menu-on-each-pantry-item.md).
 
 ## Context
 
@@ -43,4 +43,4 @@ Linked recipes in "Use it in"; choosing which low items to add; changing the pan
 2. **Sending every press.** Passing Out on the way to Have would clear the date.
 3. **Amounts on rows.** The owner rejected them in the drawings.
 
-Added later: see [ADR 0222](0222-a-menu-on-each-pantry-item.md): a row's state is chosen from a ⋮ menu, which also moves and copies, and stepping is gone.
+Added later: see [ADR 0654](0654-a-menu-on-each-pantry-item.md): a row's state is chosen from a ⋮ menu, which also moves and copies, and stepping is gone.

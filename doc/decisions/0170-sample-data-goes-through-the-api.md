@@ -1,6 +1,6 @@
 # 0170: Sample data goes through the public API
 
-Date: 2026-12-23. Status: accepted.
+Date: 2026-12-23. Area: tooling. Status: accepted.
 
 ## Context
 

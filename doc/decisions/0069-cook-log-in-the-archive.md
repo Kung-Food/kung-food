@@ -1,6 +1,6 @@
 # 0069: The archive carries the cook log and restore brings it back
 
-Date: 2026-12-14. Status: accepted. Built by issue 291. Number 0069 was the next free one when this was written; another branch may also take it. Adds to [ADR 0042](0042-export.md), [ADR 0043](0043-bringing-an-archive-back-in.md) and [ADR 0045](0045-cook-log.md), whose reasoning stands.
+Date: 2026-12-14. Area: export. Status: accepted. Built by issue 291. Number 0069 was the next free one when this was written; another branch may also take it. Adds to [ADR 0042](0042-export.md), [ADR 0043](0043-bringing-an-archive-back-in.md) and [ADR 0045](0045-cook-log.md), whose reasoning stands.
 
 ## Context
 

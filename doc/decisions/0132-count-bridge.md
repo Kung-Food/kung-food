@@ -1,6 +1,6 @@
 # 0132: Scale from a weight for a line written as a count or a volume
 
-Date: 2026-12-19. Status: accepted.
+Date: 2026-12-19. Area: kitchen, recipes, web app. Status: accepted.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0220: A public link for one recipe: its own token, address and table, and the recipe page of a public cookbook
 
-Date: 2026-12-28. Status: accepted.
+Date: 2026-12-28. Area: recipes, sharing, web app. Status: accepted.
 
 ## Context
 

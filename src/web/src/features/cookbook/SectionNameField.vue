@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref } from 'vue'
-import { toFailure } from '@/features/recipe/recipeSource'
+import { toFailure } from '@/shared/failure'
 import AppField from '@/ui/AppField.vue'
 import { useAppToast } from '@/ui/useAppToast'
 import { getFailureMessage } from './cookbookSource'

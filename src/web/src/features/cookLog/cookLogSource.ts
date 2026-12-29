@@ -10,7 +10,8 @@ import {
   type NewCookLogEntry,
 } from '@/api'
 import { useHouseholdStore } from '@/features/household/useHouseholdStore'
-import { toFailure, refreshRecipe } from '@/features/recipe/recipeSource'
+import { refreshRecipe } from '@/features/recipe/recipeSource'
+import { toFailure } from '@/shared/failure'
 
 export const needsConnection = 'Recording a cook needs a connection.'
 

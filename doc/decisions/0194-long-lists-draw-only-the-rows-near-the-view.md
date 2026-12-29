@@ -1,6 +1,6 @@
 # 0194: Long lists draw only the rows near the view
 
-Date: 2026-12-25. Status: accepted.
+Date: 2026-12-25. Area: web app. Status: accepted.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0018: SortableJS for dragging in the recipe editor
 
-Date: 2026-12-08. Status: accepted.
+Date: 2026-12-08. Area: recipes. Status: accepted.
 
 ## Context
 

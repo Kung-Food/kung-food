@@ -3,14 +3,15 @@ import { computed, useId } from 'vue'
 import type { PlannedMealDetail } from '@/api'
 import { formatScaleText } from '@/features/cookLog/cookLog'
 import { parseScale } from '@/features/recipe/recipeModel'
-import { formatFactor, formatMinutes } from '@/features/recipe/servings'
-import VerdictMark from '@/features/recipe/VerdictMark.vue'
+import { formatFactor } from '@/features/recipe/scale/servings'
+import { formatMinutes } from '@/shared/formatMinutes'
+import VerdictMark from '@/features/recipe/verdicts/VerdictMark.vue'
 import AppIcon from '@/ui/AppIcon.vue'
 import MealPicture from './MealPicture.vue'
 import MealWarnings from './MealWarnings.vue'
 import { getMealName, isAwaitingOutcome } from './plannedMeals'
 import type { Placing } from './usePlacing'
-import { formatDayInWords, formatWeekday } from './weekDates'
+import { formatDayInWords, formatWeekday } from '@/shared/weekDates'
 
 const props = defineProps<{
   meal: PlannedMealDetail

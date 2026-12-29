@@ -1,6 +1,6 @@
 # 0211: An MCP tool puts a planned week on the shopping list, and another previews it
 
-Date: 2026-12-27. Status: accepted.
+Date: 2026-12-27. Area: MCP, planning, shopping. Status: accepted.
 
 ## Context
 

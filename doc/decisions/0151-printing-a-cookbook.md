@@ -1,6 +1,6 @@
 # 0151: Printing a cookbook: a server-rendered print page in a new tab, and the browser's own print dialog makes the paper or the PDF
 
-Date: 2026-12-20. Status: accepted.
+Date: 2026-12-20. Area: cookbooks, print. Status: accepted.
 
 ## Context
 

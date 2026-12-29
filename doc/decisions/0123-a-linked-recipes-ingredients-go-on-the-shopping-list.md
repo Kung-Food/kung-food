@@ -1,6 +1,6 @@
 # 0123: A linked recipe's ingredients go on the shopping list: a line with a factor puts its recipe's lines on the list, multiplied exactly, as the outer recipe's share
 
-Date: 2026-12-18. Status: accepted.
+Date: 2026-12-18. Area: shopping, recipes. Status: accepted.
 
 ## Context
 

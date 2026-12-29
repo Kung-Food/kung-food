@@ -1,6 +1,6 @@
 # 0085: The side bar leads to cookbooks and tags, and recipes are a photo grid
 
-Date: 2026-12-15. Status: accepted.
+Date: 2026-12-15. Area: web app, recipes. Status: accepted; its side bar Tags group is superseded by [0169](0169-green-bars-new-type-and-two-greens.md).
 
 ## Context
 

@@ -1,6 +1,6 @@
 # Design upgrade
 
-What the drawings in [doc/design](../design/README.md) mean, what each slice builds, and what must not get lost. The owner liked the drawings on 2026-12-23; the work is epic 543. What is built is in [the roadmap](08-roadmap.md). Until a screen is rebuilt, [07](07-ux-design.md) describes it.
+What the drawings in [doc/design](../design/README.md) mean, what each slice builds, and what must not get lost. The owner liked the drawings on 2026-12-23; the work is epic 543. What is built is in [its roadmap file](roadmap/4-11-design-upgrade.md). Until a screen is rebuilt, [07](07-ux-design.md) describes it.
 
 ## The look
 

@@ -1,6 +1,6 @@
 # 0221: A slice has a handler class for each of its jobs
 
-Date: 2026-12-29. Status: accepted. Replaces decision 5 of [ADR 0004](0004-ports-and-adapters-layout.md).
+Date: 2026-12-29. Area: layout. Status: accepted. Replaces decision 5 of [ADR 0004](0004-ports-and-adapters-layout.md).
 
 ## Context
 

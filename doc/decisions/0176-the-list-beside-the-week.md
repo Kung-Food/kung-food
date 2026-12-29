@@ -1,6 +1,6 @@
 # 0176: The shopping list stands beside the week
 
-Date: 2026-12-23. Status: accepted.
+Date: 2026-12-23. Area: planning, shopping, web app. Status: accepted.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0174: Tonight is the first page
 
-Date: 2026-12-23. Status: accepted.
+Date: 2026-12-23. Area: planning, web app. Status: accepted.
 
 ## Context
 

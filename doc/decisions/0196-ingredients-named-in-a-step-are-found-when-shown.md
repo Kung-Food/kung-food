@@ -1,6 +1,6 @@
 # 0196: Ingredients named in a step are found when the recipe is shown
 
-Date: 2026-12-25. Status: accepted.
+Date: 2026-12-25. Area: web app. Status: accepted.
 
 ## Context
 

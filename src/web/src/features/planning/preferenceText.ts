@@ -1,5 +1,5 @@
 import type { ProposalMealKind, ProposalPreferenceDetail, ProposalPreferenceRequest, WishConflictKind } from '@/api'
-import { formatWeekday } from './weekDates'
+import { formatWeekday } from '@/shared/weekDates'
 
 const counts = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven']
 const count = (value: number) => counts[value] ?? String(value)

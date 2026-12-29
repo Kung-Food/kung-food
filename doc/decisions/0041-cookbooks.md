@@ -1,6 +1,6 @@
 # 0041: Cookbooks
 
-Date: 2026-12-09. Status: accepted.
+Date: 2026-12-09. Area: cookbooks. Status: accepted.
 
 ## Context
 

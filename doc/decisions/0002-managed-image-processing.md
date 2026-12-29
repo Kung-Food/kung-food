@@ -1,6 +1,6 @@
 # 0002: Meziantou.Framework.Imaging for image processing
 
-Date: 2026-12-06. Status: accepted. The Phase 0 check passed on 2026-12-07 (see Check results), with the fixture caveat stated there. NetVips was not adopted.
+Date: 2026-12-06. Area: images. Status: accepted. The Phase 0 check passed on 2026-12-07 (see Check results), with the fixture caveat stated there. NetVips was not adopted.
 
 ## Context
 

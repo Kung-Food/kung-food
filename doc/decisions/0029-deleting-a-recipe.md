@@ -1,6 +1,6 @@
 # 0029: Any recipe can be deleted, and an import's recipe is one of them
 
-Date: 2026-12-09. Status: accepted. Supersedes [0026](0026-undoing-an-import.md).
+Date: 2026-12-09. Area: recipes. Status: accepted. Supersedes [0026](0026-undoing-an-import.md).
 
 ## Context
 

@@ -48,6 +48,7 @@ string[] webChecks =
     "check:icons",
     "check:pwa",
     "check:api",
+    "check:features",
     "test",
 ];
 
@@ -175,6 +176,25 @@ Task("Generate-Problems")
             "--treenode-filter /*/*/ProblemsDocument/*"
         )
     );
+
+Task("Generate-Decisions")
+    .Description("Writes the index of doc/decisions to artifacts/decisions.md. Not committed.")
+    .IsDependentOn("Restore")
+    .Does(() =>
+    {
+        var index = root.CombineWithFilePath("artifacts/decisions.md");
+        if (FileExists(index))
+            DeleteFile(index);
+        Test(
+            "KungFood.Architecture.Tests",
+            "decisions",
+            new Dictionary<string, string?> { ["WRITE_DECISIONS"] = "1" },
+            "--treenode-filter /*/*/DecisionIndexRules/*"
+        );
+        if (!FileExists(index))
+            throw new CakeException("The index was not written.");
+        Information("The index is in artifacts/decisions.md.");
+    });
 
 var downloadsFile = root.CombineWithFilePath("src/KungFood.Domain/Data/downloads.json");
 var downloads = root.Combine("artifacts/downloads");

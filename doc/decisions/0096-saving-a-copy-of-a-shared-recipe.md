@@ -1,6 +1,6 @@
 # 0096: Saving a copy of a shared recipe: the copy is a new recipe of the household, with the other household's name and a link to the original
 
-Date: 2026-12-16. Status: accepted.
+Date: 2026-12-16. Area: cookbooks, recipes, households, photos, export, web app. Status: accepted.
 
 ## Context
 

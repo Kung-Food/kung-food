@@ -1,6 +1,6 @@
 # 0091: Use-by dates: a stock may carry one, and the planner prefers meals that use food in time, by week points that never outweigh a wish
 
-Date: 2026-12-16. Status: accepted.
+Date: 2026-12-16. Area: pantry, planning, web app. Status: accepted.
 
 Added later: see [ADR 0093](0093-recipes-by-food-due-soon.md): "What can I make" and the recipe page now use the dates, to say which food is due soon and to order by it.
 

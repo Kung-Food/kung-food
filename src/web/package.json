@@ -19,7 +19,8 @@
     "check:icons": "node scripts/check-icons.mjs",
     "check:pwa": "node scripts/check-pwa.mjs",
     "generate:api": "openapi-ts",
-    "check:api": "node scripts/check-api.mjs"
+    "check:api": "node scripts/check-api.mjs",
+    "check:features": "node scripts/check-features.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^6.0.2",
@@ -48,6 +49,7 @@
     "globals": "^17.15.1",
     "jsdom": "~31.2.0",
     "postcss": "^8.5.35",
+    "prettier": "3.10.3",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.79.0",
     "vite": "^8.4.6",

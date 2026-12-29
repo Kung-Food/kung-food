@@ -1,6 +1,7 @@
 import type { RouteLocationRaw } from 'vue-router'
 import type { RecipeDetail, RecipeUpdate } from '@/api'
-import { type LoadedCopy, loadRecipe, saveRecipeChanges } from '../recipeSource'
+import { loadRecipe, saveRecipeChanges } from '../recipeSource'
+import type { LoadedCopy } from '@/shared/savedCopy'
 
 /** Where an existing recipe is loaded from and saved to, and where Save and Cancel lead. The household's own recipe by default. */
 export interface RecipeEditorTarget {

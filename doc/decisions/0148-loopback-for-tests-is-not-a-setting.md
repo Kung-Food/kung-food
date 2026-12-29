@@ -1,6 +1,6 @@
 # 0148: Loopback for tests is not a setting
 
-Date: 2026-12-20. Status: accepted.
+Date: 2026-12-20. Area: import, build. Status: accepted.
 
 ## Context
 

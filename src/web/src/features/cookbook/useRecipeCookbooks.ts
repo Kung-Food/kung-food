@@ -1,6 +1,6 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { ApiProblem } from '@/api'
-import { toFailure } from '@/features/recipe/recipeSource'
+import { toFailure } from '@/shared/failure'
 import { useErrorToast } from '@/ui/useErrorToast'
 import {
   type CookbookSummary,

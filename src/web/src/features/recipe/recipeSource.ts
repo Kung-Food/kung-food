@@ -1,5 +1,4 @@
 import {
-  ApiProblem,
   createRecipe,
   deleteRecipe,
   deleteRecipePhoto,
@@ -20,49 +19,13 @@ import {
 } from '@/api'
 import { useHouseholdStore } from '@/features/household/useHouseholdStore'
 import { changeOffline, getOfflineEpoch, readOffline, readOfflineWithPrefix, removeOffline, writeOffline } from '@/features/offline/offlineStore'
-import { searchKept } from './keptSearch'
-import { compareByTitle, type ListOrder } from './recipeOrder'
+import { loadFreshOrSaved, mayUseSavedCopy } from '@/shared/savedCopy'
+import { searchKept } from './list/keptSearch'
+import { compareByTitle, type ListOrder } from './list/recipeOrder'
 import { announceRecipesChanged } from './recipesChange'
-import { countTags, renameTagIn, buildTagKey, type TagCount } from './tags'
+import { countTags, renameTagIn, buildTagKey, type TagCount } from './tags/tags'
 import { recipeFromApi } from './recipeFromApi'
-import { listTimeFacts } from './servings'
-
-export interface LoadedCopy<T> {
-  data: T
-  fromCache: boolean
-}
-
-export interface Failure {
-  kind: 'notFound' | 'problem' | 'unreachable'
-  message: string
-}
-
-export function toFailure(error: unknown): Failure {
-  if (error instanceof ApiProblem) {
-    return {
-      kind: error.status === 404 ? 'notFound' : 'problem',
-      message: error.detail ?? 'Something went wrong. Try again.',
-    }
-  }
-  return { kind: 'unreachable', message: 'Could not reach Kung Food. Check your connection and try again.' }
-}
-
-/** Whether a failed read may fall back to the saved copy: not after a client error. */
-const mayUseSavedCopy = (error: unknown) => !(error instanceof ApiProblem && error.status < 500)
-
-/** Reads from the server and keeps the answer on this device; when the server cannot be reached or fails, the kept copy. */
-export async function loadFreshOrSaved<T>(key: string, fetch: () => Promise<T>): Promise<LoadedCopy<T>> {
-  const since = getOfflineEpoch()
-  try {
-    const data = await fetch()
-    await writeOffline(key, data, since)
-    return { data, fromCache: false }
-  } catch (error) {
-    const saved = mayUseSavedCopy(error) ? await readOffline<T>(key) : undefined
-    if (saved === undefined) throw error
-    return { data: saved, fromCache: true }
-  }
-}
+import { listTimeFacts } from './scale/servings'
 
 export async function loadRecipeList() {
   const householdId = await useHouseholdStore().resolve()

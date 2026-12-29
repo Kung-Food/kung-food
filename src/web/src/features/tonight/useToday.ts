@@ -1,5 +1,5 @@
 import { onBeforeUnmount, ref } from 'vue'
-import { getTodayDate } from '@/features/planning/weekDates'
+import { getTodayDate } from '@/shared/weekDates'
 
 const minute = 60_000
 

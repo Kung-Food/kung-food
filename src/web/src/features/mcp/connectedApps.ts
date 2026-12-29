@@ -1,4 +1,4 @@
-import { joinWithAnd } from '@/features/text/joinWithAnd'
+import { joinWithAnd } from '@/shared/joinWithAnd'
 
 const appNames: Record<string, string> = { 'claude.ai': 'Claude', 'chatgpt.com': 'ChatGPT' }
 

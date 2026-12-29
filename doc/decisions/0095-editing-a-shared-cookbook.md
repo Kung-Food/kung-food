@@ -1,6 +1,6 @@
 # 0095: Editing a shared cookbook: a share has a role, and a household that may edit changes the one recipe the other household has
 
-Date: 2026-12-16. Status: accepted.
+Date: 2026-12-16. Area: cookbooks, recipes, households, web app. Status: accepted.
 
 ## Context
 

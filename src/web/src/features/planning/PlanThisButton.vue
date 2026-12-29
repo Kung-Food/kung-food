@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { useOnline } from '@/features/export/useOnline'
+import { useOnline } from '@/shared/useOnline'
 import { parseScaleFraction } from '@/features/cookLog/cookLog'
 import AppButton from '@/ui/AppButton.vue'
 import AppDialog from '@/ui/AppDialog.vue'
@@ -9,7 +9,7 @@ import AppSelect from '@/ui/AppSelect.vue'
 import type { AppIconName } from '@/ui/icons'
 import { useErrorToast } from '@/ui/useErrorToast'
 import { addMeal, getFailureMessage, needsConnection } from './planningSource'
-import { addDays, formatDayInWords, getTodayDate, getMonday, listWeekDays } from './weekDates'
+import { addDays, formatDayInWords, getTodayDate, getMonday, listWeekDays } from '@/shared/weekDates'
 
 const props = defineProps<{ recipeId: string; title: string; scale: string; offline?: boolean; label?: string; describedby?: string; icon?: AppIconName }>()
 const emit = defineEmits<{ planned: [] }>()

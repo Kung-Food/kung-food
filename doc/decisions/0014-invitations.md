@@ -1,6 +1,6 @@
 # 0014: Invitations are single-use hashed tokens, accepted through a narrow row-level policy
 
-Date: 2026-12-07. Status: accepted.
+Date: 2026-12-07. Area: households. Status: accepted.
 
 ## Context
 

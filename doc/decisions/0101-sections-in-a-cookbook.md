@@ -1,6 +1,6 @@
 # 0101: Sections in a cookbook: each recipe is in one section or none, and the cookbook's one order stays a flat list
 
-Date: 2026-12-17. Status: accepted.
+Date: 2026-12-17. Area: cookbooks, recipes, export, web app. Status: accepted.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0031: A file with no text is read by a vision model, as the PDF or the pictures themselves, and the member confirms everything it gave
 
-Date: 2026-12-09. Status: accepted.
+Date: 2026-12-09. Area: import. Status: accepted.
 
 ## Context
 

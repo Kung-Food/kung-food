@@ -1,6 +1,6 @@
 # 0028: An import is checked against the library and the member is told
 
-Date: 2026-12-09. Status: accepted.
+Date: 2026-12-09. Area: import. Status: accepted.
 
 ## Context
 

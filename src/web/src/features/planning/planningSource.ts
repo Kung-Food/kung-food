@@ -26,8 +26,9 @@ import {
 } from '@/api'
 import { useHouseholdStore } from '@/features/household/useHouseholdStore'
 import { getOfflineEpoch, writeOffline } from '@/features/offline/offlineStore'
-import { loadFreshOrSaved, toFailure } from '@/features/recipe/recipeSource'
-import { formatDayInWords } from './weekDates'
+import { loadFreshOrSaved } from '@/shared/savedCopy'
+import { toFailure } from '@/shared/failure'
+import { formatDayInWords } from '@/shared/weekDates'
 
 export const needsConnection = 'The week plan needs a connection.'
 

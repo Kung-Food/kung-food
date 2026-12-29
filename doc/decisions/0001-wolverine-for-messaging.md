@@ -1,6 +1,6 @@
 # 0001: Wolverine for command dispatch and background jobs
 
-Date: 2026-12-06. Status: accepted. The Phase 0 check passed on 2026-12-07, with caveats listed under Check results. The fallback was not adopted.
+Date: 2026-12-06. Area: messaging. Status: accepted. The Phase 0 check passed on 2026-12-07, with caveats listed under Check results. The fallback was not adopted.
 
 ## Context
 

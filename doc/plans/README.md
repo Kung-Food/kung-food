@@ -1,6 +1,6 @@
 # Plans
 
-Planning documents for Kung Food. They state intent; what is built and not built is in the roadmap, [08-roadmap.md](08-roadmap.md), and why a choice was made is in the [decision index](../decisions/README.md). The system's shape is in [../architecture](../architecture/README.md). Evidence behind the plans is in [../research](../research); claims there are tagged verified or unverified.
+Planning documents for Kung Food. They state intent; what is built and not built is in the roadmap, an index ([08-roadmap.md](08-roadmap.md)) with one file per item in [roadmap/](roadmap/README.md), and why a choice was made is in the [decisions](../decisions/README.md). The system's shape is in [../architecture](../architecture/README.md). Evidence behind the plans is in [../research](../research); claims there are tagged verified or unverified.
 
 | # | Document | Covers |
 |---|---|---|
@@ -12,7 +12,7 @@ Planning documents for Kung Food. They state intent; what is built and not built
 | 05 | [AI, MCP and planning](05-ai-mcp-and-planning.md) | Model gateway, MCP server, meal planner, cookbook organisation |
 | 06 | [Shopping, pantry and collaboration](06-shopping-pantry-collaboration.md) | List and voice assistants, pantry capture and fit, sharing model |
 | 07 | [UX and visual design](07-ux-design.md) | Layout principles, three visual directions |
-| 08 | [Roadmap](08-roadmap.md) | Phases, exit criteria, decisions needed |
+| 08 | [Roadmap](08-roadmap.md) | Phases, exit criteria, and the state of each item with a link to its file |
 | 10 | [Documentation site](10-docs-site.md) | Landing page, docs sections, generated configuration reference, Firebase deploy workflow |
 | 11 | [Instance admin](11-instance-admin.md) | The back office: first admin, sign-up mode and invites, disabling accounts, suspending and deleting households, model budgets, storage used and quotas, audit log |
 | 12 | [Design upgrade](12-design-upgrade.md) | Colours and type, rules for every screen, 19 slices, what each must keep; the drawings are in [doc/design](../design/README.md) |

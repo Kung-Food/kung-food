@@ -1,6 +1,6 @@
 # 0138: The session is checked against the account on every request
 
-Date: 2026-12-19. Status: accepted.
+Date: 2026-12-19. Area: auth, admin. Status: accepted.
 
 ## Context
 

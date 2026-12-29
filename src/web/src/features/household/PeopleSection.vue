@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { EaterDetail } from '@/api'
-import { chooseTone } from '@/features/recipe/verdicts'
+import { chooseTone } from '@/features/recipe/verdicts/verdicts'
 import AppAlert from '@/ui/AppAlert.vue'
 import AppAvatar from '@/ui/AppAvatar.vue'
 import AppButton from '@/ui/AppButton.vue'

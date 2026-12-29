@@ -5,7 +5,7 @@ import AppIcon from '@/ui/AppIcon.vue'
 import AppIconButton from '@/ui/AppIconButton.vue'
 import PlannedMealTile from './PlannedMealTile.vue'
 import type { Placing } from './usePlacing'
-import { formatDayInWords, formatShortDay } from './weekDates'
+import { formatDayInWords, formatShortDay } from '@/shared/weekDates'
 
 const props = defineProps<{
   day: string
