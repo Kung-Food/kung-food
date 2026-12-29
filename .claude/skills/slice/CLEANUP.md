@@ -4,7 +4,7 @@
 2. **Update `main`** in the main checkout: `git fetch origin --prune`, then `git merge --ff-only origin/main`.
 3. **Remove** the merged remote branch, and the worktrees and local branches this slice made once their tree is clean and their commits are in `origin/main`. Leave the worktree this session itself runs in: it goes when the user archives the session. Leave every other worktree; it belongs to another session.
 4. **Issue.** It is closed and Done on the project.
-5. **Epic.** Compare its "Scope" and "Done when" with its item in `doc/plans/08-roadmap.md`.
+5. **Epic.** Compare its "Scope" and "Done when" with its item's file in `doc/plans/roadmap/`.
    - Met: close it with a comment naming the leftovers, and set it Done.
    - Partly met: In Progress, with a comment on what is open.
    - "Done when" needs a real device, export or client nobody has tried, or the rest belongs to another epic: keep it open, say so, and let the user decide.

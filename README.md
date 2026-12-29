@@ -3,7 +3,7 @@
 A household recipe system: import recipes from anywhere, edit them as structured data, scale them into measures that make sense, plan the week with what is already in the house, and drive it all from your own Claude or ChatGPT.
 
 > [!WARNING]
-> Kung Food is under active development. Features, the API and the database schema still change without notice, and there is no stable release yet. The [roadmap](doc/plans/08-roadmap.md) says what is built and what is not.
+> Kung Food is under active development. Features, the API and the database schema still change without notice, and there is no stable release yet. The [roadmap](doc/plans/08-roadmap.md) lists what is built and what is not, with a file for each item.
 
 ## Quick start
 

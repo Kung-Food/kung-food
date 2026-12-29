@@ -4,7 +4,7 @@ The shape of the system: its layers, how a request flows, and the mechanisms eve
 
 | Need | Read |
 |---|---|
-| What is built and what is not | [the roadmap](../plans/08-roadmap.md) |
+| What is built and what is not | [the roadmap](../plans/08-roadmap.md), an index with one file per item |
 | The rules of one slice | `src/KungFood.Interactors/<Slice>/README.md` |
 | The rules of one project | the `README.md` in its folder |
 | Every project reference | [projects.md](projects.md) |
