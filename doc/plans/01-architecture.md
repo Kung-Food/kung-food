@@ -318,7 +318,7 @@ From the [Vue library research](../research/08-ui-libraries-vue.md) and the spik
 1. **Three tiers.** `ui/` (our wrappers over Nuxt UI plus our own primitives, no domain knowledge), `features/<feature>/` (recipe-editor, cook-mode, week-plan), `pages/` (routing and layout only).
 2. **Feature folders mirror backend slices** so one feature reads top to bottom across the stack.
 3. **Feature code never imports Nuxt UI directly**, only our `ui/` wrappers, so the library can be upgraded or replaced in one place.
-4. **State lives in a per-feature Pinia store**, not in components. Components render state and raise intents.
+4. **State lives outside components**, which render it and raise intents. Most features hold it in a `use<Thing>` composable for the page; a Pinia store is only for what several pages share, such as the session and the household ([the web app's README](../../src/web/README.md#state-and-offline)).
 5. **Layout is container-driven.** Components respond to the space they are given, so the same ingredient panel works in a phone tab and a desktop column.
 6. **Design tokens** (colour, type, spacing, radius) are CSS variables, so theme and dark mode are data.
 

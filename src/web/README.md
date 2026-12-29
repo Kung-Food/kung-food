@@ -9,8 +9,10 @@ It does not import .NET code. It talks to the API through `src/api/`, generated 
 ## Where things go
 
 - `src/ui/`: our wrappers over Nuxt UI (`AppButton.vue`, `AppDialog.vue`, `AppField.vue`, `AppSidePanel.vue`, `AppSortable.vue`). Small shared helpers for them sit beside them.
-- `src/features/<feature>/`: one folder per feature, with its components, its composables (`useX.ts`), its API calls (`xSource.ts`) and its pure logic as plain `.ts` files that tests drive without the DOM.
-- `src/pages/`: one component per route, thin: it composes feature components.
+- `src/features/<feature>/`: one folder per feature, with its components, its composables (`useX.ts`), its API calls (`xSource.ts`) and its pure logic as plain `.ts` files that tests drive without the DOM. Its journeys, the tests that open the app on a page, are here too, not in `pages/`.
+- `src/features/recipe/`: the largest feature. The model and the sources are at its root; the rest is in a folder for each part: `list/`, `view/`, `scale/`, `tags/`, `verdicts/`, `editor/`, `cook/`, `cover/`, `photo/`, `history/`, `share/` and `delete/`.
+- `src/shared/`: what no feature owns, such as a failure in words (`failure.ts`), reading with a saved copy to fall back on (`savedCopy.ts`), the connection (`useOnline.ts`) and dates and text (`weekDates.ts`, `dateWords.ts`, `joinWithAnd.ts`). It imports no feature except `features/offline`.
+- `src/pages/`: one component per route, thin: it composes feature components. The only tests here are named exactly for a page (`RecipesPage.test.ts`).
 - `src/layout/`: the shell, the side bar and the tab bar (`navItems.ts`).
 - The pages before the app is open (sign in, register and their like) use `features/session/EntryPage.vue`; its `kf-entry` scope in `theme.css` makes the controls larger, sizes only.
 - `src/api/`: the generated client (`generated/`, committed).
@@ -18,7 +20,7 @@ It does not import .NET code. It talks to the API through `src/api/`, generated 
 - `index.html`: also holds the splash. `src/mountWhenReady.ts` keeps it up until the session guard has settled on a first page, so no page is drawn before we know who is asking.
 - `src/router.ts`: routes. A route needs a signed-in session unless it has `meta.public`; `meta.fullscreen` drops the shell, as cook mode does.
 
-A test sits beside the file it tests as `*.test.ts`.
+A test sits beside the file it tests as `*.test.ts`. Two files in a folder never differ only in the case of a letter (`Tonight.test.ts` and `tonight.test.ts`): macOS and Windows keep one of them.
 
 ## Rules
 
@@ -29,6 +31,7 @@ Each is checked by a script that `Web-Checks` runs.
 3. `src/kitchen/` passes the golden fixtures in [`src/fixtures/kitchen/`](../fixtures/kitchen/README.md), the same ones the C# engine passes (`fixtures.test.ts`, and `ingredientLine.test.ts` for the line parser rows in `parse/`). The browser does no quantity maths of its own: an amount is shown by the Kitchen display code from the API's exact parts (fractions as `BigInt` ratios, never floats), and a sum is made on the server (hard rules 4 and 8).
 4. The design tokens reach the built CSS and the fonts are bundled (`check:tokens`). Icons are bundled and the built JS never calls the Iconify service (`check:icons`). Text and its background meet the contrast rules (`check:contrast`).
 5. The service worker caches the app shell and no runtime request: no `/api/` response and no photo (`check:pwa`; [ADR 0011](../../doc/decisions/0011-pwa-shell.md)).
+6. A feature imports only the features it already did (`check:features`, against `scripts/feature-imports.json`; tests are not counted). Put what two features need in `src/shared/`. When a new import is right, or one is gone, run `npm run check:features -- --update` and commit the file.
 
 ## State and offline
 
@@ -58,7 +61,7 @@ Something that polls (an import, a photo being made) stops when the page is hidd
 - Sizes: a wrapper reads `--kf-control`, `--kf-chip`, `--kf-target` and their siblings from `theme.css` (for example `min-h-(--kf-control)`), never a fixed height or `min-h-11`, and puts `kf-hit` on a control that is smaller than a finger. A text link is `inline-flex min-h-(--kf-hit) items-center`, which is 44 px on touch and changes nothing with a mouse. A field's label is part of its tap area only when it touches the field, so a field with a hidden label, or with something between the two, is at least `--kf-hit` high itself. The values change with `pointer: coarse`, and cook mode (`.kf-night`) sets its own.
 - Hooks for the acceptance journeys are `data-*` attributes named for the thing (`data-recipe-list`, `data-shopping-item`), set on the element the journey reads or acts on, not `class` or text. Grep `data-` in the feature to find them.
 - The recipe view's scale and units are kept per recipe on the device; cook mode reads the same choice. A recipe with none starts in the units last chosen (`getLastUnits` in `useRecipeViewSettings.ts`).
-- The side bar (cookbooks) and the recipe list (cookbooks and tags) share one store, `features/recipe/useCookbooksAndTagsStore.ts`, for their counts. A source that changes a recipe, tag or cookbook calls `announceRecipesChanged()` (`recipesChange.ts`), which makes the store read again; a new source that does so must call it. `AppShell` turns the store on only for a signed-in shell. Recipe rows are `features/recipe/RecipeCard.vue`; the side bar entries are `layout/SideBarCookbooks.vue`. See [ADR 0085](../../doc/decisions/0085-side-bar-leads-to-cookbooks-and-tags.md).
+- The side bar (cookbooks) and the recipe list (cookbooks and tags) share one store, `features/recipe/tags/useCookbooksAndTagsStore.ts`, for their counts. A source that changes a recipe, tag or cookbook calls `announceRecipesChanged()` (`recipesChange.ts`), which makes the store read again; a new source that does so must call it. `AppShell` turns the store on only for a signed-in shell. Recipe rows are `features/recipe/list/RecipeCard.vue`; the side bar entries are `layout/SideBarCookbooks.vue`. See [ADR 0085](../../doc/decisions/0085-side-bar-leads-to-cookbooks-and-tags.md).
 - `bg-primary` is the button's green and `text-primary` is the link colour (`--kf-link`), a lighter green in the dark theme. Something in the main colour that alone shows a state on a panel uses the link colour.
 - Cook mode's night theme is the `.kf-night` scope in `theme.css`. Anything portalled out of it must target `#kf-night` (`AppSidePanel` and `AppDialog` have a `portal` prop), or it falls back to the app's theme.
 - Times are stored as wall-clock end times, never as tick counts, so a timer survives a hidden tab.
