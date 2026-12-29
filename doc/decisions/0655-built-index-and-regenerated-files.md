@@ -4,12 +4,12 @@ Date: 2026-12-29. Area: build, docs. Status: accepted.
 
 ## Context
 
-Several sessions build slices at the same time, each in its own worktree and pull request. Replaying all 449 merge commits with `git merge-tree` gave 100 conflicts, and 81 of them were only in Markdown or generated files: `doc/decisions/README.md` in 64, `generated/index.ts` and `08-roadmap.md` in 27 each, `generated/sdk.gen.ts` in 18, the EF model snapshot in 14. Every one was two branches adding to one list or one long line. The roadmap is split in a change of its own.
+Several sessions build slices at the same time, each in its own worktree and pull request. Replaying all 449 merge commits with `git merge-tree` gave 100 conflicts, and 81 of them were only in Markdown or generated files: `doc/decisions/README.md` in 64, `generated/index.ts` and `08-roadmap.md` in 27 each, `generated/sdk.gen.ts` in 18, the EF model snapshot in 14. Most were two branches adding to the same end of a list, or to the same long line. The roadmap is split in a change of its own.
 
 ## Decision
 
 1. **The decision index is built, not committed.** Each ADR's third line has its date, area and status. `./build.ps1 Generate-Decisions` writes `artifacts/decisions.md` from them, and the architecture tests fail for a record it could not list.
-2. **A new ADR has its issue's number.** Two branches never share an issue, so they never pick one number. A second ADR of an issue adds a letter. Records 0001 to 0220 keep their numbers. Issue numbers were at 655 when this was decided, so the two series cannot meet, and a test refuses a number between them.
+2. **A new ADR has its issue's number.** Two branches never share an issue, so they never pick one number. When the number is taken, by another ADR of the issue or by an old record, it adds a letter. Records 0001 to 0220 keep their numbers. A test refuses 0221 to 0240, the numbers a branch that still counts would take; the issues with those numbers are closed.
 3. **The generated client has no `index.ts`**, which nothing imported, and Prettier formats the rest, so an import list has one name per line.
 4. **A generated file is never merged by hand.** [Merge conflicts](../merge-conflicts.md) says how to make each one again.
 
@@ -21,9 +21,9 @@ Several sessions build slices at the same time, each in its own worktree and pul
 ## Costs accepted
 
 1. The index with areas and statuses needs a command. `grep` on the headings needs none.
-2. ADR numbers no longer run without gaps, and from 0655 they follow the order of issues, not of decisions.
+2. ADR numbers no longer run without gaps, and the new ones follow the order of issues, not of decisions.
 3. Prettier is a development dependency of the web app, used only on the generated client. A Prettier upgrade can change the files, so its version is exact.
-4. `sdk.gen.ts` and `openapi.json` can still conflict when two branches add neighbouring operations, and the EF snapshot when two branches change neighbouring entities.
+4. `sdk.gen.ts`, `types.gen.ts` and `openapi.json` can still conflict when two branches add neighbouring operations, and the EF snapshot when two branches change neighbouring entities.
 
 ## Not chosen
 

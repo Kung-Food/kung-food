@@ -181,12 +181,17 @@ Task("Generate-Decisions")
     .IsDependentOn("Restore")
     .Does(() =>
     {
+        var index = root.CombineWithFilePath("artifacts/decisions.md");
+        if (FileExists(index))
+            DeleteFile(index);
         Test(
             "KungFood.Architecture.Tests",
             "decisions",
             new Dictionary<string, string?> { ["WRITE_DECISIONS"] = "1" },
             "--treenode-filter /*/*/DecisionIndexRules/*"
         );
+        if (!FileExists(index))
+            throw new CakeException("The index was not written.");
         Information("The index is in artifacts/decisions.md.");
     });
 

@@ -2,13 +2,14 @@ using System.Text.RegularExpressions;
 
 namespace KungFood.Architecture.Tests;
 
-/// <summary>What the index says of one decision record, read from the file's name, heading and third line.</summary>
+/// <summary>One decision record as its file name, heading and third line tell it, with the files that line links to.</summary>
 internal sealed partial record DecisionRecord(
     string File,
     string Number,
     string Title,
     string Area,
-    string Status
+    string Status,
+    IReadOnlyList<string> LinkedFiles
 )
 {
     private static readonly string Folder = Path.Combine(SourceTree.Root, "doc", "decisions");
@@ -20,11 +21,11 @@ internal sealed partial record DecisionRecord(
     private static partial Regex MatchHeading();
 
     [GeneratedRegex(
-        @"^Date: \d{4}-\d{2}-\d{2}\. Area: (?<area>[^.]+)\. Status: (?<status>(accepted|proposed|superseded by|partly superseded by).*?)\.(?=\s|$)"
+        @"^Date: (?<date>\d{4}-\d{2}-\d{2})\. Area: (?<area>[^\s.,][^.]*)\. Status: (?<status>((accepted|proposed)(?=[;.])|(partly )?superseded by \[).*?)\.(?=\s|$)"
     )]
     private static partial Regex MatchFacts();
 
-    [GeneratedRegex(@"\]\((?<file>[^)\s]+\.md)\)")]
+    [GeneratedRegex(@"\]\((?<file>[^)\s#]+\.md)(#[^)]*)?\)")]
     private static partial Regex MatchLinkedFile();
 
     /// <summary>Lists every Markdown file of doc/decisions except its README, by name.</summary>
@@ -46,8 +47,14 @@ internal sealed partial record DecisionRecord(
         var lines = text.ReplaceLineEndings("\n").Split('\n');
         var name = MatchFileName().Match(file);
         var heading = MatchHeading().Match(lines[0]);
-        var facts = MatchFacts().Match(lines.ElementAtOrDefault(2) ?? "");
-        if (!name.Success || !heading.Success || !facts.Success)
+        var statusLine = lines.ElementAtOrDefault(2) ?? "";
+        var facts = MatchFacts().Match(statusLine);
+        if (
+            !name.Success
+            || !heading.Success
+            || !facts.Success
+            || !DateOnly.TryParseExact(facts.Groups["date"].Value, "yyyy-MM-dd", out _)
+        )
             return null;
 
         var number = name.Groups["number"].Value;
@@ -57,15 +64,16 @@ internal sealed partial record DecisionRecord(
                 number,
                 heading.Groups["title"].Value,
                 facts.Groups["area"].Value,
-                facts.Groups["status"].Value
+                facts.Groups["status"].Value,
+                [
+                    .. MatchLinkedFile()
+                        .Matches(statusLine)
+                        .Select(m => m.Groups["file"].Value),
+                ]
             )
             : null;
     }
 
     public static IReadOnlyList<DecisionRecord> ReadAll() =>
         [.. ListFiles().Select(file => Parse(file, ReadText(file))).OfType<DecisionRecord>()];
-
-    /// <summary>Lists the files the status links to, such as the record that supersedes this one.</summary>
-    public IReadOnlyList<string> ListFilesNamedInStatus() =>
-        [.. MatchLinkedFile().Matches(Status).Select(match => match.Groups["file"].Value)];
 }
