@@ -4,6 +4,7 @@ using KungFood.Testing;
 
 namespace KungFood.Integration.Tests.RecipePhotos;
 
+[NotInParallel(nameof(TimedUseCaseSystem))]
 public class TimingOutAPhoto
 {
     [ClassDataSource<TimedUseCaseSystem>(Shared = SharedType.PerTestSession)]

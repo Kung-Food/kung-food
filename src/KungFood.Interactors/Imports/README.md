@@ -17,6 +17,7 @@ Turning a web address, pasted text or an uploaded file into a draft a member rev
 11. `AwaitImport` reads the import every 500 ms until it leaves `Queued` and `Fetched` or `MaxWait` ends, then answers as `GetImport` does; the wait uses `TimeProvider` and the caller holds no loop. Used by the MCP tool `import_recipe` ([ADR 0126](../../../doc/decisions/0126-mcp-import-recipe.md)).
 12. `ReadImportWithAi` is the member's "Retry with AI" on a drafted import: it reads the snapshot again, asks the model once and replaces the ingredients and steps through `GapFilling.ReplaceIngredientsAndSteps`. A refusal leaves the draft as it was, unlike a rerun of `BuildImportDraft`.
 13. A `Url` import of a `YouTubeAddress` asks `IVideoReader` first and fetches the page only when that gives nothing. A video's snapshot is the `Video` as JSON (`VideoContentType`) and its final address the watch address; a video whose draft has no ingredient line and no step is `NothingReadable`, not an empty draft.
+14. `FetchImport`, `BuildImportDraft` and `FetchImportImage` each have a time budget in `ImportRules`; past it the import, or its photo, is failed as `TimedOut`; a second reading of a drafted import that runs out of time leaves the draft ([ADR 0663](../../../doc/decisions/0663-time-budgets-for-background-jobs.md)). `BuildImportDraft` adds the model's time limit for each call it may make: change `ImportModelFallback.MostModelCalls` when it may make more.
 
 ## Where things are
 

@@ -22,6 +22,8 @@ public static class ArchiveRules
 
     public const int ListLimit = 10;
 
+    public static readonly TimeSpan RestoreBudget = TimeSpan.FromMinutes(30);
+
     public const string Manifest = "manifest.json";
 
     public const string Cookbooks = "cookbooks.json";

@@ -6,6 +6,7 @@ using KungFood.Domain.Imports;
 using KungFood.Domain.Storage;
 using KungFood.Interactors.Storage;
 using KungFood.Repositories;
+using Microsoft.Extensions.Logging;
 using Wolverine;
 using Wolverine.Attributes;
 using Wolverine.Runtime.Handlers;
@@ -16,17 +17,63 @@ namespace KungFood.Interactors.Imports;
 [WolverineHandler]
 public static class ImportFetchHandlers
 {
-    /// <summary>
-    /// Gives <see cref="FetchImport"/> 90 seconds instead of the usual limit, because reading a video may take 40 and its page may
-    /// then still have to be fetched.
-    /// </summary>
+    /// <summary>Raises the time limit of a fetch above the handler's own budget.</summary>
     public static void Configure(HandlerChain chain)
     {
         if (chain.MessageType == typeof(FetchImport))
-            chain.ExecutionTimeoutInSeconds = 90;
+            HandlerTimeBudget.RaiseLimit(chain);
     }
 
     public static async Task<OutgoingMessages> Handle(
+        FetchImport command,
+        IImportRepository imports,
+        IPageFetcher fetcher,
+        IVideoReader videos,
+        IDocumentTextReader documents,
+        IDocumentPictureReader pictures,
+        IPaprikaRecipeReader paprika,
+        HouseholdFiles blobs,
+        TimeProvider clock,
+        ILoggerFactory logs,
+        CancellationToken cancellationToken
+    )
+    {
+        using var budget = new HandlerTimeBudget(ImportRules.FetchBudget, clock, cancellationToken);
+        try
+        {
+            return await FetchAsync(
+                command,
+                imports,
+                fetcher,
+                videos,
+                documents,
+                pictures,
+                paprika,
+                blobs,
+                clock,
+                budget.Token
+            );
+        }
+        catch (Exception failure) when (budget.IsFromTime(failure))
+        {
+            logs.CreateLogger("KungFood.Imports")
+                .LogWarning(
+                    failure,
+                    "Import {ImportId} was not fetched in time.",
+                    command.ImportId
+                );
+            await imports.MarkFailedAsync(
+                command.Caller.HouseholdId,
+                command.ImportId,
+                ImportFailure.TimedOut,
+                cancellationToken
+            );
+            return [];
+        }
+    }
+
+    /// <summary>Fetches the page, video or file of a queued import and keeps it as its snapshot.</summary>
+    private static async Task<OutgoingMessages> FetchAsync(
         FetchImport command,
         IImportRepository imports,
         IPageFetcher fetcher,

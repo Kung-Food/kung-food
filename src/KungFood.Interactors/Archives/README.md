@@ -10,6 +10,7 @@ Bringing a Download everything zip back in as a background restore. Decision: [A
 4. A photo is handed to the `AddRecipePhoto` handler, so the existing pipeline makes the sizes. Cookbooks are made or filled by name; one made takes the archive's colour and chosen cover (an unknown or missing colour is picked as for a new one), one already there keeps its own.
 5. For a recipe it adds, `CookLogRestorer` adds the entries of `cooklog/<same name>.json` ([ADR 0069](../../../doc/decisions/0069-cook-log-in-the-archive.md)). A verdict is kept only for an eater whose name has the same `TextKey`; restore never creates an eater.
 6. Progress is recorded as it goes and the restore ends with a summary that is kept. The upload is deleted when the work ends.
+7. The restore has `ArchiveRules.RestoreBudget`; past it the restore is failed, and what was added stays. A restore found `Running` was stopped: before it reads the upload it sends again the sizes of photos still `Processing` (a settled one sent again does only that), it gives the one recipe in flight the photo and cook log entries it lacks, only when that recipe was made since the restore started and is not the same as one earlier in the archive, and it never lowers the progress ([ADR 0663](../../../doc/decisions/0663-time-budgets-for-background-jobs.md)). A new step for a recipe must be safe to run again there, and nothing after the restore is marked may throw.
 
 ## Where things are
 

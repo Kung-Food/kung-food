@@ -34,6 +34,9 @@ internal static class ImportModelFallback
         + "Copy characters from the line. Never calculate, convert, round or translate, and never write a number as a word. "
         + "If you cannot do an item exactly from the line, leave it out.";
 
+    /// <summary>The most calls one draft makes: one for the page's text and one for its unsure lines.</summary>
+    internal const int MostModelCalls = 2;
+
     private static readonly JsonSerializerOptions Plain = new()
     {
         Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,

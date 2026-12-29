@@ -228,7 +228,11 @@ internal static class ImportMapping
                 "The site's robots.txt stopped this import. It is ignored now, so try again.",
             ImportFailure.TooLarge => "The page is larger than the size limit.",
             ImportFailure.NotAWebPage => "The address did not give a web page.",
-            ImportFailure.TimedOut => "The site took too long to answer.",
+            ImportFailure.TimedOut when kind == Domain.Imports.ImportSourceKind.File =>
+                "Reading the file took too long. Try again.",
+            ImportFailure.TimedOut when kind == Domain.Imports.ImportSourceKind.Text =>
+                "Reading the text took too long. Try again.",
+            ImportFailure.TimedOut => "The page took too long to fetch or read. Try again.",
             ImportFailure.Unreachable =>
                 "The site could not be reached, or sent the fetcher around in circles.",
             ImportFailure.BadStatus => "The site answered with an error instead of the page.",

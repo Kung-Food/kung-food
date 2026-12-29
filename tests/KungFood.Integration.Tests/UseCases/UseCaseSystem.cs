@@ -33,6 +33,7 @@ public class UseCaseSystem : IAsyncInitializer, IAsyncDisposable
     // The API keeps its messages in the default schema; this host keeps its own so neither takes the other's.
     private readonly string _messageSchema;
     private readonly bool _openFoodFactsOn;
+    private readonly TimeSpan _executionTimeout;
 
     private IHost? _host;
     private ScriptedBlobs? _blobs;
@@ -47,8 +48,14 @@ public class UseCaseSystem : IAsyncInitializer, IAsyncDisposable
     public UseCaseSystem()
         : this(new AmbientClock(), "usecases") { }
 
-    protected UseCaseSystem(AmbientClock clock, string messageSchema, bool openFoodFactsOn = true)
+    protected UseCaseSystem(
+        AmbientClock clock,
+        string messageSchema,
+        bool openFoodFactsOn = true,
+        TimeSpan? executionTimeout = null
+    )
     {
+        _executionTimeout = executionTimeout ?? TimeSpan.FromSeconds(10);
         Clock = clock;
         _messageSchema = messageSchema;
         _openFoodFactsOn = openFoodFactsOn;
@@ -83,6 +90,23 @@ public class UseCaseSystem : IAsyncInitializer, IAsyncDisposable
             await setup.SetupMessageStoreAsync();
             await setup.GrantMessageStoreAccessAsync(_messageSchema);
         }
+        await StartHostAsync();
+    }
+
+    /// <summary>Stops the host as a stop of the app does, and starts another on the same database and message schema.</summary>
+    protected async Task RestartHostAsync()
+    {
+        await _host!.StopAsync();
+        _host.Dispose();
+        _inbox?.Dispose();
+        await StartHostAsync();
+    }
+
+    protected virtual void ConfigureMessaging(WolverineOptions options) =>
+        options.Durability.Mode = DurabilityMode.Solo;
+
+    private async Task StartHostAsync()
+    {
         _host = await Build(Databases.AppResource);
         _blobs = _host.Services.GetRequiredService<ScriptedBlobs>();
         _images = _host.Services.GetRequiredService<ScriptedImages>();
@@ -209,8 +233,8 @@ public class UseCaseSystem : IAsyncInitializer, IAsyncDisposable
         builder.AddKungFoodInteractors(options =>
         {
             options.UseKungFoodPostgres(builder.Configuration, _messageSchema);
-            options.Durability.Mode = DurabilityMode.Solo;
-            options.DefaultExecutionTimeout = TimeSpan.FromSeconds(10);
+            options.DefaultExecutionTimeout = _executionTimeout;
+            ConfigureMessaging(options);
         });
         return builder.Build();
     }

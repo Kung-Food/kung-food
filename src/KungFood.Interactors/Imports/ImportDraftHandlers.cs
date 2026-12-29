@@ -7,8 +7,10 @@ using KungFood.Domain.Imports;
 using KungFood.Interactors.Models;
 using KungFood.Interactors.Storage;
 using KungFood.Repositories;
+using Microsoft.Extensions.Logging;
 using Wolverine;
 using Wolverine.Attributes;
+using Wolverine.Runtime.Handlers;
 
 namespace KungFood.Interactors.Imports;
 
@@ -16,7 +18,73 @@ namespace KungFood.Interactors.Imports;
 [WolverineHandler]
 public static class ImportDraftHandlers
 {
+    /// <summary>Raises the time limit of drafting above the handler's own budget.</summary>
+    public static void Configure(HandlerChain chain)
+    {
+        if (chain.MessageType == typeof(BuildImportDraft))
+            HandlerTimeBudget.RaiseLimit(chain);
+    }
+
     public static async Task<OutgoingMessages> Handle(
+        BuildImportDraft command,
+        IImportRepository imports,
+        IRecipeRepository recipes,
+        HouseholdFiles blobs,
+        IRecipePageReader reader,
+        IReadableTextExtractor readable,
+        IDocumentTextReader documents,
+        IDocumentPictureReader pictures,
+        IPaprikaRecipeReader paprika,
+        IImageProcessor images,
+        ModelCaller models,
+        TimeProvider clock,
+        ILoggerFactory logs,
+        CancellationToken cancellationToken
+    )
+    {
+        using var budget = new HandlerTimeBudget(
+            ImportRules.ReadBudget + ImportModelFallback.MostModelCalls * models.RequestTimeout,
+            clock,
+            cancellationToken
+        );
+        try
+        {
+            return await DraftAsync(
+                command,
+                imports,
+                recipes,
+                blobs,
+                reader,
+                readable,
+                documents,
+                pictures,
+                paprika,
+                images,
+                models,
+                budget.Token
+            );
+        }
+        catch (Exception failure) when (budget.IsFromTime(failure))
+        {
+            logs.CreateLogger("KungFood.Imports")
+                .LogWarning(failure, "Import {ImportId} was not read in time.", command.ImportId);
+            var householdId = command.Caller.HouseholdId;
+            if (
+                await imports.FindAsync(householdId, command.ImportId, cancellationToken) is
+                { Status: ImportStatus.Fetched }
+            )
+                await imports.MarkFailedAsync(
+                    householdId,
+                    command.ImportId,
+                    ImportFailure.TimedOut,
+                    cancellationToken
+                );
+            return [];
+        }
+    }
+
+    /// <summary>Reads the snapshot of a fetched import into its draft, or marks why it cannot be.</summary>
+    private static async Task<OutgoingMessages> DraftAsync(
         BuildImportDraft command,
         IImportRepository imports,
         IRecipeRepository recipes,

@@ -12,3 +12,4 @@ What a household spends on model calls, and its own model key.
 6. An address is kept only when `IPublicWeb` says it leads to a public server.
 7. The budget and the ceiling hold only what the server's operator pays for ([ADR 0203](../../../doc/decisions/0203-own-key-calls-are-outside-the-budget.md)). `ModelCaller` looks for the household's key before either, and a new sum or count of `ModelCalls` compared with a limit leaves out rows with `WithHouseholdKey`.
 8. A key test (`TestHouseholdModelKey`) asks with the stored key it read, through `ModelCaller.AskWithStoredKeyAsync`, so it can never reach the server's key. With none stored it is `NoHouseholdModelKey` and nothing is asked ([ADR 0206](../../../doc/decisions/0206-testing-a-households-own-key.md)).
+9. `IModelGateway.RequestTimeout` is the longest one call takes (`Models:RequestTimeout`). A queued job that asks a model counts it into its time budget, through `ModelCaller.RequestTimeout`.

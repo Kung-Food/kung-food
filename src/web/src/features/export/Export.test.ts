@@ -11,6 +11,7 @@ import { household, householdId, soup, soupId } from '@/test/recipeFakes'
 import { stubViewport } from '@/test/viewport'
 
 import { expectToast } from '@/test/toasts'
+import { onRecipesChanged } from '@/features/recipe/recipesChange'
 
 const recipePath = `GET /api/households/${householdId}/recipes/${soupId}`
 const online = {
@@ -292,6 +293,7 @@ describe('bringing an archive in', () => {
           {
             ...done,
             state: 'Failed',
+            recipesDone: 0,
             summary: null,
             failure: { code: 'NotAKungFoodArchive', message: 'This zip is not a Kung Food archive.' },
           },
@@ -301,6 +303,30 @@ describe('bringing an archive in', () => {
 
     expect(findPanel()!.querySelector('[data-archive-summary]')!.textContent).toContain('Nothing was brought in')
     expect(findPanel()!.querySelector('[data-archive-summary]')!.textContent).toContain('not a Kung Food archive')
+  })
+
+  it('says not everything was brought in when the restore failed part way, even in its first recipe', async () => {
+    await openAccount({
+      ...account,
+      [`GET ${restoresPath}`]: () =>
+        Response.json([{ ...done, state: 'Failed', recipesDone: 0, summary: null, failure: { code: 'Unexpected', message: 'Try again.' } }]),
+    })
+    await vi.waitFor(() => expect(findPanel()!.querySelector('[data-archive-summary]')).not.toBeNull())
+
+    expect(findPanel()!.querySelector('[data-archive-summary]')!.textContent).toContain('Not everything was brought in')
+  })
+
+  it('tells that recipes changed when a running restore ends as failed', async () => {
+    const changed = vi.fn()
+    const stopListening = onRecipesChanged(changed)
+    await openAccount({
+      ...account,
+      [`GET ${restoresPath}`]: () => Response.json([{ ...done, state: 'Running', recipesDone: 1, summary: null }]),
+      [`GET ${restoresPath}/restore-1`]: () => Response.json({ ...done, state: 'Failed', recipesDone: 1, summary: null }),
+    })
+
+    await vi.waitFor(() => expect(changed).toHaveBeenCalled())
+    stopListening()
   })
 
   const holdUpload = async () => {
