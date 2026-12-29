@@ -1,5 +1,5 @@
 import type { ImportDraftDetail, NewRecipe, RecipeDetail, YieldDetail } from '@/api'
-import { formatMinutes } from '../servings'
+import { formatMinutes } from '@/shared/formatMinutes'
 import { formatMakes, readMakes, readTime } from './factText'
 import { TAGS_MAX, TAG_MAX_LENGTH, buildTagKey } from '../tags'
 

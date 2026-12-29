@@ -1,5 +1,5 @@
 import type { SignInMethods } from '@/api'
-import { joinWithAnd } from '@/features/text/joinWithAnd'
+import { joinWithAnd } from '@/shared/joinWithAnd'
 
 export const formatPasskeyCount = (count: number) => (count === 1 ? '1 passkey' : `${count} passkeys`)
 

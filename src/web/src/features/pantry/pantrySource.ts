@@ -39,8 +39,8 @@ import {
   type StockState,
 } from '@/api'
 import { useHouseholdStore } from '@/features/household/useHouseholdStore'
-import { getTodayDate } from '@/features/planning/weekDates'
-import { toFailure } from '@/features/recipe/recipeSource'
+import { getTodayDate } from '@/shared/weekDates'
+import { toFailure } from '@/shared/failure'
 
 export const needsConnection = 'The pantry needs a connection.'
 

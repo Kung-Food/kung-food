@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue'
-import { deleteRecipeOf, toFailure, forgetRecipe } from '../recipeSource'
+import { deleteRecipeOf, forgetRecipe } from '../recipeSource'
+import { toFailure } from '@/shared/failure'
 
 export interface DeleteTarget {
   recipeId: string

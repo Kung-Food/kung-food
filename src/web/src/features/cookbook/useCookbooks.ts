@@ -1,5 +1,5 @@
 import { ref, shallowRef } from 'vue'
-import { type Failure, toFailure } from '@/features/recipe/recipeSource'
+import { type Failure, toFailure } from '@/shared/failure'
 import { type CookbookContents, type CookbookSummary, loadCookbook, loadCookbooks } from './cookbookSource'
 
 function useRead<T>(load: () => Promise<T>) {

@@ -1,7 +1,7 @@
 import { computed, getCurrentScope, nextTick, onScopeDispose, ref } from 'vue'
 import { ApiProblem, type RecipeListItem } from '@/api'
 import { type Delta, type GroupPlacement, type ItemPlacement, moveGroup, moveItem, stepGroup, stepItem } from '@/features/recipe/editor/moves'
-import { toFailure } from '@/features/recipe/recipeSource'
+import { toFailure } from '@/shared/failure'
 import { announceRecipesChanged } from '@/features/recipe/recipesChange'
 import type { SortMove } from '@/ui/sortable'
 import { useAppToast } from '@/ui/useAppToast'

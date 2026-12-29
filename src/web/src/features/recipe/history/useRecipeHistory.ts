@@ -1,7 +1,8 @@
 import { reactive, ref } from 'vue'
 import { ApiProblem } from '@/api'
 import { useAppToast } from '@/ui/useAppToast'
-import { type Failure, toFailure, loadRecipe, loadVersionChanges, loadVersions, restoreVersion } from '../recipeSource'
+import { loadRecipe, loadVersionChanges, loadVersions, restoreVersion } from '../recipeSource'
+import { type Failure, toFailure } from '@/shared/failure'
 import { useRecipeViewSettings } from '../useRecipeViewSettings'
 import { describeChanges } from './changeSentences'
 

@@ -1,4 +1,4 @@
-import { joinWithAnd } from '@/features/text/joinWithAnd'
+import { joinWithAnd } from '@/shared/joinWithAnd'
 
 export const needsConnection = 'Access tokens need a connection.'
 

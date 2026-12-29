@@ -1,6 +1,6 @@
 import { nextTick, ref } from 'vue'
 import { getFailureMessage } from '@/features/cookbook/cookbookSource'
-import { toFailure } from '@/features/recipe/recipeSource'
+import { toFailure } from '@/shared/failure'
 import { type CookbookShare, type ShareRole, changeShareRole, endShare, loadShares, makeLink } from './cookbookSharingSource'
 import { formatRoleChangedNotice, buildShareLink } from './sharingText'
 

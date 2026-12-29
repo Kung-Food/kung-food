@@ -1,5 +1,5 @@
-import { formatTimeSince } from '@/features/cookLog/cookLog'
-import { formatMinutes } from './servings'
+import { formatTimeSince } from '@/shared/dateWords'
+import { formatMinutes } from '@/shared/formatMinutes'
 
 /**
  * The line under a recipe's name: its time and when it was last cooked, or whichever it has; empty when neither.

@@ -1,5 +1,5 @@
 import type { PlannedMealDetail, WeekPlanDetail } from '@/api'
-import { listWeekDays } from './weekDates'
+import { listWeekDays } from '@/shared/weekDates'
 
 export const compareByPlace = (a: PlannedMealDetail, b: PlannedMealDetail) => a.day.localeCompare(b.day) || Number(a.position) - Number(b.position)
 

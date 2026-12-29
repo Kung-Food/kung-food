@@ -1,6 +1,6 @@
 import { reactive } from 'vue'
 import { getFailureMessage } from '@/features/cookbook/cookbookSource'
-import { toFailure } from '@/features/recipe/recipeSource'
+import { toFailure } from '@/shared/failure'
 import type { RecipeListItem } from '@/api'
 import { useAppToast } from '@/ui/useAppToast'
 import { saveCopyOf } from './cookbookSharingSource'

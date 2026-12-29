@@ -1,6 +1,6 @@
 import { computed, nextTick, reactive, ref } from 'vue'
 import { getFailureMessage } from '@/features/cookbook/cookbookSource'
-import { toFailure } from '@/features/recipe/recipeSource'
+import { toFailure } from '@/shared/failure'
 import { useErrorToast } from '@/ui/useErrorToast'
 import { added, deleted, isBlank, isTooLong, tooLong } from './recipeComments'
 import type { CommentSource, RecipeCommentItem } from './recipeCommentsSource'

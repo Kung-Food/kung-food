@@ -17,7 +17,7 @@ import MealPicture from './MealPicture.vue'
 import { compareByPlace, findLeftoverSources } from './plannedMeals'
 import { describeShelfFit, filterByChip, listShelfChips, sortForDinner, type ShelfChip } from './planShelf'
 import { needsConnection } from './planningSource'
-import { formatDayInWords, formatShortDay, getTodayDate } from './weekDates'
+import { formatDayInWords, formatShortDay, getTodayDate } from '@/shared/weekDates'
 
 const props = defineProps<{
   day: string

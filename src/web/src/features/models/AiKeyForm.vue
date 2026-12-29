@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 
 import { ApiProblem, type HouseholdModelKeyDetail, type HouseholdModelProvider } from '@/api'
 import { focusIfFree } from '@/features/account/focusIfFree'
 import PanelFoot from '@/features/account/PanelFoot.vue'
-import { toFailure } from '@/features/recipe/recipeSource'
+import { toFailure } from '@/shared/failure'
 import AppButton from '@/ui/AppButton.vue'
 import AppField from '@/ui/AppField.vue'
 import AppSelect from '@/ui/AppSelect.vue'

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { RecipePantryFitDetail } from '@/api'
-import { useOnline } from '@/features/export/useOnline'
+import { useOnline } from '@/shared/useOnline'
 import type { Recipe, UnitView, WeightUnit } from '@/features/recipe/recipeModel'
 import AppButton from '@/ui/AppButton.vue'
 import type { AppIconName } from '@/ui/icons'

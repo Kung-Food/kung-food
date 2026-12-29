@@ -1,6 +1,6 @@
 import { computed, onScopeDispose, ref, shallowRef } from 'vue'
 import type { ImportListItem } from '@/api'
-import { type Failure, toFailure } from '@/features/recipe/recipeSource'
+import { type Failure, toFailure } from '@/shared/failure'
 import { loadImportQueue } from './importSource'
 import { pollIntervalMs } from './useImport'
 

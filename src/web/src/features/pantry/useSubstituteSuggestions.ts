@@ -1,6 +1,6 @@
 import { computed, ref, shallowRef, watch, type Ref } from 'vue'
 import type { RecipePantryFitDetail } from '@/api'
-import { useOnline } from '@/features/export/useOnline'
+import { useOnline } from '@/shared/useOnline'
 import { checkModelAvailable } from '@/features/models/modelUsageSource'
 import { getFailureMessage, loadSubstituteSuggestions } from './pantrySource'
 

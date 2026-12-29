@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, toRef } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { CookLogSummaryDetail, RecipePantryFitDetail } from '@/api'
-import { getTodayDate } from '@/features/planning/weekDates'
+import { getTodayDate } from '@/shared/weekDates'
 import { formatFitWords, formatSimilarFoods, formatSuggestion, formatUseSoonWords } from '@/features/pantry/pantryFit'
 import { useSubstituteSuggestions } from '@/features/pantry/useSubstituteSuggestions'
 import AppButton from '@/ui/AppButton.vue'

@@ -6,7 +6,7 @@ import AppField from '@/ui/AppField.vue'
 import { useErrorToast } from '@/ui/useErrorToast'
 import { formatBasisFood, formatGramsInput } from './correctWeight'
 import { removeFoodWeight, saveFoodWeight } from './foodWeightSource'
-import { toFailure } from './recipeSource'
+import { toFailure } from '@/shared/failure'
 import type { Ingredient } from './recipeModel'
 
 const props = defineProps<{ ingredient: Ingredient | null }>()

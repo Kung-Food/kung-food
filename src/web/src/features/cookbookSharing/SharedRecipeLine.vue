@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import type { RecipeListItem } from '@/api'
 import { listShortWarnings } from '@/features/planning/shortWarnings'
-import { formatMinutes } from '@/features/recipe/servings'
+import { formatMinutes } from '@/shared/formatMinutes'
 import AppIcon from '@/ui/AppIcon.vue'
 
 /** What a shared recipe's card says under its name: its time, what someone here does not eat, whether it is new, and its comments. */

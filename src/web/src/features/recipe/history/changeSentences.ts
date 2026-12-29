@@ -1,7 +1,7 @@
 import type { IngredientLineDetail, RecipeChangeDetail, YieldDetail } from '@/api'
 import { type Quantity, type UnitSystem, STRICT_TOLERANCE, displayQuantity, createExactQuantity, findUnit, createRangeQuantity, createRational, renderDisplayed, scaleYield, formatYield } from '@/kitchen'
 import { formatAmount, fromFraction } from '../editor/quantityText'
-import { formatMinutes } from '../servings'
+import { formatMinutes } from '@/shared/formatMinutes'
 
 const quoteText = (text: string | null) => (text ? `“${text}”` : 'nothing')
 

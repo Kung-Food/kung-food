@@ -1,6 +1,7 @@
 import type { CookLogVerdictKind, Fraction } from '@/api'
 import { createRational, equals, formatYield, ratioToString, scaleYield } from '@/kitchen'
 import { parseScale, type RecipeYield } from '@/features/recipe/recipeModel'
+import { formatDateInWords } from '@/shared/dateWords'
 import { computeServings, formatFactor, getServingsUnit } from '@/features/recipe/servings'
 
 export const NOTE_MAX_LENGTH = 1000
@@ -16,14 +17,6 @@ export const verdictOptions: { label: string; value: CookLogVerdictKind }[] = [
 export const getVerdictTone = (verdict: CookLogVerdictKind) =>
   ({ Loved: 'good', Liked: 'good', Tolerated: 'caution', Refused: 'bad' } as const)[verdict]
 
-export const toDayNumber = (date: string) => {
-  const [year, month, day] = date.split('-').map(Number)
-  return Date.UTC(year!, month! - 1, day!) / 86_400_000
-}
-
-export const formatDateInWords = (date: string) =>
-  new Date(toDayNumber(date) * 86_400_000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-
 /** The date of a cook in words, with its year only when it is not this year. */
 export const formatCookDate = (date: string, today: string) =>
   date.slice(0, 4) === today.slice(0, 4) ? formatDateInWords(date).replace(/ \d{4}$/, '') : formatDateInWords(date)
@@ -35,16 +28,6 @@ export function describeMadeAmount(recipeYield: RecipeYield | undefined, scale: 
   const made = scaleYield(recipeYield.amount, recipeYield.amountTo, factor)
   const unit = made.amountTo ? recipeYield.unit || 'servings' : getServingsUnit(recipeYield, computeServings(recipeYield.amount, factor))
   return `${formatYield(made)} ${unit}`
-}
-
-/** "today", "yesterday", "3 days ago", "5 weeks ago", then the date in words. */
-export function formatTimeSince(date: string, today: string): string {
-  const days = toDayNumber(today) - toDayNumber(date)
-  if (days <= 0) return 'today'
-  if (days === 1) return 'yesterday'
-  if (days < 14) return `${days} days ago`
-  if (days < 60) return `${Math.floor(days / 7)} weeks ago`
-  return `on ${formatDateInWords(date)}`
 }
 
 export const formatTimesCooked = (times: number) => (times === 1 ? 'Cooked once' : `Cooked ${times} times`)

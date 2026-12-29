@@ -1,6 +1,6 @@
 import type { PlannedMealDetail, ShoppingItemDetail } from '@/api'
 import { compareByPlace } from '@/features/planning/plannedMeals'
-import { addDays, formatShortDayMonth, formatWeekday } from '@/features/planning/weekDates'
+import { addDays, formatShortDayMonth, formatWeekday } from '@/shared/weekDates'
 import { listRecipes } from './shoppingAmount'
 
 /** Each recipe's next dinner still to be cooked. */

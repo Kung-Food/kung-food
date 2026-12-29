@@ -1,5 +1,5 @@
 import type { CookLogVerdictKind, RecipeListItem } from '@/api'
-import { toDayNumber } from '@/features/cookLog/cookLog'
+import { toDayNumber } from '@/shared/dateWords'
 
 export interface Person {
   id: string

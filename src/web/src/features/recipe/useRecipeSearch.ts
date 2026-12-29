@@ -1,7 +1,8 @@
 import { ref, shallowRef, watch, type Ref } from 'vue'
 import type { RecipeListItem } from '@/api'
 import type { ListOrder } from './recipeOrder'
-import { type Failure, toFailure, searchRecipeList } from './recipeSource'
+import { searchRecipeList } from './recipeSource'
+import { type Failure, toFailure } from '@/shared/failure'
 
 /** Asks for the recipes matching the text, sorted by the server when `sort` is given. Asking again cancels the earlier question, and only the newest answer is kept. */
 export function useRecipeSearch(text: Ref<string>, sort: Ref<ListOrder | undefined> = ref(undefined)) {

@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 import { ApiProblem, type DrivePickerSettings, type ImportDetail } from '@/api'
-import { toFailure } from '@/features/recipe/recipeSource'
+import { toFailure } from '@/shared/failure'
 import { googleDrive, type GoogleDrive } from './googleDrive'
 import { startDriveImportOf } from './importSource'
 

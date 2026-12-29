@@ -3,12 +3,13 @@ import { computed } from 'vue'
 import type { CookLogEntryDetail } from '@/api'
 import type { RecipeYield } from '@/features/recipe/recipeModel'
 import { verdictMarks } from '@/features/recipe/verdictMarks'
-import { getTodayDate } from '@/features/planning/weekDates'
+import { getTodayDate } from '@/shared/weekDates'
 import AppAvatar from '@/ui/AppAvatar.vue'
 import AppIcon from '@/ui/AppIcon.vue'
 import AppIconButton from '@/ui/AppIconButton.vue'
 import AppMenu from '@/ui/AppMenu.vue'
-import { describeMadeAmount, formatCookDate, formatDateInWords } from './cookLog'
+import { describeMadeAmount, formatCookDate } from './cookLog'
+import { formatDateInWords } from '@/shared/dateWords'
 
 const props = defineProps<{ entry: CookLogEntryDetail; recipeYield?: RecipeYield; blocked: boolean; readTone: (eaterId: string) => number }>()
 const emit = defineEmits<{ edit: []; remove: [] }>()

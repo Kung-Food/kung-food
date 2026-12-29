@@ -1,6 +1,6 @@
 import type { MenuDetail, MenuDishDetail, MenuListItem, MenuTimelineEntryDetail } from '@/api'
 import { formatScaleText } from '@/features/cookLog/cookLog'
-import { formatDayInWords, formatShortDayMonth } from '@/features/planning/weekDates'
+import { formatDayInWords, formatShortDayMonth } from '@/shared/weekDates'
 import { toRecipeYield } from '@/features/recipe/recipeFromApi'
 import { parseScale } from '@/features/recipe/recipeModel'
 import { computeServings } from '@/features/recipe/servings'

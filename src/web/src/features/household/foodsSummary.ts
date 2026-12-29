@@ -1,5 +1,5 @@
 import type { EaterFoodDetail } from '@/api'
-import { joinWithAnd } from '@/features/text/joinWithAnd'
+import { joinWithAnd } from '@/shared/joinWithAnd'
 
 /** "Allergic to peanut and cashew" and "Does not eat mushroom", each null when no such food is kept. */
 export function describeFoods(foods: readonly EaterFoodDetail[]): { allergies: string | null; avoids: string | null } {

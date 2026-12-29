@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Rational } from '@/kitchen'
-import { formatTimeSince } from '@/features/cookLog/cookLog'
-import { getTodayDate } from '@/features/planning/weekDates'
+import { formatTimeSince } from '@/shared/dateWords'
+import { getTodayDate } from '@/shared/weekDates'
 import { useCookLog } from '@/features/cookLog/useCookLog'
 import { useMediaQuery } from '@/ui/useMediaQuery'
 import type { Recipe } from './recipeModel'
-import { formatMinutes, listTimeFacts, buildYieldFact } from './servings'
+import { listTimeFacts, buildYieldFact } from './servings'
+import { formatMinutes } from '@/shared/formatMinutes'
 
 const props = defineProps<{ recipe: Recipe; factor: Rational }>()
 

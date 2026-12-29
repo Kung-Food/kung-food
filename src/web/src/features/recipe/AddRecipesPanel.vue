@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import type { RecipeListItem } from '@/api'
-import { getTodayDate } from '@/features/planning/weekDates'
+import { getTodayDate } from '@/shared/weekDates'
 import RecipeThumbnail from './photo/RecipeThumbnail.vue'
 import { useHouseholdStore } from '@/features/household/useHouseholdStore'
 import { formatRecipeLine } from './recipeLine'
@@ -14,7 +14,7 @@ import AppLongRows from '@/ui/AppLongRows.vue'
 import AppSearchField from '@/ui/AppSearchField.vue'
 import AppSidePanel from '@/ui/AppSidePanel.vue'
 import { useErrorToast } from '@/ui/useErrorToast'
-import type { Failure } from './recipeSource'
+import type { Failure } from '@/shared/failure'
 
 /** Every recipe of the household, each with a button that adds it to a cookbook or a menu, or takes it out, at once. */
 const props = defineProps<{

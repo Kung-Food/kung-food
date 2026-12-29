@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { NewMenu } from '@/api'
-import { isDate } from '@/features/planning/weekDates'
+import { isDate } from '@/shared/weekDates'
 import AppButton from '@/ui/AppButton.vue'
 import AppField from '@/ui/AppField.vue'
 import AppSidePanel from '@/ui/AppSidePanel.vue'

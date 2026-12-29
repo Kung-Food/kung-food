@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import type { CookLogSummaryDetail } from '@/api'
 import { formatCookDate } from '@/features/cookLog/cookLog'
-import { getTodayDate } from '@/features/planning/weekDates'
+import { getTodayDate } from '@/shared/weekDates'
 
 const props = defineProps<{ cookLog?: CookLogSummaryDetail | null }>()
 

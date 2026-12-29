@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import AppField from '@/ui/AppField.vue'
-import { formatMinutes } from '../servings'
+import { formatMinutes } from '@/shared/formatMinutes'
 import { formatMakes, readMakes, readTime } from './factText'
 import type { RecipeEditor } from './recipeEditor'
 

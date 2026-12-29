@@ -1,7 +1,7 @@
 import { reactive, ref, shallowRef } from 'vue'
 import { ApiProblem, type AccessTokenDetail, type CreatedAccessToken } from '@/api'
 import { useReading } from '@/features/account/useReading'
-import { toFailure } from '@/features/recipe/recipeSource'
+import { toFailure } from '@/shared/failure'
 import { useErrorToast } from '@/ui/useErrorToast'
 import { loadTokens, makeToken, revokeToken } from './connectClaudeSource'
 

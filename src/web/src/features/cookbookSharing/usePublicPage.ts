@@ -1,5 +1,5 @@
 import { nextTick, ref } from 'vue'
-import { toFailure } from '@/features/recipe/recipeSource'
+import { toFailure } from '@/shared/failure'
 import { buildPublicPageLink } from './sharingText'
 
 /** What reads and changes one public page; `load` and `turnOn` answer the page's path. */

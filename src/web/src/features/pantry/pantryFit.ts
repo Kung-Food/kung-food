@@ -1,6 +1,5 @@
 import type { LineFit } from '@/api'
-import { toDayNumber } from '@/features/cookLog/cookLog'
-import { getWeekday } from './pantryUseBy'
+import { getWeekday, toDayNumber } from '@/shared/dateWords'
 
 /** What the pantry says a recipe needs: the foods to buy, those with a substitute, how many lines the food list does not know, and the foods due soon, soonest first. */
 export interface FitFacts {

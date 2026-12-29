@@ -6,7 +6,7 @@ import { loadRecipeFit } from '@/features/pantry/pantrySource'
 import type { Recipe } from '@/features/recipe/recipeModel'
 import { recipeFromApi } from '@/features/recipe/recipeFromApi'
 import { loadRecipe } from '@/features/recipe/recipeSource'
-import { formatMinutes } from '@/features/recipe/servings'
+import { formatMinutes } from '@/shared/formatMinutes'
 import VerdictMark from '@/features/recipe/VerdictMark.vue'
 import { verdictMarks } from '@/features/recipe/verdictMarks'
 import AppAvatar from '@/ui/AppAvatar.vue'
@@ -23,7 +23,7 @@ import ScaleStepper from './ScaleStepper.vue'
 import { stepScale } from './scaleSteps'
 import { describeToBuy } from './toBuy'
 import type { MealEdit, MealValues } from './useMealDraft'
-import { formatDayInWords, formatWeekdayNumber } from './weekDates'
+import { formatDayInWords, formatWeekdayNumber } from '@/shared/weekDates'
 
 const props = defineProps<{
   meal: PlannedMealDetail

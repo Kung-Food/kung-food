@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import type { ShoppingItemDetail } from '@/api'
 import type { UnitSystem } from '@/kitchen'
-import { useOnline } from '@/features/export/useOnline'
+import { useOnline } from '@/shared/useOnline'
 import { useLiveStore } from '@/features/live/useLiveStore'
 import { usePantry } from '@/features/pantry/usePantry'
 import MealPicture from '@/features/planning/MealPicture.vue'

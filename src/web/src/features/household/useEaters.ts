@@ -1,6 +1,6 @@
 import { reactive, ref } from 'vue'
 import type { EaterDetail } from '@/api'
-import { toFailure } from '@/features/recipe/recipeSource'
+import { toFailure } from '@/shared/failure'
 import { loadEaters } from './eatersSource'
 
 const compareByName = (a: EaterDetail, b: EaterDetail) =>

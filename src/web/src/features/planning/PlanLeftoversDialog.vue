@@ -10,7 +10,7 @@ import AppDialog from '@/ui/AppDialog.vue'
 import AppField from '@/ui/AppField.vue'
 import AppSelect from '@/ui/AppSelect.vue'
 import { findLeftoverSources } from './plannedMeals'
-import { formatDayInWords, listWeekDays } from './weekDates'
+import { formatDayInWords, listWeekDays } from '@/shared/weekDates'
 
 const props = defineProps<{
   week: WeekPlanDetail

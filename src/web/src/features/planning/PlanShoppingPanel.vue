@@ -16,7 +16,7 @@ import AppSidePanel from '@/ui/AppSidePanel.vue'
 import { useAppToast } from '@/ui/useAppToast'
 import { describeShelfFit } from './planShelf'
 import { getFailureMessage, previewShopping, type ShoppingPreview } from './planningSource'
-import { formatShortDay } from './weekDates'
+import { formatShortDay } from '@/shared/weekDates'
 import { formatAddedWords, formatLeftOutWords, formatThingCount, listMealsToPutOn, listShoppableMeals } from './weekShopping'
 
 const props = defineProps<{

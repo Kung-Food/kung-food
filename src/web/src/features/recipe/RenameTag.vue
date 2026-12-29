@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
-import { useOnline } from '@/features/export/useOnline'
+import { useOnline } from '@/shared/useOnline'
 import AppButton from '@/ui/AppButton.vue'
 import AppField from '@/ui/AppField.vue'
 import AppSelect from '@/ui/AppSelect.vue'
-import { toFailure, renameTag } from './recipeSource'
+import { renameTag } from './recipeSource'
+import { toFailure } from '@/shared/failure'
 import { getTagNameRefusal, type TagCount } from './tags'
 
 const props = defineProps<{ tags: readonly TagCount[] }>()

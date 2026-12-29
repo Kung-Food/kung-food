@@ -4,7 +4,7 @@ import type { ProposalNightRequest, ProposalPantryFirst, ProposalPickRequest, Pr
 import { checkModelAvailable } from '@/features/models/modelUsageSource'
 import type { FitFacts } from '@/features/pantry/pantryFit'
 import { usePantry } from '@/features/pantry/usePantry'
-import { formatMinutes } from '@/features/recipe/servings'
+import { formatMinutes } from '@/shared/formatMinutes'
 import AppAvatar from '@/ui/AppAvatar.vue'
 import AppButton from '@/ui/AppButton.vue'
 import AppIcon from '@/ui/AppIcon.vue'
@@ -18,7 +18,7 @@ import PlanShoppingStrip from './PlanShoppingStrip.vue'
 import { describeShelfFit } from './planShelf'
 import { formatConflict, buildPreferencesToSend, formatPreference } from './preferenceText'
 import { getFailureMessage } from './planningSource'
-import { formatDayInWords, formatShortDay, formatWeekdayNumber, listWeekDays } from './weekDates'
+import { formatDayInWords, formatShortDay, formatWeekdayNumber, listWeekDays } from '@/shared/weekDates'
 
 const props = defineProps<{
   week: WeekPlanDetail
