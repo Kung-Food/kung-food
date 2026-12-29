@@ -12,106 +12,179 @@ public partial class RoadmapRules
 
     private static readonly string PlansDirectory = Path.Combine(SourceTree.Root, "doc", "plans");
 
+    private static readonly string ItemsDirectory = Path.Combine(PlansDirectory, "roadmap");
+
     private static readonly string IndexFile = Path.Combine(PlansDirectory, "08-roadmap.md");
 
-    [GeneratedRegex(@"^\d-\d+-.+\.md$")]
-    private static partial Regex MatchItemFileName();
+    private static readonly string[] FilesThatAreNotItems =
+    [
+        "README.md",
+        "0-checks-and-decisions.md",
+    ];
 
-    [GeneratedRegex(@"^\d+\. \[[^\]]+\]\(roadmap/([^)\s]+)\)\. (Built|Partly built|Not built)\.$")]
+    [GeneratedRegex(@"^## Phase (\d+):")]
+    private static partial Regex MatchPhase();
+
+    [GeneratedRegex(@"^(\d+)\. \[[^\]]+\]\(roadmap/([^)\s]+)\)\. (.+)\.$")]
     private static partial Regex MatchIndexLine();
 
+    [GeneratedRegex(@"^(\d+-\d+)-[^/]+\.md$")]
+    private static partial Regex MatchItemFileName();
+
+    [GeneratedRegex(
+        @"^(- .+|## (Built|Not built|Not checked)|### (?!(?i:built|not built|not checked)$).+)$"
+    )]
+    private static partial Regex MatchItemLine();
+
     [Test]
-    public async Task The_detectors_recognise_what_they_look_for()
+    [Arguments("## Built\n\n- a\n", "Built")]
+    [Arguments("## Built\n\n- a\n\n## Not built\n\n- b\n", "Partly built")]
+    [Arguments("## Built\n\n## Not built\n\n- b\n", "Not built")]
+    [Arguments("## Built\n\n### Part\n\n- a\n\n## Not checked\n\n- b\n", "Built")]
+    [Arguments("## Not checked\n\n- b\n", "without a Built or Not built list")]
+    public async Task The_state_follows_from_the_lists(string text, string state)
     {
-        await Assert.That(MatchItemFileName().IsMatch("3-1-pantry.md")).IsTrue();
-        await Assert.That(MatchItemFileName().IsMatch("0-checks-and-decisions.md")).IsFalse();
-        await Assert
-            .That(MatchIndexLine().IsMatch("1. [Pantry](roadmap/3-1-pantry.md). Partly built."))
-            .IsTrue();
-        await Assert
-            .That(
-                MatchIndexLine()
-                    .IsMatch("1. [Pantry](roadmap/3-1-pantry.md). Partly built, no photos.")
-            )
-            .IsFalse();
-        await Assert.That(ReadState("## Built\n\n- a\n")).IsEqualTo("Built");
-        await Assert
-            .That(ReadState("## Built\n\n- a\n\n## Not built\n\n- b\n"))
-            .IsEqualTo("Partly built");
-        await Assert.That(ReadState("## Built\n\n## Not built\n\n- b\n")).IsEqualTo("Not built");
-        await Assert
-            .That(ReadState("## Built\n\n### Part\n\n- a\n\n## Not checked\n\n- b\n"))
-            .IsEqualTo("Built");
+        await Assert.That(ReadState(text.Split('\n'))).IsEqualTo(state);
+    }
+
+    [Test]
+    [Arguments("## Not Built")]
+    [Arguments("### Not built")]
+    [Arguments("* a fact")]
+    [Arguments("1. a fact")]
+    [Arguments("  - a fact")]
+    public async Task A_line_the_state_would_miss_is_reported(string line)
+    {
+        await Assert.That(ListUnreadableLines(["# Item", "## Built", "- a", line])).IsNotEmpty();
     }
 
     [Test]
     public async Task No_line_of_the_roadmap_is_too_long()
     {
-        var tooLong = ListRoadmapFiles()
+        var tooLong = ListItemsAndNotes()
+            .Append(IndexFile)
             .SelectMany(path =>
                 File.ReadAllLines(path)
-                    .Select((line, index) => (Line: line, Number: index + 1))
-                    .Where(l => l.Line.Length > MaxLineLength)
-                    .Select(l =>
-                        $"{Path.GetRelativePath(SourceTree.Root, path)}:{l.Number} ({l.Line.Length})"
+                    .Select((line, index) => (line.Length, Number: index + 1))
+                    .Where(line => line.Length > MaxLineLength)
+                    .Select(line =>
+                        $"{Path.GetRelativePath(SourceTree.Root, path)}:{line.Number} ({line.Length})"
                     )
-            )
-            .ToList();
+            );
 
         await Assert
             .That(tooLong)
             .IsEmpty()
             .Because(
-                $"a roadmap line holds one fact in at most {MaxLineLength} characters; split these: {string.Join(", ", tooLong)}"
+                $"a roadmap line holds one fact in at most {MaxLineLength} characters; split it."
             );
     }
 
     [Test]
-    public async Task The_index_gives_every_item_the_state_its_lists_have()
+    public async Task Every_line_of_an_items_lists_can_be_read()
     {
-        var expected = Directory
-            .EnumerateFiles(Path.Combine(PlansDirectory, "roadmap"), "*.md")
-            .Where(path => MatchItemFileName().IsMatch(Path.GetFileName(path)))
-            .Select(path => $"{Path.GetFileName(path)}: {ReadState(File.ReadAllText(path))}")
-            .ToList();
-        var indexed = File.ReadAllLines(IndexFile)
-            .Select(line => MatchIndexLine().Match(line))
-            .Where(match => match.Success)
-            .Select(match => $"{match.Groups[1].Value}: {match.Groups[2].Value}")
-            .ToList();
+        var unreadable = ListItemFiles()
+            .SelectMany(path =>
+                ListUnreadableLines(File.ReadAllLines(path))
+                    .Select(line => $"{Path.GetFileName(path)}: {line}")
+            );
 
         await Assert
-            .That(expected)
-            .IsNotEmpty()
-            .Because("no item found in doc/plans/roadmap; the rule below would pass vacuously.");
-        await Assert
-            .That(indexed.Order())
-            .IsEquivalentTo(expected.Order())
+            .That(unreadable)
+            .IsEmpty()
             .Because(
-                "each file of doc/plans/roadmap has one line in doc/plans/08-roadmap.md, \"N. [Title](roadmap/file.md). State.\", "
-                    + "and the state is Built with only a Built list, Not built with only a Not built list, Partly built with both. "
-                    + $"Missing or wrong in the index: {string.Join(", ", expected.Except(indexed))}. "
-                    + $"In the index only: {string.Join(", ", indexed.Except(expected))}"
+                "from its first \"## \" on, an item file holds only \"## Built\", \"## Not built\", \"## Not checked\", \"### \" headings and \"- \" lines."
             );
     }
 
-    private static IEnumerable<string> ListRoadmapFiles() =>
-        Directory.EnumerateFiles(Path.Combine(PlansDirectory, "roadmap"), "*.md").Append(IndexFile);
+    [Test]
+    public async Task The_index_has_one_line_for_every_item_with_its_number_and_state()
+    {
+        var items = ListItemFiles()
+            .Select(path =>
+            {
+                var name = Path.GetRelativePath(ItemsDirectory, path).Replace('\\', '/');
+                return $"{MatchItemFileName().Match(name).Groups[1].Value} {name}: {ReadState(File.ReadAllLines(path))}";
+            })
+            .ToList();
+        var indexed = ReadIndex(File.ReadAllLines(IndexFile)).ToList();
 
-    /// <summary>Gives the state an item file's Built and Not built lists add up to.</summary>
-    private static string ReadState(string text) =>
-        (HasListItem(text, "Built"), HasListItem(text, "Not built")) switch
+        await Assert
+            .That(items)
+            .IsNotEmpty()
+            .Because("no item found in doc/plans/roadmap; the rule below would pass vacuously.");
+        await Assert
+            .That(items.Except(indexed))
+            .IsEmpty()
+            .Because(
+                "doc/plans/08-roadmap.md needs the line \"N. [Title](roadmap/P-N-name.md). State.\" under Phase P for these; the state is Built, Partly built or Not built, as the item's lists say."
+            );
+        await Assert
+            .That(indexed.Except(items))
+            .IsEmpty()
+            .Because("these lines of doc/plans/08-roadmap.md match no item file and its state.");
+        await Assert
+            .That(indexed.GroupBy(line => line).Where(g => g.Count() > 1).Select(g => g.Key))
+            .IsEmpty()
+            .Because("these lines are in doc/plans/08-roadmap.md more than once.");
+    }
+
+    private static IEnumerable<string> ListItemsAndNotes() =>
+        Directory.EnumerateFiles(ItemsDirectory, "*.md", SearchOption.AllDirectories);
+
+    private static IEnumerable<string> ListItemFiles() =>
+        ListItemsAndNotes()
+            .Where(path =>
+                !FilesThatAreNotItems.Contains(Path.GetRelativePath(ItemsDirectory, path))
+            );
+
+    /// <summary>Reads each numbered line of the index as "phase-number file: state", or as it stands when it has another form.</summary>
+    private static IEnumerable<string> ReadIndex(IEnumerable<string> lines)
+    {
+        var phase = "";
+        foreach (var line in lines)
+        {
+            if (MatchPhase().Match(line) is { Success: true } heading)
+            {
+                phase = heading.Groups[1].Value;
+            }
+            else if (line.Length > 0 && char.IsAsciiDigit(line[0]))
+            {
+                yield return MatchIndexLine().Match(line) is { Success: true } item
+                    ? $"{phase}-{item.Groups[1].Value} {item.Groups[2].Value}: {item.Groups[3].Value}"
+                    : line;
+            }
+        }
+    }
+
+    private static IEnumerable<string> ListUnreadableLines(IEnumerable<string> lines) =>
+        lines
+            .SkipWhile(line => !line.StartsWith("## ", StringComparison.Ordinal))
+            .Where(line => line.Length > 0 && !MatchItemLine().IsMatch(line));
+
+    /// <summary>Gives the state an item's Built and Not built lists add up to.</summary>
+    private static string ReadState(IEnumerable<string> lines)
+    {
+        var heading = "";
+        var listed = new HashSet<string>();
+        foreach (var line in lines)
+        {
+            if (line.StartsWith("## ", StringComparison.Ordinal))
+            {
+                heading = line[3..];
+            }
+            else if (line.StartsWith("- ", StringComparison.Ordinal))
+            {
+                listed.Add(heading);
+            }
+        }
+
+        return (listed.Contains("Built"), listed.Contains("Not built")) switch
         {
             (true, true) => "Partly built",
             (true, false) => "Built",
             (false, true) => "Not built",
-            _ => "no Built or Not built list",
+            _ => "without a Built or Not built list",
         };
-
-    private static bool HasListItem(string text, string heading) =>
-        text.Split('\n')
-            .SkipWhile(line => line.TrimEnd() != $"## {heading}")
-            .Skip(1)
-            .TakeWhile(line => !line.StartsWith("## ", StringComparison.Ordinal))
-            .Any(line => line.StartsWith("- ", StringComparison.Ordinal));
+    }
 }

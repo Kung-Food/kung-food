@@ -5,7 +5,7 @@ Phase 1, item 3. [Epic 12](https://github.com/Kung-Food/kung-food/issues/12). Im
 ## Built
 
 - A photo on a recipe, added from the phone or computer, replaced and removed ([ADR 0033](../../decisions/0033-recipe-photos.md), issue 169).
-- It is made into AVIF and WebP sizes with a blurhash placeholder in the background, and shown on the recipe and as a thumbnail in the list ([ADR 0033](../../decisions/0033-recipe-photos.md)).
+- A recipe photo is made into AVIF and WebP sizes with a blurhash placeholder in the background, and shown on the recipe and as a thumbnail in the list ([ADR 0033](../../decisions/0033-recipe-photos.md)).
 - The editor sends a photo change only when the recipe is saved ([ADR 0036](../../decisions/0036-photo-saved-with-the-recipe.md), issue 175).
 - The hero image of an imported page is copied at import and kept as the recipe's photo when the member agrees ([ADR 0034](../../decisions/0034-the-photo-of-an-imported-recipe.md), issue 142).
 - On a phone a Take a photo button opens the rear camera ([ADR 0128](../../decisions/0128-crop-and-rotate-in-the-browser.md), issue 439).

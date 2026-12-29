@@ -13,8 +13,8 @@ Issue 658. The roadmap was one file of about 22,000 tokens. Each item was one pa
 
 - [08-roadmap.md](../plans/08-roadmap.md) keeps its path and becomes an index: the phases, and one line per item with a link and a state.
 - Each item has one file in [doc/plans/roadmap/](../plans/roadmap/README.md), with a "Built" list, a "Not built" list and, for what is untried or was skipped, a "Not checked" list. One fact per line, at most 300 characters. The folder's README has the rules for writing one.
-- The state is one of three words and follows from the lists: only "Built" is *Built*, only "Not built" is *Not built*, both is *Partly built*. So it changes twice in an item's life at most, and a normal feature edits only its item's file.
-- `RoadmapRules` in the architecture tests fails when a line is too long, when an item is missing from the index, and when a state does not match the lists.
+- The state is one of three words and follows from the lists: only "Built" is *Built*, only "Not built" is *Not built*, both is *Partly built*. So it changes only when a list gets its first line or loses its last, and a normal feature edits only its item's file.
+- `RoadmapRules` in the architecture tests fails when a line is too long, when an item is missing from the index or under the wrong number, when a state does not match the lists, and when a list is written so that the test could not read it. CI runs it on a pull request that touches `doc/plans/`.
 
 ## Considered
 
@@ -26,5 +26,5 @@ Issue 658. The roadmap was one file of about 22,000 tokens. Each item was one pa
 ## Consequences
 
 - Most items read *Partly built*, some of them only for a small leftover. How much is left is in the item's file.
-- Two branches that add a line at the same place of the same item still conflict, but over single lines. New facts go beside the facts they belong with, not at the end.
+- Some conflicts remain, over single lines: two branches that add at the same place of one item or remove neighbouring lines, two new items in one phase, and two state changes on neighbouring index lines. New facts go beside the facts they belong with, not at the end.
 - ADRs that say "Phase 2 item 4 of the roadmap" still lead to the index, where the numbers are unchanged.

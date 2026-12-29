@@ -5,4 +5,4 @@ It has its own repository, [Kung-Food/mobile](https://github.com/Kung-Food/mobil
 
 ## Not built
 
-- What the app needs from the server, which is built here as slices of its epics.
+- What the app needs from the server: none of it yet. It is built here, as slices of the app's epics.

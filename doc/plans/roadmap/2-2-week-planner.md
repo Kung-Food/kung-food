@@ -17,15 +17,15 @@ Phase 2, item 2. [Epic 19](https://github.com/Kung-Food/kung-food/issues/19). Co
 - A recipe is never proposed for a night when one of its eaters refused it at both of their last two verdicts ([ADR 0076](../../decisions/0076-the-week-solver.md)).
 - The time limit counts prep plus cook for a recipe with no total time ([ADR 0210](../../decisions/0210-a-nights-time-limit-uses-the-shown-time.md), issue 631).
 - Accepting a proposal, and `commit_week_plan`, refuse a plan with a meal whose eaters include someone allergic to a food in it, all or nothing, each meal named with the eater and the food ([ADR 0076](../../decisions/0076-the-week-solver.md), issue 310).
-- There the other faults are warnings: an avoided food, over a day's time limit, refused at the last two verdicts ([ADR 0076](../../decisions/0076-the-week-solver.md)).
+- Accepting a proposal, and `commit_week_plan`, only warn of the other faults: an avoided food, over a day's time limit, refused at the last two verdicts ([ADR 0076](../../decisions/0076-the-week-solver.md)).
 - Adding or changing a meal by hand is not refused ([ADR 0076](../../decisions/0076-the-week-solver.md)).
 - The week is chosen as a whole by a deterministic beam search in the Domain, not day by day ([ADR 0076](../../decisions/0076-the-week-solver.md), issue 311).
-- It gives points for variety across protein groups and for fresh foods two meals share, counting the meals the week already holds ([ADR 0076](../../decisions/0076-the-week-solver.md)).
-- Ties are broken by a hash of the recipe id and the week's Monday, so a large library is drawn from differently each week ([ADR 0076](../../decisions/0076-the-week-solver.md)).
-- Reasons name the shared food and the protein group not yet in the week ([ADR 0076](../../decisions/0076-the-week-solver.md)).
+- The solver gives points for variety across protein groups and for fresh foods two meals share, counting the meals the week already holds ([ADR 0076](../../decisions/0076-the-week-solver.md)).
+- The solver breaks ties by a hash of the recipe id and the week's Monday, so a large library is drawn from differently each week ([ADR 0076](../../decisions/0076-the-week-solver.md)).
+- A suggested meal's reasons name the shared food and the protein group not yet in the week ([ADR 0076](../../decisions/0076-the-week-solver.md)).
 - In the Suggest sheet and `propose_week_plan` a person keeps picks and asks for the rest again ([ADR 0076](../../decisions/0076-the-week-solver.md), issue 312).
 - Kept picks stay, count for variety and overlap, and are refused when they break the rules of their night ([ADR 0076](../../decisions/0076-the-week-solver.md)).
-- A person asks for a number of leftovers nights: each is of an earlier pick one to three days before, which is cooked at double scale ([ADR 0076](../../decisions/0076-the-week-solver.md), issue 312).
+- In the Suggest sheet and `propose_week_plan` a person asks for a number of leftovers nights: each is of an earlier pick one to three days before, which is cooked at double scale ([ADR 0076](../../decisions/0076-the-week-solver.md), issue 312).
 - Accepting adds the leftovers meal after its source, checked for its own eaters against that recipe like any meal ([ADR 0076](../../decisions/0076-the-week-solver.md)).
 - A request carries up to 12 preferences for the week, which the solver keeps by points that outweigh the others and never against a night's rules ([ADR 0077](../../decisions/0077-preferences-for-the-week.md), issue 323).
 - A preference is a minimum or maximum of meals of a kind (a tag, a protein group or meatless), a kind on a given day, a food to use, or a food to avoid ([ADR 0077](../../decisions/0077-preferences-for-the-week.md)).
@@ -35,10 +35,10 @@ Phase 2, item 2. [Epic 19](https://github.com/Kung-Food/kung-food/issues/19). Co
 - A model reads the wishes into preferences and night limits, and code drops what the household's tags, the catalogue and the rules do not allow ([ADR 0078](../../decisions/0078-wishes-for-the-week.md)).
 - The sheet lists what was understood (each removable), the parts not understood in the member's words and any wishes that disagree ([ADR 0078](../../decisions/0078-wishes-for-the-week.md)).
 - Nothing of the wishes applies until Suggest and nothing is saved ([ADR 0078](../../decisions/0078-wishes-for-the-week.md)).
-- There is no MCP tool for wishes, since a member's own assistant already writes `preferences` ([ADR 0078](../../decisions/0078-wishes-for-the-week.md)).
-- A member can ask to prefer what the pantry has: "Shop freely" (the default, the pantry is not read), "Use the pantry" or "Avoid the store" (`off`, `some`, `most`) ([ADR 0083](../../decisions/0083-pantry-first-suggestions.md), issue 337).
-- That takes a few night points off a recipe for each main food the pantry lacks: not spices, oils or baking staples, unless the pantry lists one as out ([ADR 0083](../../decisions/0083-pantry-first-suggestions.md), [ADR 0090](../../decisions/0090-pantry-fit-on-recipes.md)).
-- It never removes a recipe, breaks a night's rules or outweighs a wish, and says "Pantry has the main foods" or "Pantry has all but leek" when true ([ADR 0083](../../decisions/0083-pantry-first-suggestions.md)).
+- Wishes in words have no MCP tool, since a member's own assistant already writes `preferences` ([ADR 0078](../../decisions/0078-wishes-for-the-week.md)).
+- In the Suggest sheet and `propose_week_plan` a member can ask to prefer what the pantry has: "Shop freely" (the default, the pantry is not read), "Use the pantry" or "Avoid the store" (`off`, `some`, `most`) ([ADR 0083](../../decisions/0083-pantry-first-suggestions.md), issue 337).
+- Preferring the pantry takes a few night points off a recipe for each main food the pantry lacks: not spices, oils or baking staples, unless the pantry lists one as out ([ADR 0083](../../decisions/0083-pantry-first-suggestions.md), [ADR 0090](../../decisions/0090-pantry-fit-on-recipes.md)).
+- Preferring the pantry never removes a recipe, breaks a night's rules or outweighs a wish, and says "Pantry has the main foods" or "Pantry has all but leek" when true ([ADR 0083](../../decisions/0083-pantry-first-suggestions.md)).
 - The pantry choice is offered only when the pantry has a food on hand, applies to one request and is not remembered ([ADR 0083](../../decisions/0083-pantry-first-suggestions.md)).
 - Use-by dates of the pantry add week points for using food in time ([ADR 0091](../../decisions/0091-use-by-dates.md), issue 356).
 

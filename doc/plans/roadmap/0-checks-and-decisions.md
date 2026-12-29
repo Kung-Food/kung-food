@@ -32,6 +32,6 @@ None of these is a failed check.
 
 - Decided: the frontend is Vue with Nuxt UI ([ADR 0003](../../decisions/0003-vue-frontend.md)).
 - Decided: Mise layout, Market colours, Night Kitchen for cook mode and the dark theme ([plan 07](../07-ux-design.md)).
-- 3, open: the hosting model, one hosted multi-household instance (assumed) or self-host only.
-- 4, open: the hosting target, which decides the available Postgres extensions.
-- 5, open: a real Paprika export file, and a few sample ReciMe PDFs and Skylight screenshots for import fixtures.
+- Asked, no answer recorded here (decision 3): the hosting model, one hosted multi-household instance (assumed) or self-host only.
+- Asked, no answer recorded here (decision 4): the hosting target, which decides the available Postgres extensions.
+- Asked, no answer recorded here (decision 5): a real Paprika export file, and a few sample ReciMe PDFs and Skylight screenshots for import fixtures.

@@ -4,8 +4,7 @@ Phase 4, item 11. [Epic 543](https://github.com/Kung-Food/kung-food/issues/543),
 
 ## Built
 
-All 19 slices are built, and the owner accepted the result on 2026-12-28.
-
+- All 19 slices are built, and the owner accepted the result on 2026-12-28.
 - Slice 1: colours, type, the green bars and the count on Shopping ([ADR 0169](../../decisions/0169-green-bars-new-type-and-two-greens.md), issue 545).
 - Slice 2: the side panel, Undo on a toast and drawn covers for a recipe with no photo ([ADR 0171](../../decisions/0171-side-panel-undo-on-a-toast-and-drawn-covers.md), issue 547).
 - Slice 3: the recipe list with verdicts, quick filters and live counts ([ADR 0172](../../decisions/0172-the-recipe-list-shows-verdicts-and-filters-on-the-device.md), issue 549).

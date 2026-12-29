@@ -5,13 +5,13 @@ One file per item of the [roadmap](../08-roadmap.md), named `<phase>-<item>-<nam
 ## Writing one
 
 1. The file has a `## Built` list, a `## Not built` list, or both. What works but nobody has tried, or the owner skipped, goes under `## Not checked`.
-2. One fact per line, at most 300 characters, with its ADR, or its issue when it has no ADR.
+2. One fact per line, at most 300 characters, with its ADR, or its issue when it has no ADR. Name the thing the line is about: a search hit shows the line alone, so do not start one with "It" or "Its".
 3. Put a new fact beside the facts it belongs with, not at the end of the list: two branches that both add at the end conflict.
 4. When something on the "Not built" list is built, remove its line and add one under "Built".
 5. Say what it does, not how the choice was made; the ADR has that.
-6. The line in the index changes only when an item gets its first "Built" line or loses its last "Not built" line. `RoadmapRules` in `tests/KungFood.Architecture.Tests` fails when it is wrong, and when a line is too long.
+6. The line in the index changes only when the state does: when "Built" or "Not built" gets its first line or loses its last. `RoadmapRules` in `tests/KungFood.Architecture.Tests` fails when the state is wrong, when a line is too long, and when a list is not written this way.
 
-A new item is a new file and a line at the end of its phase in the index.
+A new item is a new file and a line at the end of its phase in the index. [0-checks-and-decisions.md](0-checks-and-decisions.md) is not an item: it holds what Phase 0 checked, skipped and left to decide.
 
 ## Tracking
 
