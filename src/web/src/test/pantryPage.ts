@@ -28,6 +28,25 @@ export const fake = {
   sent: {} as Record<string, unknown>,
 }
 
+/** Holds the first state change of the first stock until let go, then makes it or refuses it. */
+export function holdFirstStateChange({ refuse = false } = {}) {
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => (release = resolve))
+  let held = false
+  const answer = async (request: Request) => {
+    const body = (await request.json()) as { state: StockState }
+    fake.sent.state = body
+    if (!held) {
+      held = true
+      await gate
+      if (refuse) return makeProblemResponse(500, 'internal', 'Something went wrong. Try again.')
+    }
+    stockOf(sid(1)).state = body.state
+    return bump()
+  }
+  return { release, routes: { [`PUT ${pantryPath}/stock/${sid(1)}/state`]: answer } }
+}
+
 export const bump = () => {
   fake.pantry = { ...fake.pantry, version: Number(fake.pantry.version) + 1 }
   return Response.json(fake.pantry)

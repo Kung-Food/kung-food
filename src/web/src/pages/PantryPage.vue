@@ -57,7 +57,7 @@ const shopping = useShoppingList()
 const toast = useAppToast()
 useErrorToast(() => (status.value === 'ready' ? problem.value : null))
 useErrorToast(() => (shopping.status.value === 'ready' ? shopping.problem.value : null))
-const { readState, choose } = useStateChanges()
+const { readState, choose, sendInOrder } = useStateChanges()
 const live = useLiveStore()
 let unfollow: (() => unknown)[] = []
 
@@ -196,24 +196,35 @@ function openPlace(stockId: string, mode: 'move' | 'copy') {
   placeOpen.value = true
 }
 
-const focusAfterPlace = () => (placing.value && findRowMenu(placing.value.stockId)) || undefined
+function focusAfterPlace() {
+  const id = placing.value?.stockId
+  if (!id) return
+  const menu = findRowMenu(id)
+  if (!menu) return findAddTarget()
+  return menu.matches(':disabled') ? findRowButton(id) : menu
+}
 
-/** Moves or copies an item and offers to undo it. Answers whether it was done. */
+/** Moves or copies an item, after what already waits for it, and offers to undo it. */
 async function placeItem(mode: 'move' | 'copy', stockId: string, toId: string) {
   const stock = stocks.value.find((held) => held.id === stockId)
   const from = stock && findLocationOf(stock.id)
   const to = locations.value.find((location) => location.id === toId)
-  if (!from || !to || working.value) return false
+  if (!from || !to || working.value) return
   working.value = true
   try {
-    const { failure, copyId } = mode === 'move' ? { failure: await tryMove(stock.id, to.id), copyId: undefined } : await tryCopy(stock.id, to.id)
+    const { failure, copyId } = await sendInOrder(stock.id, async () =>
+      mode === 'move' ? { failure: await tryMove(stock.id, to.id), copyId: undefined } : tryCopy(stock.id, to.id),
+    )
     if (failure) {
       toast.fail(failure)
-      return false
+      return
     }
-    if (mode === 'move') toast.offerUndo(`Moved ${stock.name} to ${to.name}.`, () => tryMove(stock.id, from.id))
-    else if (copyId) toast.offerUndo(`Copied ${stock.name} to ${to.name}.`, () => revert(copyId, undefined))
-    return true
+    // Closed before the buttons come on again; the panel may have moved another item.
+    if (placing.value?.stockId === stock.id) placeOpen.value = false
+    const words = `${mode === 'move' ? 'Moved' : 'Copied'} ${stock.name} to ${to.name}.`
+    if (mode === 'move') toast.offerUndo(words, () => sendInOrder(stock.id, () => tryMove(stock.id, from.id)))
+    else if (copyId) toast.offerUndo(words, () => sendInOrder(copyId, () => revert(copyId, undefined)))
+    else toast.say(words)
   } finally {
     working.value = false
   }
@@ -221,10 +232,7 @@ async function placeItem(mode: 'move' | 'copy', stockId: string, toId: string) {
 
 const moveFromPanel = (toId: string) => openStock.value && placeItem('move', openStock.value.id, toId)
 
-async function placeFromDialog(toId: string) {
-  if (!placing.value) return
-  if (await placeItem(placing.value.mode, placing.value.stockId, toId)) placeOpen.value = false
-}
+const placeFromDialog = (toId: string) => placing.value && placeItem(placing.value.mode, placing.value.stockId, toId)
 
 const saveAmount = (amount: PantryAmount | null) => panelStock.value && run(() => setAmount(panelStock.value!.id, amount))
 const saveUseBy = (stockId: string, useBy: string | null) => run(() => setUseBy(stockId, useBy))

@@ -1,14 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useLiveStore } from '@/features/live/useLiveStore'
 import { makeProblemResponse } from '@/test/authFakes'
-import { hubs } from '@/test/liveHubFake'
-import { chooseFromMenu, readMenuEntries } from '@/test/menus'
+import { chooseFromMenu, findEntryNamed, openMenu, readMenuEntries } from '@/test/menus'
 import {
-  bump,
   choice,
   clickInToast,
   countSent,
   fake,
+  holdFirstStateChange,
   leavePantry,
   makeCupboard,
   makeFreezer,
@@ -17,7 +16,6 @@ import {
   openItem,
   openReady,
   pantryPath,
-  reads,
   resetPantry,
   row,
   sid,
@@ -37,24 +35,6 @@ const tag = (app: App, food = 'peas') => readText(row(app, food)!.querySelector(
 const countChanges = (app: App) => countSent(app, 'PUT', '/state')
 const choose = (app: App, name: string) => chooseFromMenu(menuButton(app, 'peas'), name)
 const failure = () => makeProblemResponse(500, 'internal', 'Something went wrong. Try again.')
-
-/** An answer to a state change that waits until it is let go. */
-function holdFirstStateChange() {
-  let release!: () => void
-  const gate = new Promise<void>((resolve) => (release = resolve))
-  let held = false
-  const answer = async (request: Request) => {
-    const body = (await request.json()) as { state: 'Have' | 'Low' | 'Out' }
-    fake.sent.state = body
-    if (!held) {
-      held = true
-      await gate
-    }
-    stockOf(sid(1)).state = body.state
-    return bump()
-  }
-  return { release, routes: { [`PUT ${statePath}`]: answer } }
-}
 
 beforeEach(resetPantry)
 afterEach(leavePantry)
@@ -100,6 +80,15 @@ describe('the menu of a row', () => {
       ['Move to…', null],
       ['Copy to…', null],
     ])
+  })
+
+  it('has a line above "Move to…"', async () => {
+    const app = await openReady()
+
+    await openMenu(menuButton(app, 'peas'))
+
+    const inOrder = [...document.body.querySelectorAll('[role="menu"] :is([role="separator"], [role^="menuitem"])')]
+    expect(inOrder[inOrder.indexOf(findEntryNamed('Move to…')!) - 1]!.getAttribute('role')).toBe('separator')
   })
 
   it('has the three states only when there is one location', async () => {
@@ -185,20 +174,79 @@ describe('choosing a state', () => {
 
   it('keeps the chosen state while a change from another device is read', async () => {
     const { release, routes } = holdFirstStateChange()
-    const app = await openReady(routes)
+    let answerRead!: () => void
+    const readGate = new Promise<void>((resolve) => (answerRead = resolve))
+    let readsAsked = 0
+    const app = await openReady({
+      ...routes,
+      [`GET ${pantryPath}`]: async () => {
+        if (readsAsked++ > 0) await readGate
+        return Response.json(fake.pantry)
+      },
+    })
     useLiveStore().connect(() => Promise.resolve(householdId))
     await vi.waitFor(() => expect(useLiveStore().live).toBe(true))
-    await new Promise((done) => setTimeout(done, 50))
+    await vi.waitFor(() => expect(readsAsked).toBeGreaterThan(1))
     await choose(app, 'Low')
-    const before = reads(app)
-    fake.pantry = { locations: [makeFreezer([makePeas()]), makeCupboard()], version: 9 }
+    fake.pantry = { locations: [makeFreezer([makePeas(), { id: sid(2), foodId: 'flour', name: 'Flour', state: 'Have' }]), makeCupboard()], version: 9 }
 
-    hubs[0]!.emit({ entity: 'pantry', version: 9 })
-    await new Promise((done) => setTimeout(done, 50))
+    answerRead()
 
+    await vi.waitFor(() => expect(row(app, 'flour')).not.toBeNull())
     expect(state(app)).toBe('Low')
     release()
-    await vi.waitFor(() => expect(reads(app)).toBeGreaterThanOrEqual(before))
+    await expectToast('Peas: Low.')
+  })
+
+  it('undoes to what was saved, not to a state that was then refused', async () => {
+    fake.pantry.locations[0]!.stock = [{ ...makePeas(), useBy: '2030-01-01' }]
+    const { release, routes } = holdFirstStateChange({ refuse: true })
+    const app = await openReady(routes)
+    await choose(app, 'Out')
+    await choose(app, 'Low')
+
+    release()
+    await vi.waitFor(() => expect(readToasts()).toContainEqual('Peas: Low.'))
+    clickInToast('Undo')
+
+    await vi.waitFor(() => expect(fake.sent.stocks).toEqual({ entries: [{ stockId: sid(1), state: 'Have', amount: null, useBy: '2030-01-01' }] }))
+  })
+
+  it('sends the last choice when the answer to the one before it was lost', async () => {
+    const { release, routes } = holdFirstStateChange({ refuse: true })
+    const app = await openReady(routes)
+    await choose(app, 'Low')
+    await choose(app, 'Have')
+
+    release()
+
+    await vi.waitFor(() => expect(countChanges(app)).toBe(2))
+    expect(fake.sent.state).toEqual({ state: 'Have' })
+    await vi.waitFor(() => expect(state(app)).toBe('Have'))
+  })
+
+  it('undoes the second of two choices to the first', async () => {
+    const { release, routes } = holdFirstStateChange()
+    const app = await openReady(routes)
+    await choose(app, 'Low')
+    await choose(app, 'Out')
+
+    release()
+    await expectToast('Peas: Out.')
+    clickInToast('Undo')
+
+    await vi.waitFor(() => expect(fake.sent.stocks).toEqual({ entries: [{ stockId: sid(1), state: 'Low', amount: null, useBy: null }] }))
+  })
+
+  it('gives up on an answer that does not come', async () => {
+    const timeout = vi.spyOn(AbortSignal, 'timeout')
+    const app = await openReady()
+    timeout.mockClear()
+
+    await choose(app, 'Low')
+
+    await expectToast('Peas: Low.')
+    expect(timeout).toHaveBeenCalledWith(20_000)
   })
 
   it('in the panel sends it at once, with the same toast', async () => {

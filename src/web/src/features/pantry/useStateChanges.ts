@@ -3,7 +3,7 @@ import type { PantryStockDetail, PantryStockUpdate, StockState } from '@/api'
 import { useAppToast } from '@/ui/useAppToast'
 import { usePantry } from './usePantry'
 
-/** The states chosen for stocks: shown at once, sent in order for each stock, and offered back with Undo. */
+/** The states chosen for stocks: shown at once, sent in order for each stock, and offered back with Undo. `sendInOrder` puts any other change of a stock in the same line. */
 export function useStateChanges() {
   const { pantry, trySetState, tryRestore } = usePantry()
   const toast = useAppToast()
@@ -24,18 +24,22 @@ export function useStateChanges() {
 
   function choose(stockId: string, to: StockState) {
     const stock = findStock(stockId)
-    if (!stock) return
-    const state = readState(stock)
-    if (state === to) return
-    const began: PantryStockUpdate = { stockId, state, amount: stock.amount ?? null, useBy: state === 'Out' ? null : (stock.useBy ?? null) }
+    if (!stock || readState(stock) === to) return
     const chosen = { to }
     sending.set(stockId, chosen)
-    void sendInOrder(stockId, () => trySetState(stockId, to)).then((failure) => {
+    void sendInOrder(stockId, async () => {
+      // Read at its turn: what was chosen before it may have been refused.
+      const saved = findStock(stockId)
+      if (!saved) return null
+      const began: PantryStockUpdate = { stockId, state: saved.state, amount: saved.amount ?? null, useBy: saved.useBy ?? null }
+      return { began, failure: await trySetState(stockId, to) }
+    }).then((sent) => {
       if (sending.get(stockId) === chosen) sending.delete(stockId)
-      if (failure) toast.fail(failure)
-      else toast.offerUndo(`${stock.name}: ${to}.`, () => sendInOrder(stockId, () => tryRestore(began)))
+      if (!sent) return
+      if (sent.failure) toast.fail(sent.failure)
+      else toast.offerUndo(`${stock.name}: ${to}.`, () => sendInOrder(stockId, () => tryRestore(sent.began)))
     })
   }
 
-  return { readState, choose }
+  return { readState, choose, sendInOrder }
 }
