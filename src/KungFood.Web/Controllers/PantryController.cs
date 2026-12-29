@@ -637,6 +637,35 @@ public sealed class PantryController(IMessageBus bus) : ControllerBase
             )
         );
 
+    /// <summary>Copies a stock to another location.</summary>
+    /// <remarks>The copy is a new stock with the same food or own words, state, amount and use-by date. The first is left as it was.</remarks>
+    /// <param name="householdId">The household's id.</param>
+    /// <param name="stockId">The id of the stock to copy.</param>
+    /// <param name="request">The location to copy it to.</param>
+    /// <response code="200">The pantry as it is now.</response>
+    /// <response code="400">The request header is missing.</response>
+    /// <response code="401">Nobody is signed in.</response>
+    /// <response code="404">There is no such household, no such stock in its pantry, or no such location (`no-such-pantry-location`).</response>
+    /// <response code="409">The location already holds that food (`pantry-food-already-stocked`).</response>
+    [HttpPost("stock/{stockId:guid}/copies", Name = "CopyPantryStock")]
+    [ProducesResponseType<PantryDetail>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, Problems.ContentType)]
+    public async Task<ActionResult<PantryDetail>> CopyStock(
+        Guid householdId,
+        Guid stockId,
+        PantryStockCopy request,
+        CancellationToken cancellationToken
+    ) =>
+        ToResponse(
+            await bus.InvokeAsync<Result<PantryView>>(
+                new CopyPantryStock(HttpContext.GetCaller(), stockId, request.LocationId),
+                cancellationToken
+            )
+        );
+
     /// <summary>Turns an own item into a catalogue food.</summary>
     /// <remarks>The stock keeps its id, state, amount and use-by day.</remarks>
     /// <param name="householdId">The household's id.</param>

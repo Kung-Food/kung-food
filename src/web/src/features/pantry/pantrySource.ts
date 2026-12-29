@@ -1,6 +1,7 @@
 import {
   ApiProblem,
   addPantryLocation,
+  copyPantryStock,
   getPantry,
   getPantryStockRecipes,
   getRecipePantryFit,
@@ -38,6 +39,7 @@ import {
   type SubstituteSuggestionsDetail,
   type StockState,
 } from '@/api'
+import { limitRequestTime } from '@/api/limitRequestTime'
 import { useHouseholdStore } from '@/features/household/useHouseholdStore'
 import { getTodayDate } from '@/shared/weekDates'
 import { toFailure } from '@/shared/failure'
@@ -73,7 +75,7 @@ export async function removeLocation(locationId: string): Promise<PantryDetail> 
 
 export async function stockFood(locationId: string, item: { foodId?: string; name?: string }, state: StockState = 'Have'): Promise<PantryDetail> {
   const householdId = await resolveHouseholdId()
-  return (await stockPantryFood({ path: { householdId, locationId }, body: { ...item, state } })).data
+  return (await stockPantryFood({ ...limitRequestTime(), path: { householdId, locationId }, body: { ...item, state } })).data
 }
 
 export async function stockFoods(entries: PantryPlacement[]): Promise<PantryDetail> {
@@ -113,7 +115,7 @@ export function getPhotosRefusal(files: File[]): string | undefined {
 
 export async function setState(stockId: string, state: StockState): Promise<PantryDetail> {
   const householdId = await resolveHouseholdId()
-  return (await setPantryStockState({ path: { householdId, stockId }, body: { state } })).data
+  return (await setPantryStockState({ ...limitRequestTime(), path: { householdId, stockId }, body: { state } })).data
 }
 
 export async function setAmount(stockId: string, amount: PantryAmount | null): Promise<PantryDetail> {
@@ -128,12 +130,17 @@ export async function setUseBy(stockId: string, useBy: string | null): Promise<P
 
 export async function setStocks(entries: PantryStockUpdate[]): Promise<PantryDetail> {
   const householdId = await resolveHouseholdId()
-  return (await setPantryStocks({ path: { householdId }, body: { entries } })).data
+  return (await setPantryStocks({ ...limitRequestTime(), path: { householdId }, body: { entries } })).data
 }
 
 export async function moveStock(stockId: string, locationId: string): Promise<PantryDetail> {
   const householdId = await resolveHouseholdId()
-  return (await movePantryStock({ path: { householdId, stockId }, body: { locationId } })).data
+  return (await movePantryStock({ ...limitRequestTime(), path: { householdId, stockId }, body: { locationId } })).data
+}
+
+export async function copyStock(stockId: string, locationId: string): Promise<PantryDetail> {
+  const householdId = await resolveHouseholdId()
+  return (await copyPantryStock({ ...limitRequestTime(), path: { householdId, stockId }, body: { locationId } })).data
 }
 
 export async function linkStock(stockId: string, foodId: string): Promise<PantryDetail> {
@@ -143,7 +150,7 @@ export async function linkStock(stockId: string, foodId: string): Promise<Pantry
 
 export async function removeStock(stockId: string): Promise<PantryDetail> {
   const householdId = await resolveHouseholdId()
-  return (await removePantryStock({ path: { householdId, stockId } })).data
+  return (await removePantryStock({ ...limitRequestTime(), path: { householdId, stockId } })).data
 }
 
 export async function findFoods(text: string, signal?: AbortSignal): Promise<FoundFoodDetail[]> {

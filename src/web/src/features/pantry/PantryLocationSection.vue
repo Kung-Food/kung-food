@@ -6,15 +6,15 @@ import PantryStockRow from './PantryStockRow.vue'
 defineProps<{
   location: PantryLocationDetail
   readState: (stock: PantryStockDetail) => StockState
-  findNextState: (state: StockState) => StockState
   selectedId: string | null
   offline: boolean
-  /** The item a panel was last open on, whose row is always drawn. */
+  movable: boolean
+  /** The item last acted on, whose row is always drawn. */
   keep: string | null
   /** How many of the page's first rows are this location's. */
   drawnFirst: number
 }>()
-const emit = defineEmits<{ open: [stockId: string]; step: [stockId: string] }>()
+const emit = defineEmits<{ open: [stockId: string]; choose: [stockId: string, state: StockState]; move: [stockId: string]; copy: [stockId: string] }>()
 </script>
 
 <template>
@@ -28,11 +28,13 @@ const emit = defineEmits<{ open: [stockId: string]; step: [stockId: string] }>()
         <PantryStockRow
           :stock="stock"
           :state="readState(stock)"
-          :next="findNextState(readState(stock))"
           :selected="selectedId === stock.id"
           :offline="offline"
+          :movable="movable"
           @open="emit('open', stock.id)"
-          @step="emit('step', stock.id)"
+          @choose="emit('choose', stock.id, $event)"
+          @move="emit('move', stock.id)"
+          @copy="emit('copy', stock.id)"
         />
       </AppLongRows>
     </ul>

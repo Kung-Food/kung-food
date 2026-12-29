@@ -793,6 +793,22 @@ public class PantryOverTheApi
     }
 
     [Test]
+    public async Task Copying_a_stock_sends_it_and_the_location_on()
+    {
+        using var site = EdgeOnlySite.CreateWithMember(Sam, Household);
+        var fridge = Guid.NewGuid();
+        site.Bus.WhenInvokedMessageOf<CopyPantryStock>(c =>
+                c.StockId == StockId && c.LocationId == fridge
+            )
+            .RespondWith(Result.Ok(Listed));
+
+        var response = await site.CreateClient(Sam)
+            .PostAsJsonAsync($"{Root}/stock/{StockId}/copies", new { locationId = fridge });
+
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+    }
+
+    [Test]
     public async Task Setting_or_clearing_the_amount_sends_it_on()
     {
         using var site = EdgeOnlySite.CreateWithMember(Sam, Household);
@@ -884,6 +900,9 @@ public class PantryOverTheApi
     [Arguments("MoveStock", "no-such-pantry-stock", 404, null)]
     [Arguments("MoveStock", "no-such-pantry-location", 404, null)]
     [Arguments("MoveStock", "pantry-food-already-stocked", 409, null)]
+    [Arguments("CopyStock", "no-such-pantry-stock", 404, null)]
+    [Arguments("CopyStock", "no-such-pantry-location", 404, null)]
+    [Arguments("CopyStock", "pantry-food-already-stocked", 409, null)]
     [Arguments("RemoveStock", "no-such-pantry-stock", 404, null)]
     [Arguments("RecipeUse", "cook-log-scale-invalid", 400, null)]
     [Arguments("RecipeUse", "no-such-recipe", 404, null)]
@@ -973,6 +992,7 @@ public class PantryOverTheApi
             "SetAmount",
             "SetUseBy",
             "MoveStock",
+            "CopyStock",
             "LinkStock",
             "RemoveStock",
             "Photos",
@@ -1039,6 +1059,11 @@ public class PantryOverTheApi
             "MoveStock" => (
                 HttpMethod.Put,
                 $"{Root}/stock/{StockId}/location",
+                new { locationId = LocationId }
+            ),
+            "CopyStock" => (
+                HttpMethod.Post,
+                $"{Root}/stock/{StockId}/copies",
                 new { locationId = LocationId }
             ),
             "RemoveStock" => (HttpMethod.Delete, $"{Root}/stock/{StockId}", null),
@@ -1140,6 +1165,9 @@ public class PantryOverTheApi
                 break;
             case "MoveStock":
                 site.Bus.WhenInvokedMessageOf<MovePantryStock>().RespondWith(answer);
+                break;
+            case "CopyStock":
+                site.Bus.WhenInvokedMessageOf<CopyPantryStock>().RespondWith(answer);
                 break;
             case "LinkStock":
                 site.Bus.WhenInvokedMessageOf<LinkPantryStock>().RespondWith(answer);

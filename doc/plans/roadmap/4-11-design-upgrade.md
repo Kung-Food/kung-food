@@ -13,7 +13,7 @@ Phase 4, item 11. [Epic 543](https://github.com/Kung-Food/kung-food/issues/543),
 - Slice 6: the week plan with its shelf of dinners, drag or press to place, the dinner panel and Suggest in a panel ([ADR 0175](../../decisions/0175-the-week-plan-has-a-shelf-and-a-panel.md), issue 555).
 - Slice 7: the shopping list beside the week, what a held recipe adds, and choosing what to buy ([ADR 0176](../../decisions/0176-the-list-beside-the-week.md), issue 557).
 - Slice 8: the shopping list by type or by dinner, the cart, one item in a panel, changing an amount, and putting away ([ADR 0177](../../decisions/0177-the-shopping-list-by-type-or-by-dinner.md), issue 559).
-- Slice 9: the pantry with what to use first, a state that steps on a press, what is low or out, and the add box in the header ([ADR 0178](../../decisions/0178-the-pantry-with-use-first-and-a-panel.md), issue 561).
+- Slice 9: the pantry with what to use first, what is low or out, and the add box in the header ([ADR 0178](../../decisions/0178-the-pantry-with-use-first-and-a-panel.md), issue 561).
 - Slice 9: one pantry item in a panel with the recipes that use it ([ADR 0178](../../decisions/0178-the-pantry-with-use-first-and-a-panel.md)).
 - Slice 10: cook mode with Get ready, one step, named timers, "How was it?" and "What is left?" ([ADR 0179](../../decisions/0179-cook-mode-get-ready-one-step-and-how-it-went.md), issue 563).
 - Slice 11: the recipe page as the editor, Undo for every change and lines to check ([ADR 0180](../../decisions/0180-the-recipe-page-is-the-editor.md), issue 565).

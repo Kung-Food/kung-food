@@ -123,38 +123,39 @@ public sealed class PantryScreen(Device device)
 
     private ILocator FirstResult => Page.Locator("[data-pantry-food-result]").First;
 
-    /// <summary>Presses the row's state until it is the one wanted, and waits for that to be sent.</summary>
+    /// <summary>Chooses the state in the row's menu, and waits for that to be sent.</summary>
     public async Task SetStateAsync(string foodId, string state)
     {
-        var row = FindRow(foodId);
+        await OpenRowMenuAsync(foodId);
         await device.Page.RunAndWaitForResponseAsync(
-            async () =>
-            {
-                for (var i = 0; i < 2 && await row.GetAttributeAsync("data-state") != state; i++)
-                    await row.Locator("[data-pantry-state]").ClickAsync();
-            },
+            () =>
+                device
+                    .Page.GetByRole(AriaRole.Menuitemcheckbox, new() { Name = state, Exact = true })
+                    .ClickAsync(),
             response =>
                 response.Url.EndsWith("/state", StringComparison.Ordinal)
                 && (response.Request.PostData?.Contains($"\"{state}\"") ?? false)
         );
     }
 
-    /// <summary>Moves the item from its panel, and closes the panel.</summary>
+    /// <summary>Moves the item through its menu and the dialog that asks where to.</summary>
     public async Task MoveAsync(string foodId, string location)
     {
-        await FindRow(foodId).Locator("[data-pantry-open]").ClickAsync();
-        var panel = device.Page.GetByRole(AriaRole.Dialog);
+        await OpenRowMenuAsync(foodId);
+        await device.Page.Locator("[data-pantry-move]").ClickAsync();
+        var dialog = device.Page.GetByRole(AriaRole.Dialog);
         await device.Page.RunAndWaitForResponseAsync(
             () =>
-                panel
-                    .Locator("[data-pantry-panel-places]")
-                    .GetByRole(AriaRole.Radio, new() { Name = location, Exact = true })
+                dialog
+                    .GetByRole(AriaRole.Button, new() { Name = location, Exact = true })
                     .ClickAsync(),
             response => response.Url.EndsWith("/location", StringComparison.Ordinal)
         );
-        await device.Page.Keyboard.PressAsync("Escape");
-        await Expect(panel).ToHaveCountAsync(0);
+        await Expect(dialog).ToHaveCountAsync(0);
     }
+
+    private Task OpenRowMenuAsync(string foodId) =>
+        FindRow(foodId).Locator("[data-pantry-menu]").ClickAsync();
 
     public async Task LocationsShouldSitSideBySideAsync()
     {
