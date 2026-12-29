@@ -18,11 +18,16 @@ namespace KungFood.Interactors.Imports;
 [WolverineHandler]
 public static class ImportDraftHandlers
 {
-    /// <summary>Raises the time limit of drafting above the handler's own budget.</summary>
+    /// <summary>
+    /// Raises the time limit of drafting above the handler's own budget, and runs a drafting again whose failure could not be recorded.
+    /// </summary>
     public static void Configure(HandlerChain chain)
     {
-        if (chain.MessageType == typeof(BuildImportDraft))
-            HandlerTimeBudget.RaiseLimit(chain);
+        if (chain.MessageType != typeof(BuildImportDraft))
+            return;
+
+        HandlerTimeBudget.RaiseLimit(chain);
+        ImportFailureRecording.RetryWhenFailureCannotBeRecorded(chain);
     }
 
     public static async Task<OutgoingMessages> Handle(
@@ -64,21 +69,19 @@ public static class ImportDraftHandlers
                 budget.Token
             );
         }
-        catch (Exception failure) when (budget.IsFromTime(failure))
+        catch (Exception failure) when (!cancellationToken.IsCancellationRequested)
         {
-            logs.CreateLogger("KungFood.Imports")
-                .LogWarning(failure, "Import {ImportId} was not read in time.", command.ImportId);
-            var householdId = command.Caller.HouseholdId;
-            if (
-                await imports.FindAsync(householdId, command.ImportId, cancellationToken) is
-                { Status: ImportStatus.Fetched }
-            )
-                await imports.MarkFailedAsync(
-                    householdId,
-                    command.ImportId,
-                    ImportFailure.TimedOut,
-                    cancellationToken
-                );
+            await ImportFailureRecording.RecordFailureAsync(
+                imports,
+                budget,
+                failure,
+                logs.CreateLogger("KungFood.Imports"),
+                "Import {ImportId} was not read in time.",
+                "Import {ImportId} could not be read.",
+                command.Caller.HouseholdId,
+                command.ImportId,
+                cancellationToken
+            );
             return [];
         }
     }

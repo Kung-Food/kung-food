@@ -545,6 +545,10 @@ public class ImportReadsOverTheApi
     [Arguments(ImportFailure.TooManyPages, "more than 10 pages")]
     [Arguments(ImportFailure.TooManyImages, "more than 10")]
     [Arguments(ImportFailure.ModelKeyNotUsable, "own AI key could not be used")]
+    [Arguments(
+        ImportFailure.Unexpected,
+        "Something went wrong here, so this was not read. Try again."
+    )]
     public async Task A_failed_file_import_says_why_in_plain_words(
         ImportFailure failure,
         string phrase,

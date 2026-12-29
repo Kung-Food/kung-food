@@ -2162,7 +2162,8 @@ export type ImportFailureCode =
   | "TooManyPages"
   | "TooManyImages"
   | "TooManyRecipes"
-  | "ModelKeyNotUsable";
+  | "ModelKeyNotUsable"
+  | "Unexpected";
 
 /**
  * Why an import failed.

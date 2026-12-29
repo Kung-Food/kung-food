@@ -58,7 +58,7 @@ public interface IImportRepository
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>Marks an import that is queued, fetched or drafted as failed, keeping its snapshot and dropping any draft. False, with nothing changed, when the household has no such import or it has already failed, been saved, had its recipe deleted or been discarded.</summary>
+    /// <summary>Marks an import that is queued or fetched as failed, keeping its snapshot. False, with nothing changed, when the household has no such import or it is past that, so a draft is never lost to a second reading.</summary>
     Task<bool> MarkFailedAsync(
         Guid householdId,
         Guid importId,

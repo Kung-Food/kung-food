@@ -56,4 +56,7 @@ public enum ImportFailureCode
 
     /// <summary>The household's own AI key could not be used, so the file was not read.</summary>
     ModelKeyNotUsable,
+
+    /// <summary>The page or file was not read for a reason of ours.</summary>
+    Unexpected,
 }

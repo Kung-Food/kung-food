@@ -20583,7 +20583,8 @@
           "TooManyPages",
           "TooManyImages",
           "TooManyRecipes",
-          "ModelKeyNotUsable"
+          "ModelKeyNotUsable",
+          "Unexpected"
         ],
         "type": "string",
         "description": "Why a page was not fetched or read. Clients branch on this, never on the message."

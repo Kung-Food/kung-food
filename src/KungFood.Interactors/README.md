@@ -13,7 +13,7 @@ The use cases: the Wolverine handler classes of each slice, and `AddKungFoodInte
 3. Only the household handlers make a `Caller` (`Only_the_household_handlers_make_a_Caller`).
 4. Time comes from an injected `TimeProvider`, never `DateTime.UtcNow`; `AddKungFoodInteractors` registers the system clock unless a host (a spec) registered one first.
 5. An adapter is internal to its data source, so each port that has one is listed in `InteractorServices.cs` for service location.
-6. A new queued handler that may take over a minute and has a record to mark as failed works under a `HandlerTimeBudget` and calls `HandlerTimeBudget.RaiseLimit` from `Configure`, so it records its own failure before Wolverine cuts it off; a cancelled handler token means the app is stopping and is rethrown ([ADR 0663](../../doc/decisions/0663-time-budgets-for-background-jobs.md)).
+6. A new queued handler that may take over a minute and has a record to mark as failed works under a `HandlerTimeBudget` and calls `HandlerTimeBudget.RaiseLimit` from `Configure`, so it records its own failure before Wolverine cuts it off; a cancelled handler token means the app is stopping and is rethrown ([ADR 0663](../../doc/decisions/0663-time-budgets-for-background-jobs.md)). The steps of an import also record any other failure, and are run again when it cannot be recorded ([ADR 0666](../../doc/decisions/0666-unexpected-failures-of-an-import.md)).
 
 ## Where things go
 

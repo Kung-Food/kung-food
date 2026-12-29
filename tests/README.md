@@ -60,7 +60,7 @@ App.Pages.ServeHtml(url, ImportScenes.CreatePancakesHtml());
 App.Models.Answer(ModelAsk.Mentioning("Pancakes"), answer, usage);   // no model is called
 ```
 
-A test of a time limit uses `TimedUseCaseSystem`, passes the time with `Timers.Pass` and is `[NotInParallel(nameof(TimedUseCaseSystem))]`, because that moves the time of every test sharing it; a test that stops and starts the app uses `RestartableUseCaseSystem`.
+A test of a time limit uses `TimedUseCaseSystem`, passes the time with `Timers.Pass` and is `[NotInParallel(nameof(TimedUseCaseSystem))]`, because that moves the time of every test sharing it; a test that stops and starts the app uses `RestartableUseCaseSystem` and is `[NotInParallel(nameof(RestartableUseCaseSystem))]`, because two of them running together share a message schema and take each other's messages.
 
 `App.Pages` (page fetcher), `App.Models` (model gateway; unavailable unless scripted), `App.Blobs` (counts, failed stores, refused removals around the real blob store) and `App.Images` (refusals and timings per picture around the real processor) are the stand-ins. The page reader, document readers, image processor and model budget are real.
 

@@ -237,7 +237,7 @@ public class ImportsKeptApart
     }
 
     [Test]
-    public async Task A_page_that_gave_nothing_fails_the_import_keeps_its_snapshot_and_drops_any_draft()
+    public async Task A_page_that_gave_nothing_fails_the_import_and_keeps_its_snapshot()
     {
         var seeded = await Databases.SeedTwoHouseholds(System);
         await using var services = await ApplicationHost.Build(System);
@@ -247,11 +247,6 @@ public class ImportsKeptApart
         await imports.AddAsync(seeded.HouseholdA, import);
         var snapshot = CreatePageSnapshot(null);
         await imports.MarkFetchedAsync(seeded.HouseholdA, import.Id, snapshot);
-        await imports.MarkDraftedAsync(
-            seeded.HouseholdA,
-            import.Id,
-            CreateImportDraft("Apple Pie", "Bake.")
-        );
 
         var failed = await imports.MarkFailedAsync(
             seeded.HouseholdA,
@@ -492,6 +487,11 @@ public class ImportsKeptApart
 
         var byOther = await imports.MarkDiscardedAsync(seeded.HouseholdB, waiting.Id);
         var whileQueued = await imports.MarkDiscardedAsync(seeded.HouseholdA, queued.Id);
+        var failedWhileWaiting = await imports.MarkFailedAsync(
+            seeded.HouseholdA,
+            waiting.Id,
+            ImportFailure.TimedOut
+        );
         var discarded = await imports.MarkDiscardedAsync(seeded.HouseholdA, waiting.Id);
         var twice = await imports.MarkDiscardedAsync(seeded.HouseholdA, waiting.Id);
         var failedAfter = await imports.MarkFailedAsync(
@@ -503,6 +503,7 @@ public class ImportsKeptApart
         var read = await imports.FindAsync(seeded.HouseholdA, waiting.Id);
         await Assert.That(byOther).IsFalse();
         await Assert.That(whileQueued).IsFalse();
+        await Assert.That(failedWhileWaiting).IsFalse();
         await Assert.That(discarded).IsTrue();
         await Assert.That(twice).IsFalse();
         await Assert.That(failedAfter).IsFalse();

@@ -17,11 +17,16 @@ namespace KungFood.Interactors.Imports;
 [WolverineHandler]
 public static class ImportFetchHandlers
 {
-    /// <summary>Raises the time limit of a fetch above the handler's own budget.</summary>
+    /// <summary>
+    /// Raises the time limit of a fetch above the handler's own budget, and runs a fetch again whose failure could not be recorded.
+    /// </summary>
     public static void Configure(HandlerChain chain)
     {
-        if (chain.MessageType == typeof(FetchImport))
-            HandlerTimeBudget.RaiseLimit(chain);
+        if (chain.MessageType != typeof(FetchImport))
+            return;
+
+        HandlerTimeBudget.RaiseLimit(chain);
+        ImportFailureRecording.RetryWhenFailureCannotBeRecorded(chain);
     }
 
     public static async Task<OutgoingMessages> Handle(
@@ -54,18 +59,17 @@ public static class ImportFetchHandlers
                 budget.Token
             );
         }
-        catch (Exception failure) when (budget.IsFromTime(failure))
+        catch (Exception failure) when (!cancellationToken.IsCancellationRequested)
         {
-            logs.CreateLogger("KungFood.Imports")
-                .LogWarning(
-                    failure,
-                    "Import {ImportId} was not fetched in time.",
-                    command.ImportId
-                );
-            await imports.MarkFailedAsync(
+            await ImportFailureRecording.RecordFailureAsync(
+                imports,
+                budget,
+                failure,
+                logs.CreateLogger("KungFood.Imports"),
+                "Import {ImportId} was not fetched in time.",
+                "Import {ImportId} could not be fetched.",
                 command.Caller.HouseholdId,
                 command.ImportId,
-                ImportFailure.TimedOut,
                 cancellationToken
             );
             return [];
@@ -87,10 +91,11 @@ public static class ImportFetchHandlers
     )
     {
         var householdId = command.Caller.HouseholdId;
-        if (
-            await imports.FindAsync(householdId, command.ImportId, cancellationToken)
-            is not { Status: ImportStatus.Queued } import
-        )
+        var import = await imports.FindAsync(householdId, command.ImportId, cancellationToken);
+        // An earlier run can have marked the import and failed before it sent the next message.
+        if (import is { Status: ImportStatus.Fetched })
+            return [new BuildImportDraft(command.Caller, command.ImportId)];
+        if (import is not { Status: ImportStatus.Queued })
             return [];
 
         if (
