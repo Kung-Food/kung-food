@@ -6,7 +6,7 @@ Phase 4, item 9. [Epic 450](https://github.com/Kung-Food/kung-food/issues/450), 
 
 - Slice 1, the admin shell: the first account becomes an instance admin, `Admin:FirstAdminEmail`, `grant-admin`, and `/admin` with an empty Overview ([ADR 0134](../../decisions/0134-instance-admin.md), issue 451).
 - Slice 2, the accounts list: each account's created and last sign-in times, sign-in methods and households with roles, searched by email or name and paged ([issue 452](https://github.com/Kung-Food/kung-food/issues/452)).
-- Slice 3: the audit log, where admins see every admin action, signing in again, granting and revoking admin ([ADR 0136](../../decisions/0136-signing-in-again.md), issue 453).
+- Slice 3: signing in again, granting and revoking admin, and the audit log, where admins see every action ([ADR 0136](../../decisions/0136-signing-in-again.md), issue 453).
 - Slice 4: disabling and enabling an account ([ADR 0138](../../decisions/0138-session-checked-every-request.md), issue 454).
 - Slice 5, sign-ups open or invite only: the admin Sign-ups page and one check where an account is created ([ADR 0141](../../decisions/0141-sign-up-mode.md), issue 455).
 - An account made with a household invitation joins that household ([ADR 0141](../../decisions/0141-sign-up-mode.md)).
@@ -42,7 +42,7 @@ Phase 4, item 9. [Epic 450](https://github.com/Kung-Food/kung-food/issues/450), 
 - A deleted account's sign-ins, access tokens, OAuth connections and sessions end, what it made stays and reads "A former member", and Activity records `account-deleted` ([ADR 0157](../../decisions/0157-deleting-an-account.md)).
 - Slice 15: an owner deletes the household in use from `/account` after seeing what goes, taking the export first, typing its name and signing in again ([ADR 0158](../../decisions/0158-an-owner-deletes-their-household.md), issue 465).
 - One transaction marks a household its owner deletes suspended and deleting, and the same job as an admin's deletion removes it, with the owner as the actor in Activity ([ADR 0158](../../decisions/0158-an-owner-deletes-their-household.md)).
-- Every other member of that household is told on their next visit "{Household} was deleted by {owner}." until they dismiss it ([ADR 0158](../../decisions/0158-an-owner-deletes-their-household.md)).
+- Every other member of a household its owner deleted is told on their next visit "{Household} was deleted by {owner}." until they dismiss it ([ADR 0158](../../decisions/0158-an-owner-deletes-their-household.md)).
 - The household list leaves out a household being deleted, so an account with none starts an empty one at once ([ADR 0158](../../decisions/0158-an-owner-deletes-their-household.md)).
 
 ## Not built

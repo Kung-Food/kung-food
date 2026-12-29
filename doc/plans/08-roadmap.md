@@ -36,7 +36,7 @@ Answers frustrations 1, 6, 9, 10, 11. Exit: your recipes from Drive, ReciMe and 
 
 Answers frustrations 2, 3, 4 (in part). Exit: you plan a week in ten minutes, in the app or by talking to Claude, and shop from the list.
 
-1. [Cook log](roadmap/2-1-cook-log.md). Partly built.
+1. [Cook log](roadmap/2-1-cook-log.md). Built.
 2. [Week planner](roadmap/2-2-week-planner.md). Partly built.
 3. [Shopping list](roadmap/2-3-shopping-list.md). Partly built.
 4. [MCP server](roadmap/2-4-mcp-server.md). Partly built.

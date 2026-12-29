@@ -10,10 +10,10 @@ Phase 3, item 1. [Epic 23](https://github.com/Kung-Food/kung-food/issues/23). Lo
 - A `/pantry` page with adding by food name, a one-tap state, removing and live updates for the household, online only ([ADR 0079](../../decisions/0079-pantry-by-hand.md)).
 - The add box with location chips, results that float over the pantry or fill a phone's screen, Restock for a food that is low or out, Enter and Undo for each add ([ADR 0165](../../decisions/0165-pantry-add-box.md), issue 530).
 - From the shopping list: its checked catalogue foods are put in the pantry from a sheet next to "Clear checked", online only ([ADR 0081](../../decisions/0081-checked-items-to-the-pantry.md), issue 330).
-- In that sheet each checked food of the list is ticked with a location: the one that already stocks it, else the last chosen, else the first ([ADR 0081](../../decisions/0081-checked-items-to-the-pantry.md)).
+- In the "put in the pantry" sheet each checked food of the list is ticked with a location: the one that already stocks it, else the last chosen, else the first ([ADR 0081](../../decisions/0081-checked-items-to-the-pantry.md)).
 - The list's checked foods go in as have in one all-or-nothing change that leaves an exact amount and the list as they are ([ADR 0081](../../decisions/0081-checked-items-to-the-pantry.md)).
 - "Add from a photo", offered when a model is configured and the budget is not spent: one to three photos go to a model, which names the foods it can clearly see ([ADR 0082](../../decisions/0082-pantry-from-a-photo.md), issue 333).
-- Code matches each to one catalogue food, and the sheet lists them ticked with a location: where already stocked, else the one chosen ([ADR 0082](../../decisions/0082-pantry-from-a-photo.md)).
+- "Add from a photo": code matches each food to one catalogue food, and the sheet lists them ticked with a location: where already stocked, else the one chosen ([ADR 0082](../../decisions/0082-pantry-from-a-photo.md)).
 - What matched nothing is listed unticked, in the model's words, to put in as an own item ([ADR 0082](../../decisions/0082-pantry-from-a-photo.md)).
 - Nothing from a photo is saved until the member confirms, and the photos are never kept ([ADR 0082](../../decisions/0082-pantry-from-a-photo.md)).
 - "Add from a photo" was tried on nine real photos, after one round of fixes: it offered 19 of 31 clear foods rightly, and 4 of its 27 offers were not right; the ADR has the causes ([ADR 0082](../../decisions/0082-pantry-from-a-photo.md)).
@@ -22,7 +22,7 @@ Phase 3, item 1. [Epic 23](https://github.com/Kung-Food/kung-food/issues/23). Lo
 - After a new "I cooked this" is saved (recipe page, cook mode, `/plan`), a "What is left?" step follows, in the same panel or on cook mode's own screen, online only ([ADR 0104](../../decisions/0104-what-is-left-after-cooking.md), issue 385).
 - In "What is left?" each catalogue food of the recipe that is have or low gets a row, from the stock with the earliest use-by date ([ADR 0104](../../decisions/0104-what-is-left-after-cooking.md)).
 - "What is left?" proposes a stock with an exact amount with the recipe's lines at the cooked scale taken off in its own unit: an estimate by weight portions when the units differ, zero is out ([ADR 0104](../../decisions/0104-what-is-left-after-cooking.md)).
-- "What is left?" takes a stock with no amount one step down for vegetables, fruit, meat, poultry and seafood ([ADR 0104](../../decisions/0104-what-is-left-after-cooking.md)).
+- "What is left?" proposes a stock with no amount one step down for vegetables, fruit, meat, poultry and seafood ([ADR 0104](../../decisions/0104-what-is-left-after-cooking.md)).
 - In "What is left?" the member edits, updates in one change, skips or undoes; code works it out and no model is asked ([ADR 0104](../../decisions/0104-what-is-left-after-cooking.md)).
 - "Scan" reads a product's barcode with the camera, or from a photo or a typed number ([ADR 0142](../../decisions/0142-barcode-scan-into-the-pantry.md), issue 480).
 - Scan uses the browser's `BarcodeDetector`, else a zxing-wasm ponyfill the app serves itself, so it works on an iPhone ([ADR 0142](../../decisions/0142-barcode-scan-into-the-pantry.md)).

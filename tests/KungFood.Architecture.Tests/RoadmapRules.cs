@@ -22,8 +22,11 @@ public partial class RoadmapRules
         "0-checks-and-decisions.md",
     ];
 
-    [GeneratedRegex(@"^## Phase (\d+):")]
+    [GeneratedRegex(@"^## (?:Phase (\d+):)?")]
     private static partial Regex MatchPhase();
+
+    [GeneratedRegex(@"^\s*(?:\d+\.|[-*] .*\]\(roadmap/)")]
+    private static partial Regex MatchIndexEntry();
 
     [GeneratedRegex(@"^(\d+)\. \[[^\]]+\]\(roadmap/([^)\s]+)\)\. (.+)\.$")]
     private static partial Regex MatchIndexLine();
@@ -35,6 +38,9 @@ public partial class RoadmapRules
         @"^(- .+|## (Built|Not built|Not checked)|### (?!(?i:built|not built|not checked)$).+)$"
     )]
     private static partial Regex MatchItemLine();
+
+    [GeneratedRegex(@"^\s*(?:#|[-*] |\d+\. )")]
+    private static partial Regex MatchHeadingOrListLine();
 
     [Test]
     [Arguments("## Built\n\n- a\n", "Built")]
@@ -56,6 +62,26 @@ public partial class RoadmapRules
     public async Task A_line_the_state_would_miss_is_reported(string line)
     {
         await Assert.That(ListUnreadableLines(["# Item", "## Built", "- a", line])).IsNotEmpty();
+    }
+
+    [Test]
+    [Arguments("# Built")]
+    [Arguments("### Built")]
+    [Arguments("- a fact")]
+    public async Task A_list_above_the_first_state_heading_is_reported(string line)
+    {
+        await Assert
+            .That(ListUnreadableLines(["# Item", "Phase 1.", line, "## Not built", "- b"]))
+            .IsNotEmpty();
+    }
+
+    [Test]
+    [Arguments("5. [Feed](roadmap/2-5-feed.md). Built", "5. [Feed](roadmap/2-5-feed.md). Built")]
+    [Arguments("5. [Feed](roadmap/2-5-feed.md). Built.", "2-5 2-5-feed.md: Built")]
+    [Arguments("- [Feed](roadmap/2-5-feed.md). Built.", "- [Feed](roadmap/2-5-feed.md). Built.")]
+    public async Task An_index_entry_of_another_form_is_read_as_it_stands(string line, string entry)
+    {
+        await Assert.That(ReadIndex(["## Phase 2: Plan", line])).IsEquivalentTo([entry]);
     }
 
     [Test]
@@ -93,7 +119,7 @@ public partial class RoadmapRules
             .That(unreadable)
             .IsEmpty()
             .Because(
-                "from its first \"## \" on, an item file holds only \"## Built\", \"## Not built\", \"## Not checked\", \"### \" headings and \"- \" lines."
+                "an item file is a title and plain text, then only \"## Built\", \"## Not built\", \"## Not checked\", \"### \" headings and \"- \" lines."
             );
     }
 
@@ -117,16 +143,21 @@ public partial class RoadmapRules
             .That(items.Except(indexed))
             .IsEmpty()
             .Because(
-                "doc/plans/08-roadmap.md needs the line \"N. [Title](roadmap/P-N-name.md). State.\" under Phase P for these; the state is Built, Partly built or Not built, as the item's lists say."
+                "doc/plans/08-roadmap.md needs the line \"N. [Title](roadmap/P-N-name.md). State.\" under Phase P for these; the state is Built, Partly built or Not built, as the item's lists say. A file that is not an item goes in FilesThatAreNotItems."
             );
         await Assert
             .That(indexed.Except(items))
             .IsEmpty()
             .Because("these lines of doc/plans/08-roadmap.md match no item file and its state.");
         await Assert
-            .That(indexed.GroupBy(line => line).Where(g => g.Count() > 1).Select(g => g.Key))
+            .That(
+                indexed
+                    .GroupBy(line => line.Split(' ')[0])
+                    .Where(g => g.Count() > 1)
+                    .Select(g => string.Join(" and ", g))
+            )
             .IsEmpty()
-            .Because("these lines are in doc/plans/08-roadmap.md more than once.");
+            .Because("two lines of doc/plans/08-roadmap.md have the same number; renumber one.");
     }
 
     private static IEnumerable<string> ListItemsAndNotes() =>
@@ -138,7 +169,7 @@ public partial class RoadmapRules
                 !FilesThatAreNotItems.Contains(Path.GetRelativePath(ItemsDirectory, path))
             );
 
-    /// <summary>Reads each numbered line of the index as "phase-number file: state", or as it stands when it has another form.</summary>
+    /// <summary>Reads each item line of the index as "phase-number file: state", or as it stands when it has another form.</summary>
     private static IEnumerable<string> ReadIndex(IEnumerable<string> lines)
     {
         var phase = "";
@@ -148,7 +179,7 @@ public partial class RoadmapRules
             {
                 phase = heading.Groups[1].Value;
             }
-            else if (line.Length > 0 && char.IsAsciiDigit(line[0]))
+            else if (MatchIndexEntry().IsMatch(line))
             {
                 yield return MatchIndexLine().Match(line) is { Success: true } item
                     ? $"{phase}-{item.Groups[1].Value} {item.Groups[2].Value}: {item.Groups[3].Value}"
@@ -157,10 +188,20 @@ public partial class RoadmapRules
         }
     }
 
-    private static IEnumerable<string> ListUnreadableLines(IEnumerable<string> lines) =>
-        lines
-            .SkipWhile(line => !line.StartsWith("## ", StringComparison.Ordinal))
-            .Where(line => line.Length > 0 && !MatchItemLine().IsMatch(line));
+    private static IEnumerable<string> ListUnreadableLines(IReadOnlyList<string> lines)
+    {
+        var introduction = lines
+            .Skip(1)
+            .TakeWhile(line => !line.StartsWith("## ", StringComparison.Ordinal))
+            .ToList();
+        return
+        [
+            .. introduction.Where(line => MatchHeadingOrListLine().IsMatch(line)),
+            .. lines
+                .Skip(1 + introduction.Count)
+                .Where(line => line.Length > 0 && !MatchItemLine().IsMatch(line)),
+        ];
+    }
 
     /// <summary>Gives the state an item's Built and Not built lists add up to.</summary>
     private static string ReadState(IEnumerable<string> lines)

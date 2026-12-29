@@ -36,7 +36,6 @@ URL, pasted text, photo, PDF, Word, Google Drive, Paprika, with a review screen,
 - YouTube: spoken ingredients are not reworded into lines, so a draft holds only what the text says word for word ([ADR 0164](../../decisions/0164-youtube-videos-are-read-with-yt-dlp.md)).
 - RDFa and OpenGraph reading.
 - A headless-browser fetch for JavaScript pages.
-- A preview beside the draft.
 - Splitting a scan or photo.
 
 ## Not checked

@@ -5,7 +5,7 @@ Phase 3, item 4. [Epic 26](https://github.com/Kung-Food/kung-food/issues/26). Sc
 ## Built
 
 - "Scale from what you have" on the recipe page and in cook mode: pick one line and say how much of it you have, in any unit of the line's dimension (weight, volume or a count) ([ADR 0106](../../decisions/0106-scale-from-an-ingredient.md), issue 390).
-- "Scale from what you have" scales the recipe by that over the line's amount, exact, and nothing is stored ([ADR 0106](../../decisions/0106-scale-from-an-ingredient.md)).
+- "Scale from what you have" scales the recipe by the amount you have over the line's amount, exact, and nothing is stored ([ADR 0106](../../decisions/0106-scale-from-an-ingredient.md)).
 - A rounding to ¼, ⅓, ½, ⅔, ¾ or a half from 1 to 10 is offered when it is within 10% ([ADR 0106](../../decisions/0106-scale-from-an-ingredient.md)).
 - "Scale from what you have" takes a weight for a line written as a count or in cups: Unit gains `count` for a count line, and `oz`, `lb`, `g` and `kg` for a count or volume line ([ADR 0132](../../decisions/0132-count-bridge.md), issue 448).
 - With a weight on file for the line (USDA's or the household's) the recipe scales by the amount on hand over it, saying `taking the recipe's amount as ~150 g` ([ADR 0132](../../decisions/0132-count-bridge.md)).

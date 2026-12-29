@@ -10,7 +10,7 @@ Phase 2, item 4. [Epic 21](https://github.com/Kung-Food/kung-food/issues/21). MC
 - An access token a member makes on `/account` under "Connect Claude": shown once, only its hash kept, revoked at once, ten per member ([ADR 0061](../../decisions/0061-mcp-server-with-access-tokens.md)).
 - A token's permissions are a set, chosen as checkboxes on `/account` when it is made ([ADR 0063](../../decisions/0063-mcp-week-plan-tools.md)).
 - A token with no permission only reads, as does every token made before permissions existed ([ADR 0062](../../decisions/0062-mcp-shopping-list-changes.md)).
-- `ChangePlannedMeals` and `ChangePantry` are checkboxes on the consent screen too ([ADR 0212](../../decisions/0212-mcp-changes-planned-meals.md), [ADR 0215](../../decisions/0215-mcp-reads-and-changes-the-pantry.md)).
+- The consent page offers the same permissions as `/account` ([ADR 0080](../../decisions/0080-oauth-authorization-server.md)), `ChangePlannedMeals` and `ChangePantry` included.
 - A token expires as chosen when it is made: 30 days, 90 days, a year or never; 90 days by default, and no earlier token expires ([ADR 0073](../../decisions/0073-access-token-expiry.md), issue 302).
 - An expired token is refused at `/mcp` as a revoked one is; `/account` shows when each expires and marks one that has, which can still be removed ([ADR 0073](../../decisions/0073-access-token-expiry.md)).
 - The app is an OAuth authorization server (OpenIddict) at `/oauth/authorize`, `/oauth/token` and `/oauth/revoke`, with metadata at `/.well-known/oauth-authorization-server` ([ADR 0080](../../decisions/0080-oauth-authorization-server.md), issue 328).
@@ -55,7 +55,7 @@ Phase 2, item 4. [Epic 21](https://github.com/Kung-Food/kung-food/issues/21). MC
 - `save_recipe` replaces a whole recipe given the version `get_recipe` returned, kept as a version; it never deletes or touches the photo ([ADR 0064](../../decisions/0064-mcp-save-recipe.md)).
 - `ChangeRecipes`: `import_recipe` sends a web address or recipe text to the app's import ([ADR 0126](../../decisions/0126-mcp-import-recipe.md), issue 435).
 - `import_recipe` answers with the import, its review address and, once drafted, the draft, waiting at most 20 seconds ([ADR 0126](../../decisions/0126-mcp-import-recipe.md)).
-- The member reviews and saves that draft in the app; `import_recipe` saves nothing as a recipe ([ADR 0126](../../decisions/0126-mcp-import-recipe.md)).
+- The member reviews and saves an `import_recipe` draft in the app; `import_recipe` saves nothing as a recipe ([ADR 0126](../../decisions/0126-mcp-import-recipe.md)).
 - `ChangeRecipes`: `set_recipe_tags` makes the tags sent the recipe's tags and changes nothing else in it ([ADR 0195](../../decisions/0195-mcp-set-recipe-tags.md)).
 - `ChangeRecipes`: `set_recipe_photo` copies a picture, or the photo a recipe page names, into a recipe as its photo, replacing one only with `confirm: true` ([ADR 0217](../../decisions/0217-mcp-sets-a-recipes-photo.md), issue 644).
 - `ChangeCookLog` (on no earlier token): `log_cook`, one recipe cooked, sent as the app's own cook log command, never changing or deleting an entry ([ADR 0070](../../decisions/0070-mcp-log-cook.md), issue 292).

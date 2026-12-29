@@ -13,7 +13,7 @@ Phase 3, item 2. [Epic 24](https://github.com/Kung-Food/kung-food/issues/24). Pa
 - Pantry fit is online only ([ADR 0090](../../decisions/0090-pantry-fit-on-recipes.md)).
 - A to-buy line that something on hand can stand in for, by a hand-written table (`substitutes.json`), is marked "Substitute" with its sentences ([ADR 0092](../../decisions/0092-curated-substitutes.md), issue 358).
 - A line with a substitute is not missing and is named in `substituted`; a food an eater does not eat is never given ([ADR 0092](../../decisions/0092-curated-substitutes.md)).
-- A card's words add "1 substitute", and the pantry order breaks ties by fewest substitutes ([ADR 0092](../../decisions/0092-curated-substitutes.md)).
+- The words on the card and the recipe page add "1 substitute", and the pantry order breaks ties by fewest substitutes ([ADR 0092](../../decisions/0092-curated-substitutes.md)).
 - The status says how many of the recipes that need nothing use a substitute, and Add to shopping list does not tick those lines ([ADR 0092](../../decisions/0092-curated-substitutes.md)).
 - The planner still counts a substituted food as to buy ([ADR 0092](../../decisions/0092-curated-substitutes.md)).
 - A food is due soon when its soonest use-by date from the caller's `today` (required on both endpoints) is in the next 7 days, today counted; each fit gains `useSoon` ([ADR 0093](../../decisions/0093-recipes-by-food-due-soon.md), issue 360).

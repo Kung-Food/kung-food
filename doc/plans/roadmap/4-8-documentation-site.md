@@ -6,8 +6,8 @@ Phase 4, item 8. [Epic 398](https://github.com/Kung-Food/kung-food/issues/398), 
 
 - The site with an Introduction page, and the targets `Docs-Install`, `Docs-Build` and `Docs-Serve` ([ADR 0111](../../decisions/0111-documentation-site.md), issue 399).
 - `docs.yml`, with a preview for each pull request and a live deploy from `main` ([ADR 0111](../../decisions/0111-documentation-site.md)).
-- The landing page: the promise, the recipe page screenshot, why it exists, four principles and a three-step self-hosting teaser ([issue 402](https://github.com/Kung-Food/kung-food/issues/402)).
-- The landing page's six features, each with a screenshot from `doc/screenshots`, the dark and phone versions where they exist ([issue 402](https://github.com/Kung-Food/kung-food/issues/402)).
+- The docs site's landing page: the promise, the recipe page screenshot, why it exists, four principles and a three-step self-hosting teaser ([issue 402](https://github.com/Kung-Food/kung-food/issues/402)).
+- The docs site's landing page has six features, each with a screenshot from `doc/screenshots`, the dark and phone versions where they exist ([issue 402](https://github.com/Kung-Food/kung-food/issues/402)).
 - The Introduction, Architecture (with a Mermaid diagram in the site's palette), Contributing and Testing pages ([issue 407](https://github.com/Kung-Food/kung-food/issues/407)).
 - A root `CONTRIBUTING.md` that points to Contributing ([issue 407](https://github.com/Kung-Food/kung-food/issues/407)).
 - The configuration reference, generated from the settings classes and the AppHost's parameters by `./build.ps1 Generate-Config` and checked by `ConfigurationDocument` ([ADR 0117](../../decisions/0117-configuration-reference-generated-from-settings-classes.md), issue 414).

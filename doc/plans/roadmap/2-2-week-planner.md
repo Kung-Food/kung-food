@@ -33,7 +33,7 @@ Phase 2, item 2. [Epic 19](https://github.com/Kung-Food/kung-food/issues/19). Co
 - The Suggest sheet shows each preference as met or not met and sends them back on "Suggest others" ([ADR 0077](../../decisions/0077-preferences-for-the-week.md)).
 - A member writes wishes in their own words, up to 500 characters, offered when a model is configured and the budget is not spent ([ADR 0078](../../decisions/0078-wishes-for-the-week.md), issue 313).
 - A model reads the wishes into preferences and night limits, and code drops what the household's tags, the catalogue and the rules do not allow ([ADR 0078](../../decisions/0078-wishes-for-the-week.md)).
-- The sheet lists what was understood (each removable), the parts not understood in the member's words and any wishes that disagree ([ADR 0078](../../decisions/0078-wishes-for-the-week.md)).
+- The Suggest sheet lists what it understood of the wishes (each removable), the parts not understood in the member's words and any wishes that disagree ([ADR 0078](../../decisions/0078-wishes-for-the-week.md)).
 - Nothing of the wishes applies until Suggest and nothing is saved ([ADR 0078](../../decisions/0078-wishes-for-the-week.md)).
 - Wishes in words have no MCP tool, since a member's own assistant already writes `preferences` ([ADR 0078](../../decisions/0078-wishes-for-the-week.md)).
 - In the Suggest sheet and `propose_week_plan` a member can ask to prefer what the pantry has: "Shop freely" (the default, the pantry is not read), "Use the pantry" or "Avoid the store" (`off`, `some`, `most`) ([ADR 0083](../../decisions/0083-pantry-first-suggestions.md), issue 337).

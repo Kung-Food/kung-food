@@ -10,7 +10,7 @@ Phase 3, item 7. [Epic 29](https://github.com/Kung-Food/kung-food/issues/29).
 - A line's link opens the linked recipe at that scale; a line with an amount and no factor says `Not scaled` ([ADR 0122](../../decisions/0122-a-linked-recipe-scales-with-its-line.md)).
 - A line with a factor puts the linked recipe's ingredients on the shopping list, from the recipe page and from the week plan, as the outer recipe's share, and the add dialog says so ([ADR 0123](../../decisions/0123-a-linked-recipes-ingredients-go-on-the-shopping-list.md), issue 429).
 - Food warnings on the recipe page and the week plan, Suggest meals and the allergy refusal at accept count the foods of linked recipes at any depth ([ADR 0166](../../decisions/0166-food-warnings-and-the-pantry-follow-a-linked-recipe.md), issue 533).
-- "Leave out what the pantry has" leaves out a linked recipe's lines ([ADR 0166](../../decisions/0166-food-warnings-and-the-pantry-follow-a-linked-recipe.md)).
+- "Leave out what the pantry has" leaves out a linked recipe's lines, one level deep as the list goes ([ADR 0166](../../decisions/0166-food-warnings-and-the-pantry-follow-a-linked-recipe.md)).
 
 ## Not built
 
