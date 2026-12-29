@@ -65,11 +65,7 @@ internal sealed partial record DecisionRecord(
                 heading.Groups["title"].Value,
                 facts.Groups["area"].Value,
                 facts.Groups["status"].Value,
-                [
-                    .. MatchLinkedFile()
-                        .Matches(statusLine)
-                        .Select(m => m.Groups["file"].Value),
-                ]
+                [.. MatchLinkedFile().Matches(statusLine).Select(m => m.Groups["file"].Value)]
             )
             : null;
     }
