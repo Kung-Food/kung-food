@@ -44,7 +44,7 @@ const countTextFields = (app: App) => app.root.querySelectorAll('textarea, input
 const lineName = 'ingredientGroups[0].lines[0].text'
 
 // Cancel opens this page; its first load can take longer than a wait allows.
-beforeAll(() => import('./RecipePage.vue'))
+beforeAll(() => import('@/pages/RecipePage.vue'))
 
 beforeEach(async () => {
   await clearOffline()

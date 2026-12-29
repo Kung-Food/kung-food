@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EaterDetail } from '@/api'
-import { useHouseholdStore } from '@/features/household/useHouseholdStore'
+import { useHouseholdStore } from './useHouseholdStore'
 import { clearOffline } from '@/features/offline/offlineStore'
 import { cook, makeProblemResponse, stubPasskeyBrowser } from '@/test/authFakes'
 import { mountRoutedApp } from '@/test/mountRoutedApp'

@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PantryDetail, RecipePantryFitItem, WeekAddedToShoppingListDetail } from '@/api'
-import type { ShoppingPreview } from '@/features/planning/planningSource'
+import type { ShoppingPreview } from './planningSource'
 import { clearOffline } from '@/features/offline/offlineStore'
 import { makeProblemResponse } from '@/test/authFakes'
 import {

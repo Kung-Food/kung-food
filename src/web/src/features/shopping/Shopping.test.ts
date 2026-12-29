@@ -596,7 +596,7 @@ describe('the shopping page without a connection', () => {
 
     await clearOffline()
 
-    const { readCopy, readQueue } = await import('@/features/shopping/shoppingDevice')
+    const { readCopy, readQueue } = await import('./shoppingDevice')
     expect(await readCopy(householdId)).toBeUndefined()
     expect(await readQueue(householdId)).toBeUndefined()
   })

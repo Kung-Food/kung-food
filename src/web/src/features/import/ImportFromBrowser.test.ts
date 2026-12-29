@@ -1,16 +1,16 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ImportDetail } from '@/api'
-import { startPageImportOf } from '@/features/import/importSource'
+import { startPageImportOf } from './importSource'
 import { clearOffline } from '@/features/offline/offlineStore'
-import { pageKind, readyWord } from '@/features/import/importBookmark'
+import { pageKind, readyWord } from './importBookmark'
 import { cook } from '@/test/authFakes'
 import { mountRoutedApp } from '@/test/mountRoutedApp'
 import { household, householdId } from '@/test/recipeFakes'
 
 // jsdom's FormData cannot carry a node File, so what the page sends is read at the call and the multipart request is the acceptance journey's.
-vi.mock('@/features/import/importSource', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/features/import/importSource')>()
+vi.mock('./importSource', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./importSource')>()
   return { ...actual, startPageImportOf: vi.fn(actual.startPageImportOf) }
 })
 

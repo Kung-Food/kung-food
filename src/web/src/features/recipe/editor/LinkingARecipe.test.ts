@@ -64,7 +64,7 @@ async function pick(app: App, line: number, title: string) {
 const save = (app: App) => pressAndWait(app.button('Save recipe'))
 
 // A save opens this page; its first load can take longer than a wait allows.
-beforeAll(() => import('./RecipePage.vue'))
+beforeAll(() => import('@/pages/RecipePage.vue'))
 
 beforeEach(async () => {
   await clearOffline()

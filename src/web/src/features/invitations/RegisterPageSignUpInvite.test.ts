@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { pendingInvitation, pendingSignUpInvite } from '@/features/invitations/pendingInvitation'
+import { pendingInvitation, pendingSignUpInvite } from './pendingInvitation'
 import { cook, makeProblemResponse, stubPasskeyBrowser } from '@/test/authFakes'
 import { mountRoutedApp } from '@/test/mountRoutedApp'
 

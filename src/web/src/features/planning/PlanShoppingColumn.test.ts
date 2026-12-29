@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ShoppingListDetail, WeekAddedToShoppingListDetail } from '@/api'
-import type { ShoppingPreview } from '@/features/planning/planningSource'
+import type { ShoppingPreview } from './planningSource'
 import { useLiveStore } from '@/features/live/useLiveStore'
 import { clearOffline } from '@/features/offline/offlineStore'
 import { createHub, hubs, resetHubs } from '@/test/liveHubFake'
