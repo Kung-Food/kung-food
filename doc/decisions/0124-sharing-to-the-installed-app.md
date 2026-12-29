@@ -1,6 +1,6 @@
 # 0124: The installed app is a share target: a GET to the import page that fills it in
 
-Date: 2026-12-18. Status: accepted.
+Date: 2026-12-18. Area: import, web app. Status: accepted.
 
 ## Context
 

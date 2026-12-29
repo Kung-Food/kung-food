@@ -18,7 +18,7 @@ The rules of the layout, as tests. They read the `.csproj` files, the restored p
 | `WebLayoutRules` | The root of `src/KungFood.Web` holds `Program.cs` and `AssemblyInfo.cs` only |
 | `IdentityBoundaryRules` | Identity stays in `KungFood.Web/Auth`, and only `Program.cs` names a data source |
 | `HouseholdScopeRules` | Every message and port method is household-scoped or listed in `HouseholdScopeAllowList.cs` |
-| `DecisionIndexRules` | Every decision record has a row in `doc/decisions/README.md`, and every row names a file |
+| `DecisionIndexRules` | Every decision record has its own number, and a title, area and status the index can be written from; it writes `artifacts/decisions.md` for `Generate-Decisions` |
 | `RoadmapRules` | No roadmap line over 300 characters, every item file has one line in `doc/plans/08-roadmap.md` under its number, and its state there follows from the item's lists |
 | `ProblemRules` | Every refusal declared in Application is turned into a problem by the web project |
 | `OneTypePerFile` | One top-level type per file, file-scoped namespaces |

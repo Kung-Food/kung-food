@@ -1,6 +1,6 @@
 # 0129: Scale modes: seasoning says taste and adjust, eggs scale to whole numbers
 
-Date: 2026-12-18. Status: accepted.
+Date: 2026-12-18. Area: kitchen, recipes, foods, web app. Status: accepted.
 
 ## Context
 

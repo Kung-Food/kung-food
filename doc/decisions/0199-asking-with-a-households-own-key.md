@@ -1,6 +1,6 @@
 # 0199: A household's own key answers its AI jobs, with no fallback
 
-Date: 2026-12-26. Status: accepted. Built by issue 605, the second slice of epic 600.
+Date: 2026-12-26. Area: models, platform. Status: accepted. Built by issue 605, the second slice of epic 600.
 
 ## Context
 

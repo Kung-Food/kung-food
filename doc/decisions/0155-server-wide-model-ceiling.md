@@ -1,6 +1,6 @@
 # 0155: Server-wide model ceiling: one saved setting, checked in the model caller after the household's budget
 
-Date: 2026-12-20. Status: accepted.
+Date: 2026-12-20. Area: admin, models. Status: accepted.
 
 ## Context
 

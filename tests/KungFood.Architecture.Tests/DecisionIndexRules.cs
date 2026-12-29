@@ -1,77 +1,191 @@
-using System.Text.RegularExpressions;
+using System.Text;
 
 namespace KungFood.Architecture.Tests;
 
-/// <summary>Every decision record has one row in doc/decisions/README.md.</summary>
-public partial class DecisionIndexRules
+/// <summary>Every decision record can be listed in the index that Generate-Decisions writes.</summary>
+public class DecisionIndexRules
 {
-    private static readonly string DecisionsDirectory = Path.Combine(
-        SourceTree.Root,
-        "doc",
-        "decisions"
-    );
+    private const string Form =
+        "The file is named NNNN-title.md, its first line is \"# NNNN: Title\" and its third is \"Date: 2026-12-29. Area: pantry. Status: accepted.\" (doc/decisions/README.md).";
 
-    [GeneratedRegex(@"^\d{4}-.+\.md$")]
-    private static partial Regex MatchDecisionFileName();
-
-    [GeneratedRegex(@"\]\((\d{4}-[^)\s]+\.md)\)")]
-    private static partial Regex MatchIndexedFile();
+    /// <summary>The numbers a branch that still counts would take next; the issues with these numbers are closed.</summary>
+    private const int FirstRefusedNumber = 222;
+    private const int LastRefusedNumber = 240;
 
     [Test]
-    public async Task The_detectors_recognise_what_they_look_for()
+    [Arguments("# 0655: A title", "Date: 2026-12-29. Area: build, docs. Status: accepted.", true)]
+    [Arguments("# 0655: A title", "Date: 2026-12-29. Status: accepted.", false)]
+    [Arguments("# 0655: A title", "Date: 2026-12-29. Area: build. Status: done.", false)]
+    [Arguments("# 0655: A title", "Date: 2026-12-29. Area: build. Status: acceptedish.", false)]
+    [Arguments("# 0655: A title", "Date: 2026-13-45. Area: build. Status: accepted.", false)]
+    [Arguments("# 0655: A title", "Date: 2026-12-29. Area:  . Status: accepted.", false)]
+    [Arguments("# 0655: A title", "Date: 2026-12-29. Area: a. Status: superseded by 0700.", false)]
+    [Arguments(
+        "# 0655: A title",
+        "Date: 2026-12-29. Area: a. Status: superseded by [0700](0700-b.md).",
+        true
+    )]
+    [Arguments(
+        "# 0655: A title",
+        "Date: 2026-12-29. Area: a. Status: superseded by [0700](0700-b).",
+        false
+    )]
+    [Arguments(
+        "# 0655: A title",
+        "Date: 2026-12-29. Area: a. Status: accepted; its undo is superseded by 0700.",
+        false
+    )]
+    [Arguments("# 0656: A title", "Date: 2026-12-29. Area: build. Status: accepted.", false)]
+    [Arguments("# A title", "Date: 2026-12-29. Area: build. Status: accepted.", false)]
+    public async Task The_reader_accepts_only_the_agreed_form(
+        string heading,
+        string facts,
+        bool accepted
+    )
     {
-        await Assert.That(MatchDecisionFileName().IsMatch("0012-dark-theme.md")).IsTrue();
-        await Assert.That(MatchDecisionFileName().IsMatch("README.md")).IsFalse();
-        await Assert
-            .That(MatchIndexedFile().Match("| [0012](0012-dark-theme.md) | x |").Groups[1].Value)
-            .IsEqualTo("0012-dark-theme.md");
+        var record = DecisionRecord.Parse("0655-a-title.md", $"{heading}\n\n{facts}\n");
+
+        await Assert.That(record is not null).IsEqualTo(accepted);
     }
 
     [Test]
-    public async Task Every_decision_record_has_a_row_in_the_index()
+    public async Task The_status_ends_at_the_first_sentence_and_the_whole_line_is_read_for_links()
     {
-        var missing = ListDecisionFiles().Except(ListIndexedFiles()).Order().ToList();
+        var record = DecisionRecord.Parse(
+            "0655b-a-title.md",
+            "# 0655b: A title\n\nDate: 2026-12-29. Area: import. Status: accepted; its reading of robots.txt is superseded by [0162](0162-x.md). See [0163](0163-y.md#why) and [a plan](../plans/z.md).\n"
+        );
 
         await Assert
-            .That(ListDecisionFiles())
-            .IsNotEmpty()
-            .Because(
-                "no decision record found in doc/decisions; the rule below would pass vacuously."
-            );
+            .That(record!.Status)
+            .IsEqualTo("accepted; its reading of robots.txt is superseded by [0162](0162-x.md)");
+        await Assert.That(record.LinkedFiles).IsEquivalentTo(["0162-x.md", "0163-y.md"]);
+    }
+
+    [Test]
+    public async Task Every_decision_record_has_a_number_a_title_an_area_and_a_status()
+    {
+        var files = DecisionRecord.ListFiles();
+        var unreadable = files.Except(DecisionRecord.ReadAll().Select(record => record.File));
+
+        await Assert.That(files).IsNotEmpty();
         await Assert
-            .That(missing)
+            .That(unreadable)
             .IsEmpty()
-            .Because(
-                $"add a row for each to doc/decisions/README.md (number linked to the file, title, area, status): {string.Join(", ", missing)}"
-            );
+            .Because($"these files cannot be listed in the index. {Form}");
     }
 
     [Test]
-    public async Task Every_row_of_the_index_names_a_decision_record_that_exists()
+    public async Task No_two_decision_records_share_a_number()
     {
-        var unknown = ListIndexedFiles().Except(ListDecisionFiles()).Order().ToList();
+        var shared = DecisionRecord
+            .ReadAll()
+            .GroupBy(record => record.Number)
+            .Where(group => group.Count() > 1)
+            .SelectMany(group => group.Select(record => record.File));
 
         await Assert
-            .That(unknown)
+            .That(shared)
             .IsEmpty()
-            .Because(
-                $"remove or correct these rows of doc/decisions/README.md, which link to no file: {string.Join(", ", unknown)}"
+            .Because("a record whose number is taken adds a letter: 0655b-title.md.");
+    }
+
+    [Test]
+    public async Task No_decision_record_has_the_next_free_number()
+    {
+        var counted = DecisionRecord
+            .ReadAll()
+            .Where(record =>
+                int.Parse(record.Number[..4]) is >= FirstRefusedNumber and <= LastRefusedNumber
+            )
+            .Select(record => record.File);
+
+        await Assert
+            .That(counted)
+            .IsEmpty()
+            .Because("name a record by its issue's number, not by the next free one.");
+    }
+
+    [Test]
+    public async Task Every_record_linked_from_a_status_line_is_another_that_exists()
+    {
+        var files = DecisionRecord.ListFiles();
+        var broken = DecisionRecord
+            .ReadAll()
+            .Where(record =>
+                record.LinkedFiles.Any(file => file == record.File || !files.Contains(file))
+            )
+            .Select(record => record.File);
+
+        await Assert
+            .That(broken)
+            .IsEmpty()
+            .Because("the third line of each links to a record that is not in doc/decisions.");
+    }
+
+    [Test]
+    public async Task The_index_groups_the_records_by_their_first_area()
+    {
+        var index = RenderIndex([
+            new("0002-b.md", "0002", "B | b", "pantry, web app", "accepted", []),
+            new("0003-c.md", "0003", "C", "import", "superseded by [0002](0002-b.md)", []),
+        ]);
+
+        await Assert
+            .That(index[index.IndexOf("## ", StringComparison.Ordinal)..])
+            .IsEqualTo(
+                """
+                ## import
+
+                | No. | Title | Areas | Status |
+                |---|---|---|---|
+                | [0003](../doc/decisions/0003-c.md) | C | import | superseded by [0002](../doc/decisions/0002-b.md) |
+
+                ## pantry
+
+                | No. | Title | Areas | Status |
+                |---|---|---|---|
+                | [0002](../doc/decisions/0002-b.md) | B \| b | pantry, web app | accepted |
+
+                """.ReplaceLineEndings("\n")
             );
     }
 
-    private static List<string> ListDecisionFiles() =>
-        [
-            .. Directory
-                .EnumerateFiles(DecisionsDirectory, "*.md")
-                .Select(path => Path.GetFileName(path))
-                .Where(name => MatchDecisionFileName().IsMatch(name)),
-        ];
+    /// <summary>Writes artifacts/decisions.md when Generate-Decisions asks for it.</summary>
+    [Test]
+    public async Task The_index_can_be_written()
+    {
+        if (Environment.GetEnvironmentVariable("WRITE_DECISIONS") != "1")
+            return;
 
-    private static List<string> ListIndexedFiles() =>
-        [
-            .. MatchIndexedFile()
-                .Matches(File.ReadAllText(Path.Combine(DecisionsDirectory, "README.md")))
-                .Select(m => m.Groups[1].Value)
-                .Distinct(),
-        ];
+        var artifacts = Path.Combine(SourceTree.Root, "artifacts");
+        Directory.CreateDirectory(artifacts);
+        await File.WriteAllTextAsync(
+            Path.Combine(artifacts, "decisions.md"),
+            RenderIndex(DecisionRecord.ReadAll())
+        );
+    }
+
+    private static string RenderIndex(IReadOnlyList<DecisionRecord> records)
+    {
+        var text = new StringBuilder(
+            "<!-- Written by `./build.ps1 Generate-Decisions` from doc/decisions. Not committed. -->\n\n# Decisions\n"
+        );
+        var areas = records
+            .GroupBy(record => record.Area.Split(',')[0])
+            .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase);
+        foreach (var area in areas)
+        {
+            text.Append(
+                $"\n## {area.Key}\n\n| No. | Title | Areas | Status |\n|---|---|---|---|\n"
+            );
+            foreach (var record in area)
+                text.Append(
+                    $"| [{record.Number}]({LinkFromArtifacts(record.File)}) | {record.Title.Replace("|", "\\|")} | {record.Area} | {record.Status.Replace("](", $"]({LinkFromArtifacts("")}")} |\n"
+                );
+        }
+        return text.ToString();
+    }
+
+    private static string LinkFromArtifacts(string file) => $"../doc/decisions/{file}";
 }

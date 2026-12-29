@@ -1,6 +1,6 @@
 # 0175: The week plan has a shelf and a panel
 
-Date: 2026-12-23. Status: accepted.
+Date: 2026-12-23. Area: planning, web app. Status: accepted.
 
 ## Context
 

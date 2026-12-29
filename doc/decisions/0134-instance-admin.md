@@ -1,6 +1,6 @@
 # 0134: Instance admin
 
-Date: 2026-12-19. Status: accepted.
+Date: 2026-12-19. Area: households, auth, web app. Status: accepted.
 
 ## Context
 

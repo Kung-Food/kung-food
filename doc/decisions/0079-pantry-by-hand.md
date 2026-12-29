@@ -1,6 +1,6 @@
 # 0079: The pantry by hand: locations, stock as have, low or out, live like the shopping list
 
-Date: 2026-12-15. Status: accepted.
+Date: 2026-12-15. Area: pantry. Status: accepted.
 
 ## Context
 

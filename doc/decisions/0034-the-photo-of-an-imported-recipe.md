@@ -1,6 +1,6 @@
 # 0034: The photo of an imported page is copied once, kept privately and never hot-linked
 
-Date: 2026-12-09. Status: accepted.
+Date: 2026-12-09. Area: photos. Status: accepted.
 
 ## Context
 

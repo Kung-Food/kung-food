@@ -1,6 +1,6 @@
 # 0130: A household corrects the weight of a food, and it applies to all its recipes
 
-Date: 2026-12-18. Status: accepted.
+Date: 2026-12-18. Area: kitchen, foods, recipes, web app. Status: accepted.
 
 ## Context
 

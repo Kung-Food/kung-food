@@ -1,6 +1,6 @@
 # 0044: A food catalogue of known foods and other names, matched to ingredient lines by code when a recipe is read
 
-Date: 2026-12-10. Status: accepted.
+Date: 2026-12-10. Area: foods. Status: accepted.
 
 ## Context
 

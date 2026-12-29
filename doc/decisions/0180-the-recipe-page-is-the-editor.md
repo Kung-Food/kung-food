@@ -1,6 +1,6 @@
 # 0180: The recipe page is the editor, with Undo for every change
 
-Date: 2026-12-24. Status: accepted.
+Date: 2026-12-24. Area: recipes, web app. Status: accepted.
 
 ## Context
 

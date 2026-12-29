@@ -1,6 +1,6 @@
 # 0067: A Paprika export file is read by code, field by field, and each chosen recipe is an import of its own
 
-Date: 2026-12-13. Status: accepted. Built by issue 283. Number 0067 was the next free one when this was written; another branch may also take it. Builds on [ADR 0030](0030-importing-an-uploaded-file.md) (an uploaded file), [ADR 0032](0032-several-recipes-in-one-document.md) (a file with several recipes), [ADR 0034](0034-the-photo-of-an-imported-recipe.md) (the photo) and [ADR 0043](0043-bringing-an-archive-back-in.md) (zip limits).
+Date: 2026-12-13. Area: import. Status: accepted. Built by issue 283. Number 0067 was the next free one when this was written; another branch may also take it. Builds on [ADR 0030](0030-importing-an-uploaded-file.md) (an uploaded file), [ADR 0032](0032-several-recipes-in-one-document.md) (a file with several recipes), [ADR 0034](0034-the-photo-of-an-imported-recipe.md) (the photo) and [ADR 0043](0043-bringing-an-archive-back-in.md) (zip limits).
 
 ## Context
 

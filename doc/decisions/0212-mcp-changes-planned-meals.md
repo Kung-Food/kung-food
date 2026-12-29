@@ -1,6 +1,6 @@
 # 0212: An MCP tool changes, moves and removes planned meals, behind its own permission
 
-Date: 2026-12-27. Status: accepted.
+Date: 2026-12-27. Area: MCP, planning, accounts. Status: accepted.
 
 ## Context
 

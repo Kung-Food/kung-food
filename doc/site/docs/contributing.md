@@ -47,6 +47,7 @@ Each slice is one issue and one pull request.
 3. Write a failing test in the tier that owns the behaviour, then make it pass.
 4. Update the item's file in `doc/plans/roadmap/`, and add a decision record or slice README rule if the change calls for one.
 5. Open a pull request that closes the issue. Include screenshots of any new UI.
+6. If it conflicts with `main` in a generated file, [make the file again](https://github.com/Kung-Food/kung-food/blob/main/doc/merge-conflicts.md) instead of merging it by hand.
 
 CI runs only the jobs affected by the changed files. Docs changes from a branch in this repository get a preview deployment of this site.
 

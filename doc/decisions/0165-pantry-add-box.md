@@ -1,6 +1,6 @@
 # 0165: The pantry's add box: results that float, restock, Enter and undo
 
-Date: 2026-12-22. Status: accepted.
+Date: 2026-12-22. Area: web app. Status: accepted.
 
 ## Context
 

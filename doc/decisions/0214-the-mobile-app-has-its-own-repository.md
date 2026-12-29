@@ -1,6 +1,6 @@
 # 0214: The mobile app has its own repository
 
-Date: 2026-12-27. Status: accepted.
+Date: 2026-12-27. Area: mobile, platform. Status: accepted.
 
 ## Context
 

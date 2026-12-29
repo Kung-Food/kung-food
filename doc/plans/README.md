@@ -1,6 +1,6 @@
 # Plans
 
-Planning documents for Kung Food. They state intent; what is built and not built is in the roadmap, an index ([08-roadmap.md](08-roadmap.md)) with one file per item in [roadmap/](roadmap/README.md), and why a choice was made is in the [decision index](../decisions/README.md). The system's shape is in [../architecture](../architecture/README.md). Evidence behind the plans is in [../research](../research); claims there are tagged verified or unverified.
+Planning documents for Kung Food. They state intent; what is built and not built is in the roadmap, an index ([08-roadmap.md](08-roadmap.md)) with one file per item in [roadmap/](roadmap/README.md), and why a choice was made is in the [decisions](../decisions/README.md). The system's shape is in [../architecture](../architecture/README.md). Evidence behind the plans is in [../research](../research); claims there are tagged verified or unverified.
 
 | # | Document | Covers |
 |---|---|---|

@@ -1,6 +1,6 @@
 # 0111: A documentation site, built with Docusaurus and served by Firebase Hosting
 
-Date: 2026-12-17. Status: accepted. Built by issue 399.
+Date: 2026-12-17. Area: docs, build. Status: accepted. Built by issue 399.
 
 ## Context
 

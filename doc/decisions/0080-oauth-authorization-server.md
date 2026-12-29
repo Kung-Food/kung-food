@@ -1,6 +1,6 @@
 # 0080: The app is its own OAuth authorization server, with OpenIddict
 
-Date: 2026-12-15. Status: accepted.
+Date: 2026-12-15. Area: MCP. Status: accepted.
 
 ## Context
 

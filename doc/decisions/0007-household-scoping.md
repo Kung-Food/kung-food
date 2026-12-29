@@ -1,6 +1,6 @@
 # 0007: Household scoping is carried by the message and the port, and checked by architecture tests
 
-Date: 2026-12-07. Status: accepted.
+Date: 2026-12-07. Area: households. Status: accepted.
 
 ## Context
 

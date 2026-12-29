@@ -1,6 +1,6 @@
 # 0173: The recipe page starts with its picture, and its cooks are in a panel
 
-Date: 2026-12-23. Status: accepted.
+Date: 2026-12-23. Area: recipes, web app. Status: accepted.
 
 ## Context
 

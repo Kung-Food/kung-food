@@ -1,6 +1,6 @@
 # 0149: The image port takes bytes and decodes once per call
 
-Date: 2026-12-20. Status: accepted.
+Date: 2026-12-20. Area: images, photos, storage. Status: accepted.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0126: MCP import_recipe
 
-Date: 2026-12-18. Status: accepted.
+Date: 2026-12-18. Area: MCP, import. Status: accepted.
 
 ## Context
 

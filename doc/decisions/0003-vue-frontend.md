@@ -1,6 +1,6 @@
 # 0003: Vue for the frontend
 
-Date: 2026-12-06. Status: accepted. Decided by the owner.
+Date: 2026-12-06. Area: web app. Status: accepted. Decided by the owner.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0184: An import is checked with its photo and source
 
-Date: 2026-12-24. Status: accepted.
+Date: 2026-12-24. Area: import, web app. Status: accepted.
 
 ## Context
 

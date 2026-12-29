@@ -1,6 +1,6 @@
 # 0195: MCP set_recipe_tags
 
-Date: 2026-12-25. Status: accepted.
+Date: 2026-12-25. Area: MCP. Status: accepted.
 
 ## Context
 

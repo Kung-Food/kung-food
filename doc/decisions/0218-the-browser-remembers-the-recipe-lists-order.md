@@ -1,6 +1,6 @@
 # 0218: The browser remembers the recipe list's order
 
-Date: 2026-12-27. Status: accepted. Built by issue 645.
+Date: 2026-12-27. Area: recipes, web app. Status: accepted. Built by issue 645.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0186: Admin in blue, with what needs a look first and a panel for each household or account
 
-Date: 2026-12-24. Status: accepted.
+Date: 2026-12-24. Area: platform, web app. Status: accepted.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0169: Green bars, a new heading font and two greens in the dark theme
 
-Date: 2026-12-23. Status: accepted.
+Date: 2026-12-23. Area: web app. Status: accepted.
 
 ## Context
 

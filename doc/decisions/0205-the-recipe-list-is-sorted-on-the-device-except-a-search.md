@@ -1,6 +1,6 @@
 # 0205: The recipe list is sorted on the device, except a search
 
-Date: 2026-12-26. Status: accepted. Built by issue 621.
+Date: 2026-12-26. Area: recipes, web app. Status: accepted. Built by issue 621.
 
 ## Context
 

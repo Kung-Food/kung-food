@@ -1,6 +1,6 @@
 # 0213: The repository and its images belong to the Kung-Food organization
 
-Date: 2026-12-27. Status: accepted.
+Date: 2026-12-27. Area: platform. Status: accepted.
 
 ## Context
 

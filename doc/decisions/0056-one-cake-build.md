@@ -1,6 +1,6 @@
 # 0056: One Cake build for CI and local runs
 
-Date: 2026-12-11. Status: accepted.
+Date: 2026-12-11. Area: build. Status: accepted.
 
 ## Context
 

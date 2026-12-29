@@ -1,6 +1,6 @@
 # 0116: Food warnings carry no safety caveat
 
-Date: 2026-12-18. Status: accepted.
+Date: 2026-12-18. Area: recipes, planning, MCP, web app. Status: accepted.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0027: Pasted text is an import whose snapshot is the text, read by a deterministic reader
 
-Date: 2026-12-09. Status: accepted.
+Date: 2026-12-09. Area: import. Status: accepted; its undo is superseded by [0029](0029-deleting-a-recipe.md).
 
 ## Context
 

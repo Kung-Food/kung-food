@@ -1,6 +1,6 @@
 # 0066: Production starts from pre-generated handler code
 
-Date: 2026-12-13. Status: accepted. Built by issue 260.
+Date: 2026-12-13. Area: platform. Status: accepted. Built by issue 260.
 
 ## Context
 

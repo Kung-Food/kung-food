@@ -1,6 +1,6 @@
 # 0217: MCP set_recipe_photo
 
-Date: 2026-12-27. Status: accepted.
+Date: 2026-12-27. Area: MCP, photos. Status: accepted.
 
 ## Context
 

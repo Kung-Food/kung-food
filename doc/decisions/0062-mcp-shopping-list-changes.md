@@ -1,6 +1,6 @@
 # 0062: MCP shopping list changes
 
-Date: 2026-12-12. Status: accepted.
+Date: 2026-12-12. Area: MCP. Status: accepted.
 
 ## Context
 

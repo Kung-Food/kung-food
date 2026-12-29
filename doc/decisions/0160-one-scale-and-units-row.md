@@ -1,6 +1,6 @@
 # 0160: One row for servings, units and scale on the recipe page
 
-Date: 2026-12-21. Status: accepted.
+Date: 2026-12-21. Area: recipes, web app. Status: accepted.
 
 ## Context
 

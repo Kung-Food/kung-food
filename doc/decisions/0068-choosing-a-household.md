@@ -1,6 +1,6 @@
 # 0068: The household an account works in is chosen on the device
 
-Date: 2026-12-14. Status: accepted. Built by issue 287. Number 0068 was the next free one when this was written; another branch may also take it. Builds on [ADR 0014](0014-invitations.md) (a member of two households) and [ADR 0065](0065-household-scoping-without-row-level-security.md) (every request names its household).
+Date: 2026-12-14. Area: households. Status: accepted. Built by issue 287. Number 0068 was the next free one when this was written; another branch may also take it. Builds on [ADR 0014](0014-invitations.md) (a member of two households) and [ADR 0065](0065-household-scoping-without-row-level-security.md) (every request names its household).
 
 ## Context
 

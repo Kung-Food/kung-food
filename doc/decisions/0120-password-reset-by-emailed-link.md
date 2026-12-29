@@ -1,6 +1,6 @@
 # 0120: A forgotten password is reset by an emailed link, sent over SMTP, with Mailpit catching mail in development
 
-Date: 2026-12-18. Status: accepted.
+Date: 2026-12-18. Area: auth, build. Status: accepted.
 
 ## Context
 

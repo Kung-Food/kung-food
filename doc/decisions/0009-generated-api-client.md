@@ -1,6 +1,6 @@
 # 0009: Generate the web API client with Hey API
 
-Date: 2026-12-07. Status: accepted.
+Date: 2026-12-07. Area: web app. Status: accepted. Added later: the client has no `index.ts` and is formatted by Prettier ([ADR 0655](0655-built-index-and-regenerated-files.md)).
 
 ## Context
 

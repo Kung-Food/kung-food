@@ -1,6 +1,6 @@
 # 0219: A member chooses the start page
 
-Date: 2026-12-28. Status: accepted. Built by issue 649.
+Date: 2026-12-28. Area: accounts, web app. Status: accepted. Built by issue 649.
 
 ## Context
 

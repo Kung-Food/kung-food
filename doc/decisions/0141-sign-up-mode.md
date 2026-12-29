@@ -1,6 +1,6 @@
 # 0141: Sign-up mode: one setting, one check where an account is created
 
-Date: 2026-12-19. Status: accepted.
+Date: 2026-12-19. Area: auth, admin, households, web app. Status: accepted.
 
 ## Context
 

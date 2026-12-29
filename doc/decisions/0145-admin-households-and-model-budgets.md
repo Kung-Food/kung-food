@@ -1,6 +1,6 @@
 # 0145: Admin households and model budgets: one service answers the budget, the list is one named cross-household read
 
-Date: 2026-12-20. Status: accepted.
+Date: 2026-12-20. Area: admin, models, web app. Status: accepted.
 
 ## Context
 

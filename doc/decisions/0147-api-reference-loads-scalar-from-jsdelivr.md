@@ -1,6 +1,6 @@
 # 0147: The API reference loads Scalar's bundle from jsDelivr, at a pinned version
 
-Date: 2026-12-20. Status: accepted.
+Date: 2026-12-20. Area: docs. Status: accepted.
 
 ## Context
 

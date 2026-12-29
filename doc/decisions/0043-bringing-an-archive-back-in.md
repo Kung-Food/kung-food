@@ -1,6 +1,6 @@
 # 0043: An archive is brought back in by a background restore that adds what the household lacks
 
-Date: 2026-12-10. Status: accepted.
+Date: 2026-12-10. Area: export. Status: accepted.
 
 ## Context
 

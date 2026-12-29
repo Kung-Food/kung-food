@@ -1,6 +1,6 @@
 # 0133: Pan size, scale a recipe to the pan you have
 
-Date: 2026-12-19. Status: accepted.
+Date: 2026-12-19. Area: kitchen, recipes, web app. Status: accepted.
 
 ## Context
 

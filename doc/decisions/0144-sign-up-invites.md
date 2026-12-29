@@ -1,6 +1,6 @@
 # 0144: Sign-up invites: one token field, a third `FirstHousehold` case, the email refusal
 
-Date: 2026-12-20. Status: accepted.
+Date: 2026-12-20. Area: auth, admin, web app. Status: accepted.
 
 ## Context
 

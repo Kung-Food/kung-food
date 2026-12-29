@@ -1,6 +1,6 @@
 # 0103: Likely duplicates in a cookbook: code compares the recipes, the member removes the extra ones
 
-Date: 2026-12-17. Status: accepted.
+Date: 2026-12-17. Area: cookbooks, import, web app. Status: accepted.
 
 ## Context
 

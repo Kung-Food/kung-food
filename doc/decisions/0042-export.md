@@ -1,6 +1,6 @@
 # 0042: A recipe downloads as schema.org JSON-LD and the household as a streamed zip
 
-Date: 2026-12-09. Status: accepted.
+Date: 2026-12-09. Area: export. Status: accepted.
 
 ## Context
 

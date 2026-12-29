@@ -1,6 +1,6 @@
 # 0008: floci as the S3 emulator, and keys the store composes
 
-Date: 2026-12-07. Status: accepted.
+Date: 2026-12-07. Area: blob store. Status: accepted.
 
 ## Context
 

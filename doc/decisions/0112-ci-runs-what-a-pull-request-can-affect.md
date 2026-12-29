@@ -1,6 +1,6 @@
 # 0112: CI runs only the jobs a pull request can affect
 
-Date: 2026-12-17. Status: accepted. Built by issue 399.
+Date: 2026-12-17. Area: build. Status: accepted. Built by issue 399.
 
 ## Context
 

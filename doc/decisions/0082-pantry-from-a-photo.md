@@ -1,6 +1,6 @@
 # 0082: Pantry from a photo: a model names what it can see, code matches it, the member confirms
 
-Date: 2026-12-15. Status: accepted.
+Date: 2026-12-15. Area: pantry. Status: accepted.
 
 ## Context
 

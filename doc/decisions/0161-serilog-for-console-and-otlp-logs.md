@@ -1,6 +1,6 @@
 # 0161: Serilog writes the console and OTLP logs
 
-Date: 2026-12-21. Status: accepted.
+Date: 2026-12-21. Area: platform. Status: accepted.
 
 ## Context
 

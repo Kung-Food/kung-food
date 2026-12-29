@@ -1,6 +1,6 @@
 # 0048: Shopping list
 
-Date: 2026-12-10. Status: accepted.
+Date: 2026-12-10. Area: shopping. Status: accepted.
 
 ## Context
 

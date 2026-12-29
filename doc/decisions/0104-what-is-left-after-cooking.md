@@ -1,6 +1,6 @@
 # 0104: What is left after cooking: code works out the pantry's change, the member confirms it, one call can undo it
 
-Date: 2026-12-17. Status: accepted.
+Date: 2026-12-17. Area: pantry, cook log, kitchen, web app. Status: accepted.
 
 ## Context
 

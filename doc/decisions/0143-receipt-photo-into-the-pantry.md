@@ -1,6 +1,6 @@
 # 0143: Receipt photo into the pantry: one vision call reads the food lines, code matches them, the member confirms
 
-Date: 2026-12-19. Status: accepted.
+Date: 2026-12-19. Area: pantry, models, web app. Status: accepted.
 
 ## Context
 

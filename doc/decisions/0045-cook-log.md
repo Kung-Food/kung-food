@@ -1,6 +1,6 @@
 # 0045: Cook log
 
-Date: 2026-12-10. Status: accepted.
+Date: 2026-12-10. Area: cook log. Status: accepted.
 
 ## Context
 

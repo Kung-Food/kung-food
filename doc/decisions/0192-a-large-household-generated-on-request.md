@@ -1,6 +1,6 @@
 # 0192: A large household is generated on request
 
-Date: 2026-12-25. Status: accepted.
+Date: 2026-12-25. Area: tooling. Status: accepted.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0075: A household's model usage is on the account page
 
-Date: 2026-12-14. Status: accepted.
+Date: 2026-12-14. Area: models. Status: accepted.
 
 ## Context
 

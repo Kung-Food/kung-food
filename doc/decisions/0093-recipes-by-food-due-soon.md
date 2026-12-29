@@ -1,6 +1,6 @@
 # 0093: Recipes by food due soon: "What can I make" can order by the soonest use-by date, and each recipe says which of its foods is due
 
-Date: 2026-12-16. Status: accepted.
+Date: 2026-12-16. Area: pantry, recipes, web app. Status: accepted.
 
 ## Context
 

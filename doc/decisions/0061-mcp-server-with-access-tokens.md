@@ -1,6 +1,6 @@
 # 0061: MCP server with access tokens
 
-Date: 2026-12-12. Status: accepted.
+Date: 2026-12-12. Area: MCP. Status: accepted.
 
 ## Context
 

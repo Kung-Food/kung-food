@@ -14,7 +14,7 @@ function listFiles(root) {
 }
 
 try {
-  execFileSync('npx', ['openapi-ts', '-o', fresh], { stdio: 'ignore' })
+  execFileSync('npx', ['openapi-ts'], { stdio: 'ignore', env: { ...process.env, API_CLIENT_OUTPUT: fresh } })
   const want = listFiles(fresh)
   const have = listFiles(committed)
   const stale = [...new Set([...want, ...have])].filter(

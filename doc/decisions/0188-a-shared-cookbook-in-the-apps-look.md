@@ -1,6 +1,6 @@
 # 0188: A shared cookbook in the app's look, with marks on its cards
 
-Date: 2026-12-24. Status: accepted.
+Date: 2026-12-24. Area: cookbooks, web app. Status: accepted.
 
 ## Context
 
