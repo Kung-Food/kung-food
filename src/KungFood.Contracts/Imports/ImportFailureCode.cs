@@ -18,7 +18,7 @@ public enum ImportFailureCode
     /// <summary>The response is not a web page.</summary>
     NotAWebPage,
 
-    /// <summary>The fetch did not finish in time.</summary>
+    /// <summary>The fetch or the reading did not finish in time.</summary>
     TimedOut,
 
     /// <summary>The site could not be reached, or redirected too many times.</summary>

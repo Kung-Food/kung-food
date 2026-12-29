@@ -19,6 +19,9 @@ public sealed class ModelCaller(
     TimeProvider clock
 )
 {
+    /// <summary>The longest one call to a model may take.</summary>
+    public TimeSpan RequestTimeout => gateway.RequestTimeout;
+
     public Task<Result<ModelAnswer<T>>> AskAsync<T>(
         Caller caller,
         ModelCapability capability,

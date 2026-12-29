@@ -15,7 +15,7 @@ public enum ImportFailure
     /// <summary>The response is not HTML.</summary>
     NotAWebPage,
 
-    /// <summary>The fetch did not finish within the time limit.</summary>
+    /// <summary>The fetch or the reading did not finish within its time limit.</summary>
     TimedOut,
 
     /// <summary>The site could not be reached, or redirected too many times.</summary>

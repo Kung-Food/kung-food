@@ -23,7 +23,7 @@ export async function startArchiveRestoreOf(file: File): Promise<ArchiveRestoreD
 export async function loadArchiveRestore(restoreId: string): Promise<ArchiveRestoreDetail> {
   const householdId = await useHouseholdStore().resolve()
   const restore = (await getArchiveRestore({ path: { householdId, restoreId } })).data
-  if (restore.state === 'Done') announceRecipesChanged()
+  if (isSettled(restore)) announceRecipesChanged()
   return restore
 }
 

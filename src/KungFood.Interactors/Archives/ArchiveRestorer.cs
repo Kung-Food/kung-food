@@ -14,11 +14,12 @@ namespace KungFood.Interactors.Archives;
 
 /// <summary>
 /// Brings the recipes, photos and cookbooks of one archive into a household. Everything is read inside the call: the repositories belong to the
-/// handler that made it. Nothing is added until the whole archive has been unpacked once within its guards.
+/// handler that made it. Nothing is added until the whole archive has been unpacked once within its guards. A restore that was already running
+/// was stopped part way, so this also adds what the stop left out.
 /// </summary>
 internal sealed class ArchiveRestorer(
     Caller caller,
-    Guid restoreId,
+    ArchiveRestore restore,
     IRecipeRepository recipes,
     IRecipePhotoRepository photos,
     ICookbookRepository cookbooks,
@@ -64,13 +65,15 @@ internal sealed class ArchiveRestorer(
             alreadyHere = 0,
             photosAdded = 0;
 
-        await restores.RecordProgressAsync(
-            householdId,
-            restoreId,
-            layout.Recipes.Count,
-            0,
-            cancellationToken
-        );
+        var resumed = restore.Status == ArchiveRestoreStatus.Running;
+        if (restore.RecipesDone == 0)
+            await restores.RecordProgressAsync(
+                householdId,
+                restore.Id,
+                layout.Recipes.Count,
+                0,
+                cancellationToken
+            );
         for (var i = 0; i < layout.Recipes.Count; i++)
         {
             var entry = layout.Recipes[i];
@@ -81,8 +84,31 @@ internal sealed class ArchiveRestorer(
                 var read = ArchiveRecipeReader.Read(bytes, clock.GetUtcNow());
                 if (await household.FindSameAsync(read.Recipe, cancellationToken) is { } existing)
                 {
+                    var metEarlier = recipeByPath.ContainsValue(existing);
                     recipeByPath[entry.FullName] = existing;
                     alreadyHere++;
+                    if (
+                        resumed
+                        && i == restore.RecipesDone
+                        && !metEarlier
+                        && await recipes.FindAsync(householdId, existing, cancellationToken)
+                            is { } held
+                        && held.CreatedAt >= restore.StartedAt
+                        && await CompleteRecipeAsync(
+                            layout,
+                            read with
+                            {
+                                Recipe = held,
+                            },
+                            logs,
+                            entry.FullName,
+                            budget,
+                            messages,
+                            unreadable,
+                            cancellationToken
+                        )
+                    )
+                        photosAdded++;
                 }
                 else
                 {
@@ -113,6 +139,7 @@ internal sealed class ArchiveRestorer(
                         logs,
                         entry.FullName,
                         read.Recipe.Id,
+                        0,
                         budget,
                         unreadable,
                         cancellationToken
@@ -130,18 +157,19 @@ internal sealed class ArchiveRestorer(
                     failure,
                     "The recipe file {File} of archive {RestoreId} could not be saved.",
                     entry.FullName,
-                    restoreId
+                    restore.Id
                 );
                 unreadable.Add(new(entry.FullName, "This recipe could not be saved."));
             }
 
-            await restores.RecordProgressAsync(
-                householdId,
-                restoreId,
-                layout.Recipes.Count,
-                i + 1,
-                cancellationToken
-            );
+            if (i + 1 > restore.RecipesDone)
+                await restores.RecordProgressAsync(
+                    householdId,
+                    restore.Id,
+                    layout.Recipes.Count,
+                    i + 1,
+                    cancellationToken
+                );
         }
 
         var books = new CookbookRestorer(householdId, cookbooks, clock.GetUtcNow());
@@ -161,7 +189,7 @@ internal sealed class ArchiveRestorer(
                 log.LogError(
                     failure,
                     "The cookbooks of archive {RestoreId} could not be saved.",
-                    restoreId
+                    restore.Id
                 );
                 books.Unreadable.Add(
                     new(ArchiveRules.Cookbooks, "The cookbooks could not be saved.")
@@ -179,11 +207,53 @@ internal sealed class ArchiveRestorer(
         );
     }
 
+    /// <summary>
+    /// Gives a recipe a stopped run had added but not finished the photo and the cook log entries it lacks. True when a photo was added.
+    /// </summary>
+    private async Task<bool> CompleteRecipeAsync(
+        ArchiveLayout layout,
+        ArchivedRecipe read,
+        CookLogRestorer logs,
+        string recipeFile,
+        UnpackBudget budget,
+        OutgoingMessages messages,
+        List<ArchiveUnreadable> unreadable,
+        CancellationToken cancellationToken
+    )
+    {
+        var householdId = caller.HouseholdId;
+        var recipeId = read.Recipe.Id;
+        var added =
+            read.PhotoPath is not null
+            && await photos.FindAsync(householdId, recipeId, cancellationToken) is null
+            && await AddPhotoAsync(
+                layout,
+                read,
+                recipeFile,
+                budget,
+                messages,
+                unreadable,
+                cancellationToken
+            );
+        await AddCookLogAsync(
+            layout,
+            logs,
+            recipeFile,
+            recipeId,
+            (await cookLog.ListAsync(householdId, recipeId, cancellationToken)).Count,
+            budget,
+            unreadable,
+            cancellationToken
+        );
+        return added;
+    }
+
     private async Task AddCookLogAsync(
         ArchiveLayout layout,
         CookLogRestorer logs,
         string recipeFile,
         Guid recipeId,
+        int alreadyThere,
         UnpackBudget budget,
         List<ArchiveUnreadable> unreadable,
         CancellationToken cancellationToken
@@ -197,7 +267,7 @@ internal sealed class ArchiveRestorer(
         try
         {
             var bytes = await ArchiveEntryReader.ReadAsync(file, budget, cancellationToken);
-            if (await logs.AddAsync(bytes, recipeId, cancellationToken) is { } reason)
+            if (await logs.AddAsync(bytes, recipeId, alreadyThere, cancellationToken) is { } reason)
                 unreadable.Add(new(path, reason));
         }
         catch (Exception failure)
@@ -207,7 +277,7 @@ internal sealed class ArchiveRestorer(
                 failure,
                 "The cook log {File} of archive {RestoreId} could not be saved.",
                 path,
-                restoreId
+                restore.Id
             );
             unreadable.Add(new(path, "This cook log could not be saved."));
         }

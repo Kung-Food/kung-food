@@ -11,6 +11,7 @@ using KungFood.Repositories;
 using Microsoft.Extensions.Logging;
 using Wolverine;
 using Wolverine.Attributes;
+using Wolverine.Runtime.Handlers;
 
 namespace KungFood.Interactors.Imports;
 
@@ -18,6 +19,13 @@ namespace KungFood.Interactors.Imports;
 [WolverineHandler]
 public static class ImportImageHandlers
 {
+    /// <summary>Raises the time limit of copying a picture above the handler's own budget.</summary>
+    public static void Configure(HandlerChain chain)
+    {
+        if (chain.MessageType == typeof(FetchImportImage))
+            HandlerTimeBudget.RaiseLimit(chain);
+    }
+
     public static async Task<OutgoingMessages> Handle(
         FetchImportImage command,
         IImportRepository imports,
@@ -27,6 +35,7 @@ public static class ImportImageHandlers
         HouseholdFiles blobs,
         StorageQuotas quotas,
         ILoggerFactory logs,
+        TimeProvider clock,
         CancellationToken cancellationToken
     )
     {
@@ -47,10 +56,11 @@ public static class ImportImageHandlers
             return [];
 
         var made = new List<BlobId>();
+        using var budget = new HandlerTimeBudget(ImportRules.ImageBudget, clock, cancellationToken);
         try
         {
             (ImportImage? Image, ImportImageFailure? Failure) kept =
-                await quotas.IsReachedAsync(householdId, cancellationToken)
+                await quotas.IsReachedAsync(householdId, budget.Token)
                     ? (null, ImportImageFailure.StorageFull)
                 : ofFile
                     ? await KeepPaprikaPhotoAsync(
@@ -60,7 +70,7 @@ public static class ImportImageHandlers
                         blobs,
                         householdId,
                         made,
-                        cancellationToken
+                        budget.Token
                     )
                 : await CopyImageAsync(
                     import.Draft!.ImageUrl!,
@@ -70,7 +80,7 @@ public static class ImportImageHandlers
                     blobs,
                     householdId,
                     made,
-                    cancellationToken
+                    budget.Token
                 );
             var recorded = kept.Failure is { } failure
                 ? await imports.MarkImageFailedAsync(
@@ -87,10 +97,27 @@ public static class ImportImageHandlers
                 );
             return recorded ? [] : await RemoveMadeBlobsAsync();
         }
-        catch (OperationCanceledException)
+        catch (Exception) when (cancellationToken.IsCancellationRequested)
         {
             await RemoveMadeBlobsAsync();
             throw;
+        }
+        catch (Exception late) when (budget.IsFromTime(late))
+        {
+            logs.CreateLogger("KungFood.Imports")
+                .LogWarning(
+                    late,
+                    "The photo of import {ImportId} was not copied in time.",
+                    command.ImportId
+                );
+            var messages = await RemoveMadeBlobsAsync();
+            await imports.MarkImageFailedAsync(
+                householdId,
+                command.ImportId,
+                ImportImageFailure.TimedOut,
+                cancellationToken
+            );
+            return messages;
         }
         catch (Exception failure)
         {

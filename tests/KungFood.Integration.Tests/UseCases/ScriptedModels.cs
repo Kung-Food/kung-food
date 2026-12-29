@@ -12,9 +12,21 @@ public sealed class ScriptedModels : IModelGateway
     private readonly object _gate = new();
     private readonly List<(Func<ModelAsk, bool> When, Func<Type, object> Outcome)> _rules = [];
     private readonly List<ModelAsk> _asked = [];
+    private readonly List<(Func<ModelAsk, bool> When, ScriptedHold Hold)> _holds = [];
 
     /// <summary>Whether this server says it has a provider of its own.</summary>
     public bool IsConfigured { get; set; } = true;
+
+    public TimeSpan RequestTimeout => TimeSpan.FromSeconds(90);
+
+    /// <summary>Holds the next call the picker names before it is answered.</summary>
+    public ScriptedHold HoldCall(Func<ModelAsk, bool> when)
+    {
+        var hold = new ScriptedHold();
+        lock (_gate)
+            _holds.Add((when, hold));
+        return hold;
+    }
 
     public void AnswerKeyNotUsable(Func<ModelAsk, bool> when, HouseholdModelKeyFault fault) =>
         Add(when, type => Make(type, nameof(ModelOutcome<>.KeyNotUsable), fault));
@@ -49,8 +61,9 @@ public sealed class ScriptedModels : IModelGateway
         IReadOnlyList<ModelAttachment> attachments,
         CancellationToken cancellationToken = default
     ) =>
-        Task.FromResult(
-            Record<T>(new ModelAsk(capability, instructions, input, attachments, typeof(T)))
+        RecordAfterHoldAsync<T>(
+            new ModelAsk(capability, instructions, input, attachments, typeof(T)),
+            cancellationToken
         );
 
     public Task<ModelOutcome<T>> AskWithHouseholdKeyAsync<T>(
@@ -61,14 +74,35 @@ public sealed class ScriptedModels : IModelGateway
         IReadOnlyList<ModelAttachment> attachments,
         CancellationToken cancellationToken = default
     ) =>
-        Task.FromResult(
-            Record<T>(
-                new ModelAsk(capability, instructions, input, attachments, typeof(T))
-                {
-                    HouseholdKey = key,
-                }
-            )
+        RecordAfterHoldAsync<T>(
+            new ModelAsk(capability, instructions, input, attachments, typeof(T))
+            {
+                HouseholdKey = key,
+            },
+            cancellationToken
         );
+
+    private async Task<ModelOutcome<T>> RecordAfterHoldAsync<T>(
+        ModelAsk ask,
+        CancellationToken cancellationToken
+    )
+    {
+        var outcome = Record<T>(ask);
+        ScriptedHold? held = null;
+        lock (_gate)
+        {
+            var at = _holds.FindIndex(h => h.When(ask));
+            if (at >= 0)
+            {
+                held = _holds[at].Hold;
+                _holds.RemoveAt(at);
+            }
+        }
+
+        if (held is not null)
+            await held.WaitForReleaseAsync(cancellationToken);
+        return outcome;
+    }
 
     private ModelOutcome<T> Record<T>(ModelAsk ask)
     {

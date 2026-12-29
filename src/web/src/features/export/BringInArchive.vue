@@ -67,7 +67,7 @@ async function submit() {
     </div>
 
     <AppAlert v-else-if="restore.state === 'Failed'" class="mt-3" data-archive-summary>
-      <p class="font-semibold">Nothing was brought in</p>
+      <p class="font-semibold">{{ restore.failure?.code === 'Unexpected' || Number(restore.recipesDone) > 0 ? 'Not everything was brought in' : 'Nothing was brought in' }}</p>
       <p>{{ restore.failure?.message ?? 'The archive could not be read.' }}</p>
     </AppAlert>
 

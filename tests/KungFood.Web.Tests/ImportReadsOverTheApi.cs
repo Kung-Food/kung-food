@@ -573,6 +573,29 @@ public class ImportReadsOverTheApi
     }
 
     [Test]
+    [Arguments(ImportSourceKind.File, "Reading the file took too long. Try again.")]
+    [Arguments(ImportSourceKind.Text, "Reading the text took too long. Try again.")]
+    [Arguments(ImportSourceKind.Url, "The page took too long to fetch or read. Try again.")]
+    public async Task An_import_that_ran_out_of_time_says_what_took_too_long(
+        ImportSourceKind kind,
+        string sentence
+    )
+    {
+        var failed = CreateQueuedImport() with
+        {
+            Status = ImportStatus.Failed,
+            Failure = ImportFailure.TimedOut,
+            Kind = kind,
+        };
+
+        var read = await GetImportJsonAsync(failed);
+
+        await Assert
+            .That(read.GetProperty("failure").GetProperty("message").GetString())
+            .IsEqualTo(sentence);
+    }
+
+    [Test]
     [MethodDataSource(nameof(ListFailures))]
     public async Task Every_failure_has_its_name_on_the_wire_and_a_sentence(ImportFailure failure)
     {

@@ -25,10 +25,14 @@ internal sealed class CookLogRestorer(
         .GroupBy(e => TextKey.BuildTextKey(e.Name))
         .ToDictionary(g => g.Key, g => g.Count() == 1 ? g.First() : null);
 
-    /// <summary>Adds what can be read and says what could not: null when all was added.</summary>
+    /// <summary>
+    /// Adds what can be read, in file order, past the <paramref name="alreadyThere"/> first entries, and says what could not be read: null
+    /// when all could.
+    /// </summary>
     public async Task<string?> AddAsync(
         byte[] json,
         Guid recipeId,
+        int alreadyThere,
         CancellationToken cancellationToken
     )
     {
@@ -59,7 +63,7 @@ internal sealed class CookLogRestorer(
             return "This is not a cook log file that Kung Food made.";
         }
 
-        foreach (var entry in entries)
+        foreach (var entry in entries.Skip(alreadyThere))
             await cookLog.AddAsync(householdId, entry, cancellationToken);
         return skipped == 0 ? null : $"{skipped} cook log entries could not be read.";
     }

@@ -36,6 +36,13 @@ public static class ImportRules
     /// <summary>The most imports the queue of unfinished imports lists.</summary>
     public const int QueueMaxItems = 50;
 
+    public static readonly TimeSpan FetchBudget = TimeSpan.FromSeconds(90);
+
+    /// <summary>The time to draft an import, without what a model is allowed to take.</summary>
+    public static readonly TimeSpan ReadBudget = TimeSpan.FromMinutes(2);
+
+    public static readonly TimeSpan ImageBudget = TimeSpan.FromMinutes(1);
+
     /// <summary>The pasted text with line endings made <c>\n</c> and otherwise as pasted, or null when it is blank or longer than <see cref="TextMaxLength"/> characters.</summary>
     public static string? ParseText(string? text)
     {

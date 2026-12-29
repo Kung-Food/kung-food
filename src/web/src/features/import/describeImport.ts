@@ -16,7 +16,7 @@ export interface ImportWords {
 const webFailures: Partial<Record<string, string>> = {
   BadStatus: "That site didn't give us the page.",
   Unreachable: 'That site could not be reached.',
-  TimedOut: 'That site took too long.',
+  TimedOut: 'That page took too long.',
   NothingReadable: 'No recipe found on that page.',
 }
 

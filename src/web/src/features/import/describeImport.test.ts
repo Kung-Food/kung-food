@@ -65,7 +65,7 @@ describe('what a row says', () => {
   it.each([
     ['BadStatus', "That site didn't give us the page."],
     ['Unreachable', 'That site could not be reached.'],
-    ['TimedOut', 'That site took too long.'],
+    ['TimedOut', 'That page took too long.'],
     ['NothingReadable', 'No recipe found on that page.'],
     ['TooLarge', 'The server says why.'],
   ] as const)('for a web page that failed with %s', (code, status) => {

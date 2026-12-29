@@ -24,6 +24,8 @@ internal sealed class ChatClientModelGateway(
 {
     public bool IsConfigured => options.Provider != ModelProvider.None && client is not null;
 
+    public TimeSpan RequestTimeout => options.RequestTimeout;
+
     private static readonly JsonSerializerOptions Strict = new(JsonSerializerDefaults.Web)
     {
         RespectRequiredConstructorParameters = true,

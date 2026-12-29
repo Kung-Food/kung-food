@@ -2,10 +2,14 @@ using FluentResults;
 using KungFood.Application.Archives;
 using KungFood.Application.Recipes;
 using KungFood.Domain.Archives;
+using KungFood.Domain.CookLog;
 using KungFood.Domain.Households;
 using KungFood.Domain.RecipePhotos;
 using KungFood.Domain.Recipes;
+using KungFood.Integration.Tests.Export;
 using KungFood.Integration.Tests.UseCases;
+using KungFood.Kitchen;
+using KungFood.Repositories;
 
 namespace KungFood.Integration.Tests.Archives;
 
@@ -39,6 +43,39 @@ internal static class ArchiveRestoreScenes
         );
         return read!;
     }
+
+    public static Task CookAsync(
+        this UseCaseSystem app,
+        Caller who,
+        Guid recipeId,
+        DateOnly cookedOn
+    ) =>
+        app.UsePortAsync<ICookLogRepository, bool>(async cookLog =>
+        {
+            await cookLog.AddAsync(
+                who.HouseholdId,
+                new CookLogEntry(
+                    Guid.CreateVersion7(),
+                    recipeId,
+                    cookedOn,
+                    new Rational(1),
+                    null,
+                    who.AccountId,
+                    ExportScenes.Today,
+                    []
+                )
+            );
+            return true;
+        });
+
+    public static Task<IReadOnlyList<CookLogEntry>> ListCookLogAsync(
+        this UseCaseSystem app,
+        Caller who,
+        Guid recipeId
+    ) =>
+        app.UsePortAsync<ICookLogRepository, IReadOnlyList<CookLogEntry>>(cookLog =>
+            cookLog.ListAsync(who.HouseholdId, recipeId)
+        );
 
     public static async Task<ArchiveRestore> BringInArchiveAsync(
         this UseCaseSystem app,

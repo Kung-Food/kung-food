@@ -60,6 +60,8 @@ App.Pages.ServeHtml(url, ImportScenes.CreatePancakesHtml());
 App.Models.Answer(ModelAsk.Mentioning("Pancakes"), answer, usage);   // no model is called
 ```
 
+A test of a time limit uses `TimedUseCaseSystem`, passes the time with `Timers.Pass` and is `[NotInParallel(nameof(TimedUseCaseSystem))]`, because that moves the time of every test sharing it; a test that stops and starts the app uses `RestartableUseCaseSystem`.
+
 `App.Pages` (page fetcher), `App.Models` (model gateway; unavailable unless scripted), `App.Blobs` (counts, failed stores, refused removals around the real blob store) and `App.Images` (refusals and timings per picture around the real processor) are the stand-ins. The page reader, document readers, image processor and model budget are real.
 
 Assert on results and later queries, never on tables. What only an adapter can show behind the handlers' own checks (an index in a race, a lock) stays an adapter test beside them. A fake remains only for what a test cannot run for real: a model, the page fetcher, the clock.
