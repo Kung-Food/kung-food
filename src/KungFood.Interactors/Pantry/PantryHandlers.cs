@@ -682,6 +682,28 @@ public static class PantryHandlers
             cancellationToken
         );
 
+    public static Task<Result<PantryView>> Handle(
+        CopyPantryStock command,
+        IPantryRepository pantry,
+        ILiveNotices notices,
+        IFoodCatalogue foods,
+        CancellationToken cancellationToken
+    ) =>
+        ChangeAsync(
+            command.Caller,
+            current =>
+                PantryRules.CopyStock(
+                    current,
+                    command.StockId,
+                    command.LocationId,
+                    Guid.CreateVersion7()
+                ),
+            pantry,
+            notices,
+            foods,
+            cancellationToken
+        );
+
     public static async Task<Result<PantryView>> Handle(
         LinkPantryStock command,
         IPantryRepository pantry,

@@ -13,12 +13,13 @@ import PantryLocationsDialog from '@/features/pantry/PantryLocationsDialog.vue'
 import PantryLowLine from '@/features/pantry/PantryLowLine.vue'
 import { describeLowLine } from '@/features/pantry/pantryLowLine'
 import PantryPhotoSheet from '@/features/pantry/PantryPhotoSheet.vue'
+import PantryPlaceDialog from '@/features/pantry/PantryPlaceDialog.vue'
 import PantryScanSheet from '@/features/pantry/PantryScanSheet.vue'
 import { needsConnection } from '@/features/pantry/pantrySource'
 import { listTiles } from '@/features/pantry/pantryTiles'
 import PantryUseFirst from '@/features/pantry/PantryUseFirst.vue'
 import { usePantry } from '@/features/pantry/usePantry'
-import { useStateSteps } from '@/features/pantry/useStateSteps'
+import { useStateChanges } from '@/features/pantry/useStateChanges'
 import { useShoppingList } from '@/features/shopping/useShoppingList'
 import { useToday } from '@/features/tonight/useToday'
 import AppAlert from '@/ui/AppAlert.vue'
@@ -49,12 +50,14 @@ const {
   removeStock,
   putBack,
   tryMove,
+  tryCopy,
+  revert,
 } = usePantry()
 const shopping = useShoppingList()
 const toast = useAppToast()
 useErrorToast(() => (status.value === 'ready' ? problem.value : null))
 useErrorToast(() => (shopping.status.value === 'ready' ? shopping.problem.value : null))
-const { readState, findNextState, step, choose, flush } = useStateSteps()
+const { readState, choose } = useStateChanges()
 const live = useLiveStore()
 let unfollow: (() => unknown)[] = []
 
@@ -94,6 +97,18 @@ const onList = computed(() => {
   return (shoppingList.value?.aisles ?? []).some((group) => group.items.some((item) => isSameStock(stock, { foodId: item.foodId, name: item.text })))
 })
 
+const placing = ref<{ stockId: string; mode: 'move' | 'copy' } | null>(null)
+const placeOpen = ref(false)
+const placingStock = computed(() => stocks.value.find((stock) => stock.id === placing.value?.stockId))
+/** The item the dialog names; it stays while the dialog fades away. */
+const placeStock = shallowRef<PantryStockDetail | null>(null)
+watch(placingStock, (stock) => {
+  if (stock) placeStock.value = stock
+  else placeOpen.value = false
+})
+/** The item last acted on, whose row is always drawn so that focus can go back to it. */
+const keptId = ref<string | null>(null)
+
 const drawnFirst = computed(() => shareDrawnFirst(locations.value.map((location) => location.stock.length)))
 const selectedId = computed(() => (panelOpen.value ? openId.value : null))
 
@@ -127,6 +142,7 @@ async function run(action: () => Promise<boolean>) {
 
 const find = (selector: string) => page.value?.querySelector<HTMLElement>(selector)
 const findRowButton = (stockId: string) => find(`[data-pantry-stock][data-stock-id="${stockId}"] [data-pantry-open]`)
+const findRowMenu = (stockId: string) => find(`[data-pantry-stock][data-stock-id="${stockId}"] [data-pantry-menu]`)
 /** Where an item is added from: the field on a wide screen, else the + button. */
 const findAddTarget = (): Pick<HTMLElement, 'focus'> | null | undefined => (wide.value ? { focus: () => addBox.value?.focus() } : find('[data-pantry-add-open]'))
 
@@ -140,7 +156,7 @@ const focusAfterPanel = () => {
 }
 
 function openPanel(stockId: string, fromTile = false) {
-  flush()
+  keptId.value = stockId
   findAfterPanel = null
   openedFromTile = fromTile
   openId.value = stockId
@@ -173,15 +189,41 @@ async function removeItem() {
   toast.offerUndo(`Removed ${stock.name} from ${location.name}.`, () => putBack(location.id, stock))
 }
 
-async function moveItem(toId: string) {
-  const stock = openStock.value
+function openPlace(stockId: string, mode: 'move' | 'copy') {
+  keptId.value = stockId
+  placing.value = { stockId, mode }
+  placeStock.value = placingStock.value ?? null
+  placeOpen.value = true
+}
+
+const focusAfterPlace = () => (placing.value && findRowMenu(placing.value.stockId)) || undefined
+
+/** Moves or copies an item and offers to undo it. Answers whether it was done. */
+async function placeItem(mode: 'move' | 'copy', stockId: string, toId: string) {
+  const stock = stocks.value.find((held) => held.id === stockId)
   const from = stock && findLocationOf(stock.id)
   const to = locations.value.find((location) => location.id === toId)
-  if (!from || !to || working.value) return
+  if (!from || !to || working.value) return false
   working.value = true
-  const failure = await tryMove(stock.id, to.id).finally(() => (working.value = false))
-  if (failure) toast.fail(failure)
-  else toast.offerUndo(`Moved ${stock.name} to ${to.name}.`, () => tryMove(stock.id, from.id))
+  try {
+    const { failure, copyId } = mode === 'move' ? { failure: await tryMove(stock.id, to.id), copyId: undefined } : await tryCopy(stock.id, to.id)
+    if (failure) {
+      toast.fail(failure)
+      return false
+    }
+    if (mode === 'move') toast.offerUndo(`Moved ${stock.name} to ${to.name}.`, () => tryMove(stock.id, from.id))
+    else if (copyId) toast.offerUndo(`Copied ${stock.name} to ${to.name}.`, () => revert(copyId, undefined))
+    return true
+  } finally {
+    working.value = false
+  }
+}
+
+const moveFromPanel = (toId: string) => openStock.value && placeItem('move', openStock.value.id, toId)
+
+async function placeFromDialog(toId: string) {
+  if (!placing.value) return
+  if (await placeItem(placing.value.mode, placing.value.stockId, toId)) placeOpen.value = false
 }
 
 const saveAmount = (amount: PantryAmount | null) => panelStock.value && run(() => setAmount(panelStock.value!.id, amount))
@@ -288,13 +330,15 @@ watch(online, (now) => {
               :key="location.id"
               :location="location"
               :read-state="readState"
-              :find-next-state="findNextState"
               :selected-id="selectedId"
-              :keep="openId"
+              :keep="keptId"
               :drawn-first="drawnFirst[at]!"
               :offline="!online"
+              :movable="locations.length > 1"
               @open="openPanel"
-              @step="step"
+              @choose="choose"
+              @move="(id) => openPlace(id, 'move')"
+              @copy="(id) => openPlace(id, 'copy')"
             />
           </div>
 
@@ -316,9 +360,20 @@ watch(online, (now) => {
           :focus-after-close="focusAfterPanel"
           @state="changeState"
           @amount="saveAmount"
-          @move="moveItem"
+          @move="moveFromPanel"
           @add-to-shopping="addToShopping([panelStock.name])"
           @remove="removeItem"
+        />
+        <PantryPlaceDialog
+          v-if="placing && placeStock"
+          v-model:open="placeOpen"
+          :mode="placing.mode"
+          :stock="placeStock"
+          :locations="locations"
+          :busy="working"
+          :offline="!online"
+          :focus-after-close="focusAfterPlace"
+          @choose="placeFromDialog"
         />
         <AppDialog v-model:open="addingLocation" title="Add a location">
           <div class="space-y-3">

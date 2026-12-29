@@ -119,6 +119,19 @@ export function usePantry() {
   /** Moves a stock, answering with why when it could not. */
   const tryMove = (stockId: string, locationId: string) => attempt(() => source.moveStock(stockId, locationId))
 
+  /** Copies a stock, answering with why when it could not, else with the copy's id. */
+  async function tryCopy(stockId: string, locationId: string) {
+    const copied = pantry.value?.locations.flatMap((location) => location.stock).find((stock) => stock.id === stockId)
+    let copyId: string | undefined
+    const failure = await attempt(async () => {
+      const answer = await source.copyStock(stockId, locationId)
+      const target = answer.locations.find((location) => location.id === locationId)
+      copyId = copied && target?.stock.find((held) => isSameStock(held, copied))?.id
+      return answer
+    })
+    return { failure, copyId }
+  }
+
   /** Reads the pantry again, once, and again if a newer notice arrived meanwhile. Failing quietly leaves what is held. */
   async function refresh() {
     if (reading) {
@@ -183,6 +196,7 @@ export function usePantry() {
     tryRestore,
     trySetStocks,
     tryMove,
+    tryCopy,
     addLocation: (name: string) => change(() => source.addLocation(name)),
     reorderLocations: (locationIds: string[]) => change(() => source.reorderLocations(locationIds)),
     renameLocation: (locationId: string, name: string) => change(() => source.renameLocation(locationId, name)),

@@ -1,22 +1,42 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { PantryStockDetail, StockState } from '@/api'
+import AppIconButton from '@/ui/AppIconButton.vue'
+import AppMenu, { type MenuItem } from '@/ui/AppMenu.vue'
 
-defineProps<{
+const props = defineProps<{
   stock: PantryStockDetail
   /** The state shown, which may not be saved yet. */
   state: StockState
-  next: StockState
   /** The item's panel is open. */
   selected: boolean
   offline: boolean
+  /** There is another location to move or copy to. */
+  movable: boolean
 }>()
-const emit = defineEmits<{ open: []; step: [] }>()
+const emit = defineEmits<{ open: []; choose: [state: StockState]; move: []; copy: [] }>()
 
-const tones: Record<StockState, string> = {
-  Have: 'text-ink-muted',
-  Low: 'rounded-[7px] bg-tone-caution px-2.5 py-1 text-tone-caution-ink',
-  Out: 'rounded-[7px] bg-tone-bad px-2.5 py-1 text-tone-bad-ink',
+const states: StockState[] = ['Have', 'Low', 'Out']
+const tones: Partial<Record<StockState, string>> = {
+  Low: 'bg-tone-caution text-tone-caution-ink',
+  Out: 'bg-tone-bad text-tone-bad-ink',
 }
+
+const items = computed(() => {
+  const entries: MenuItem[] = states.map((state) => ({
+    label: state,
+    checked: state === props.state,
+    data: { 'data-pantry-choose-state': state },
+    onSelect: () => emit('choose', state),
+  }))
+  if (props.movable) {
+    entries.push(
+      { label: 'Move to…', startsGroup: true, data: { 'data-pantry-move': '' }, onSelect: () => emit('move') },
+      { label: 'Copy to…', data: { 'data-pantry-copy': '' }, onSelect: () => emit('copy') },
+    )
+  }
+  return entries
+})
 </script>
 
 <template>
@@ -30,18 +50,17 @@ const tones: Record<StockState, string> = {
     :data-state="state"
     :data-selected="selected || undefined"
   >
-    <button type="button" class="min-h-12 min-w-0 flex-1 py-1 text-left leading-tight" data-pantry-open @click="emit('open')">
-      <span class="[overflow-wrap:anywhere]" data-pantry-stock-name>{{ stock.name }}</span>
+    <button type="button" class="flex min-h-12 min-w-0 flex-1 items-center gap-2 py-1 text-left leading-tight" data-pantry-open @click="emit('open')">
+      <span class="min-w-0 [overflow-wrap:anywhere]" data-pantry-stock-name>{{ stock.name }}</span>
+      <template v-if="state !== 'Have'">
+        <span class="sr-only">, </span>
+        <span class="shrink-0 rounded-[7px] px-2.5 py-1 text-sm font-semibold" :class="tones[state]" data-pantry-state-tag>{{ state }}</span>
+      </template>
     </button>
-    <button
-      type="button"
-      class="kf-hit inline-flex min-h-11 min-w-13 shrink-0 items-center justify-end text-sm font-semibold disabled:opacity-60"
-      :aria-label="`${stock.name}: ${state}, change to ${next}`"
-      :disabled="offline"
-      data-pantry-state
-      @click="emit('step')"
-    >
-      <span :class="tones[state]">{{ state }}</span>
-    </button>
+    <AppMenu :label="`More for ${stock.name}`" :items="items">
+      <template #trigger>
+        <AppIconButton icon="lucide:ellipsis" :label="`More for ${stock.name}`" :disabled="offline" data-pantry-menu />
+      </template>
+    </AppMenu>
   </li>
 </template>

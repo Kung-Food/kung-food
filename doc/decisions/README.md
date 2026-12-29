@@ -225,3 +225,4 @@ A test fails when a file has no row or a row has no file.
 | [0218](0218-the-browser-remembers-the-recipe-lists-order.md) | The browser remembers the order last chosen for the recipe list; an order in the address wins, and a new search is by best match | recipes, web | accepted |
 | [0219](0219-a-member-chooses-the-start-page.md) | A member chooses Tonight, Recipes or Shopping as the page the app opens on; it is saved on the account, and Tonight moved to `/tonight` | accounts, web | accepted |
 | [0220](0220-a-public-link-for-one-recipe.md) | A public link for one recipe: `/r/<token>` opens the recipe page of a public cookbook with no cookbook | recipes, sharing, web | accepted |
+| [0221](0221-a-menu-on-each-pantry-item.md) | A ⋮ menu on each pantry item in place of stepping its state, with move and copy to another location through a dialog | pantry, web | accepted |

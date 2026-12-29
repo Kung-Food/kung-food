@@ -1,6 +1,7 @@
 import {
   ApiProblem,
   addPantryLocation,
+  copyPantryStock,
   getPantry,
   getPantryStockRecipes,
   getRecipePantryFit,
@@ -134,6 +135,11 @@ export async function setStocks(entries: PantryStockUpdate[]): Promise<PantryDet
 export async function moveStock(stockId: string, locationId: string): Promise<PantryDetail> {
   const householdId = await resolveHouseholdId()
   return (await movePantryStock({ path: { householdId, stockId }, body: { locationId } })).data
+}
+
+export async function copyStock(stockId: string, locationId: string): Promise<PantryDetail> {
+  const householdId = await resolveHouseholdId()
+  return (await copyPantryStock({ path: { householdId, stockId }, body: { locationId } })).data
 }
 
 export async function linkStock(stockId: string, foodId: string): Promise<PantryDetail> {
