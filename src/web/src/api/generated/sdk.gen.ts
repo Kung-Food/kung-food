@@ -104,6 +104,9 @@ import type {
   CommentOnSharedRecipeData,
   CommentOnSharedRecipeErrors,
   CommentOnSharedRecipeResponses,
+  CopyPantryStockData,
+  CopyPantryStockErrors,
+  CopyPantryStockResponses,
   CountNewCookbookActivityData,
   CountNewCookbookActivityErrors,
   CountNewCookbookActivityResponses,
@@ -3835,6 +3838,31 @@ export const movePantryStock = <ThrowOnError extends boolean = true>(
     ThrowOnError
   >({
     url: "/api/households/{householdId}/pantry/stock/{stockId}/location",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+
+/**
+ * Copies a stock to another location.
+ *
+ * The copy is a new stock with the same food or own words, state, amount and use-by date. The first is left as it was.
+ */
+export const copyPantryStock = <ThrowOnError extends boolean = true>(
+  options: Options<CopyPantryStockData, ThrowOnError>,
+): RequestResult<
+  CopyPantryStockResponses,
+  CopyPantryStockErrors,
+  ThrowOnError
+> =>
+  (options.client ?? client).post<
+    CopyPantryStockResponses,
+    CopyPantryStockErrors,
+    ThrowOnError
+  >({
+    url: "/api/households/{householdId}/pantry/stock/{stockId}/copies",
     ...options,
     headers: {
       "Content-Type": "application/json",

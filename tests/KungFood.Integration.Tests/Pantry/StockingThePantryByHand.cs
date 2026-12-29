@@ -88,6 +88,41 @@ public class StockingThePantryByHand
     }
 
     [Test]
+    public async Task A_copied_stock_is_read_back_in_both_locations_after_one_change_and_one_notice()
+    {
+        var sam = await App.CreateHouseholdAsync();
+        await App.AddLocation(sam, "Freezer");
+        var made = await App.AddLocation(sam, "Fridge");
+        var freezer = made.Value.FindLocation("Freezer");
+        var fridge = made.Value.FindLocation("Fridge");
+        var stocked = await App.Stock(
+            sam,
+            freezer.Id,
+            "green-pea",
+            StockState.Low,
+            numerator: 2,
+            denominator: 1,
+            unit: "cup"
+        );
+        var peas = stocked.Value.FindStock("Freezer", "green-pea").Stock;
+        var noticed = App.Notices.GetNoticesSentTo(sam.HouseholdId).Count;
+
+        var copied = await App.Send<Result<PantryView>>(
+            new CopyPantryStock(sam, peas.Id, fridge.Id)
+        );
+
+        var pantry = await App.GetPantryAsync(sam);
+        var copy = pantry.FindStock("Fridge", "green-pea").Stock;
+        await Assert.That(copied.Value.Version).IsEqualTo(stocked.Value.Version + 1);
+        await Assert
+            .That(App.Notices.GetNoticesSentTo(sam.HouseholdId).Count)
+            .IsEqualTo(noticed + 1);
+        await Assert.That(pantry.FindStock("Freezer", "green-pea").Stock).IsEqualTo(peas);
+        await Assert.That(copy.Id).IsNotEqualTo(peas.Id);
+        await Assert.That(copy with { Id = peas.Id }).IsEqualTo(peas);
+    }
+
+    [Test]
     public async Task An_amount_of_one_and_a_half_kilograms_is_read_back_exactly_and_can_be_cleared()
     {
         var sam = await App.CreateHouseholdAsync();

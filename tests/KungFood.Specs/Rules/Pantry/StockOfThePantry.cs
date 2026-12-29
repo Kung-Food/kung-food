@@ -131,6 +131,70 @@ public class StockOfThePantry
     }
 
     [Test]
+    public async Task A_copy_keeps_everything_under_its_own_id_and_is_added_last_in_the_other_location()
+    {
+        PantryRules.TryParseAmount(2, 1, "cup", out var amount);
+        var useBy = new DateOnly(2027, 1, 15);
+        var measured = PantryRules
+            .SetAmount(
+                PantryRules.SetState(WithPeas, Stock, StockState.Low).Changed!,
+                Stock,
+                amount
+            )
+            .Changed!;
+        var dated = PantryRules.SetUseBy(measured, Stock, useBy).Changed!;
+        var withRice = PantryRules
+            .AddStock(dated, Fridge, Guid.NewGuid(), "rice", StockState.Have, null)
+            .Changed!;
+        var copyId = Guid.NewGuid();
+
+        var copied = PantryRules.CopyStock(withRice, Stock, Fridge, copyId).Changed!;
+
+        var source = new PantryStock(Stock, "peas", StockState.Low, amount, useBy);
+        await Assert.That(copied.Locations[0].Stock).IsEquivalentTo([source]);
+        await Assert.That(copied.Locations[1].Stock.Count).IsEqualTo(2);
+        await Assert.That(copied.Locations[1].Stock[^1]).IsEqualTo(source with { Id = copyId });
+    }
+
+    [Test]
+    public async Task An_own_item_is_copied_with_its_words()
+    {
+        var withMix = PantryRules
+            .AddStock(TwoLocations, Freezer, Stock, null, StockState.Out, null, "Frozen peas mix")
+            .Changed!;
+        var copyId = Guid.NewGuid();
+
+        var copied = PantryRules.CopyStock(withMix, Stock, Fridge, copyId).Changed!;
+
+        await Assert
+            .That(copied.Locations[1].Stock.Single())
+            .IsEqualTo(
+                new PantryStock(copyId, null, StockState.Out, null, OwnName: "Frozen peas mix")
+            );
+    }
+
+    [Test]
+    public async Task A_stock_is_not_copied_to_where_its_food_is_stocked_or_to_nowhere()
+    {
+        var both = PantryRules
+            .AddStock(WithPeas, Fridge, Guid.NewGuid(), "peas", StockState.Out, null)
+            .Changed!;
+
+        await Assert
+            .That(PantryRules.CopyStock(both, Stock, Fridge, Guid.NewGuid()).Problem)
+            .IsEqualTo(PantryProblem.FoodAlreadyStocked);
+        await Assert
+            .That(PantryRules.CopyStock(WithPeas, Stock, Freezer, Guid.NewGuid()).Problem)
+            .IsEqualTo(PantryProblem.FoodAlreadyStocked);
+        await Assert
+            .That(PantryRules.CopyStock(WithPeas, Stock, Guid.NewGuid(), Guid.NewGuid()).Problem)
+            .IsEqualTo(PantryProblem.NoSuchLocation);
+        await Assert
+            .That(PantryRules.CopyStock(WithPeas, Guid.NewGuid(), Fridge, Guid.NewGuid()).Problem)
+            .IsEqualTo(PantryProblem.NoSuchStock);
+    }
+
+    [Test]
     public async Task Removing_a_stock_leaves_the_location()
     {
         var removed = PantryRules.RemoveStock(WithPeas, Stock).Changed!;

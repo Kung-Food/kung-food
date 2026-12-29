@@ -57,8 +57,17 @@ public class KeepingPantriesApart
         var theirLink = await App.Send<Result<PantryView>>(
             new LinkPantryStock(alex, own.Id, "rice")
         );
+        var theirCopy = await App.Send<Result<PantryView>>(
+            new CopyPantryStock(alex, peas.Id, freezer.Id)
+        );
         var theirDelete = await App.Send<Result<PantryView>>(new RemovePantryStock(alex, peas.Id));
-        await App.AddLocation(alex, "Freezer");
+        var theirFreezer = (await App.AddLocation(alex, "Freezer")).Value.FindLocation("Freezer");
+        var theirRice = (await App.Stock(alex, theirFreezer.Id, "rice"))
+            .Value.FindStock("Freezer", "rice")
+            .Stock;
+        var copyToOurs = await App.Send<Result<PantryView>>(
+            new CopyPantryStock(alex, theirRice.Id, freezer.Id)
+        );
 
         await Assert.That(theirPantry.Locations).IsEmpty();
         await Assert.That(theirStock.HasError<NoSuchPantryLocation>()).IsTrue();
@@ -67,10 +76,17 @@ public class KeepingPantriesApart
         await Assert.That(theirOrder.HasError<PantryOrderInvalid>()).IsTrue();
         await Assert.That(theirState.HasError<NoSuchPantryStock>()).IsTrue();
         await Assert.That(theirMove.HasError<NoSuchPantryStock>()).IsTrue();
+        await Assert.That(theirCopy.HasError<NoSuchPantryStock>()).IsTrue();
+        await Assert.That(copyToOurs.HasError<NoSuchPantryLocation>()).IsTrue();
         await Assert.That(theirDelete.HasError<NoSuchPantryStock>()).IsTrue();
         await Assert.That(theirLink.HasError<NoSuchPantryStock>()).IsTrue();
         var ours = (await App.GetPantryAsync(sam)).FindStock("Freezer", "green-pea");
         await Assert.That(ours.Stock.State).IsEqualTo(StockState.Have);
-        await Assert.That((await App.GetPantryAsync(alex)).FindLocation("Freezer").Stock).IsEmpty();
+        await Assert
+            .That((await App.GetPantryAsync(alex)).FindLocation("Freezer").Stock.Count)
+            .IsEqualTo(1);
+        await Assert
+            .That((await App.GetPantryAsync(sam)).FindLocation("Freezer").Stock.Count)
+            .IsEqualTo(2);
     }
 }

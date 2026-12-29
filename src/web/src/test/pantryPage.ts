@@ -28,6 +28,25 @@ export const fake = {
   sent: {} as Record<string, unknown>,
 }
 
+/** Holds the first state change of the first stock until let go, then makes it or refuses it. */
+export function holdFirstStateChange({ refuse = false } = {}) {
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => (release = resolve))
+  let held = false
+  const answer = async (request: Request) => {
+    const body = (await request.json()) as { state: StockState }
+    fake.sent.state = body
+    if (!held) {
+      held = true
+      await gate
+      if (refuse) return makeProblemResponse(500, 'internal', 'Something went wrong. Try again.')
+    }
+    stockOf(sid(1)).state = body.state
+    return bump()
+  }
+  return { release, routes: { [`PUT ${pantryPath}/stock/${sid(1)}/state`]: answer } }
+}
+
 export const bump = () => {
   fake.pantry = { ...fake.pantry, version: Number(fake.pantry.version) + 1 }
   return Response.json(fake.pantry)
@@ -111,6 +130,12 @@ function server(): Answers {
       location(body.locationId).stock.push(stock)
       return bump()
     }
+    routes[`POST ${pantryPath}/stock/${sid(n)}/copies`] = async (request) => {
+      const body = (await request.json()) as { locationId: string }
+      fake.sent.copy = body
+      location(body.locationId).stock.push({ ...stockOf(sid(n)), id: sid(fake.nextStock++) })
+      return bump()
+    }
     routes[`DELETE ${pantryPath}/stock/${sid(n)}`] = () => {
       fake.sent.removedStock = sid(n)
       fake.pantry.locations.forEach((l) => (l.stock = l.stock.filter((s) => s.id !== sid(n))))
@@ -186,7 +211,7 @@ export const countSent = (app: App, method: string, part: string) => app.request
 export const row = (app: App, food: string) => app.root.querySelector<HTMLElement>(`[data-pantry-stock][data-food-id="${food}"]`)
 export const rowOfStock = (app: App, stockId: string) => app.root.querySelector<HTMLElement>(`[data-pantry-stock][data-stock-id="${stockId}"]`)!
 export const nameButton = (app: App, food: string) => row(app, food)!.querySelector<HTMLButtonElement>('[data-pantry-open]')!
-export const stateButton = (app: App, food: string) => row(app, food)!.querySelector<HTMLButtonElement>('[data-pantry-state]')!
+export const menuButton = (app: App, food: string) => row(app, food)!.querySelector<HTMLButtonElement>('[data-pantry-menu]')!
 export const foodField = (app: App) => app.input('Add an item')
 export const panel = () => document.body.querySelector<HTMLElement>('[data-pantry-item-panel]')
 export const inPanel = <T extends Element = HTMLElement>(selector: string) => findDialog()?.querySelector<T>(selector) ?? null

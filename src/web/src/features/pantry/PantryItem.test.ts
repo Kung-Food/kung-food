@@ -29,7 +29,7 @@ import {
   row,
   rowOfStock,
   sid,
-  stateButton,
+  menuButton,
   stockOf,
   type,
   type Answers,
@@ -532,7 +532,7 @@ describe('one item', () => {
     })
   })
 
-  it('leaves the row’s state button on while a change is on its way', async () => {
+  it('leaves the row’s menu button on while a change is on its way', async () => {
     let accept!: () => void
     const gate = new Promise<void>((resolve) => (accept = resolve))
     const app = await open({
@@ -549,7 +549,7 @@ describe('one item', () => {
     press('[data-pantry-amount-save]')
 
     await vi.waitFor(() => expect(inPanel<HTMLButtonElement>('[data-pantry-remove]')!.disabled).toBe(true))
-    expect(stateButton(app, 'peas').disabled).toBe(false)
+    expect(menuButton(app, 'peas').disabled).toBe(false)
     accept()
   })
 })

@@ -539,6 +539,31 @@ public static class PantryRules
         );
     }
 
+    /// <summary>Copies a stock to another location under a new id, added last there.</summary>
+    public static PantryChange CopyStock(
+        HouseholdPantry pantry,
+        Guid stockId,
+        Guid locationId,
+        Guid newId
+    )
+    {
+        if (FindStock(pantry, stockId) is not { } stock)
+            return PantryChange.Refused(PantryProblem.NoSuchStock);
+        if (FindLocation(pantry, locationId) is not { } to)
+            return PantryChange.Refused(PantryProblem.NoSuchLocation);
+        return to.Stock.Any(s => IsSameThing(s, stock))
+            ? PantryChange.Refused(PantryProblem.FoodAlreadyStocked)
+            : PantryChange.Kept(
+                ReplaceLocation(
+                    pantry,
+                    to with
+                    {
+                        Stock = [.. to.Stock, stock with { Id = newId }],
+                    }
+                )
+            );
+    }
+
     public static PantryChange RemoveStock(HouseholdPantry pantry, Guid stockId) =>
         FindStockLocation(pantry, stockId) is not { } location
             ? PantryChange.Refused(PantryProblem.NoSuchStock)

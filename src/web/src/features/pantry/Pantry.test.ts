@@ -22,7 +22,7 @@ import {
   resetPantry,
   row,
   sid,
-  stateButton,
+  menuButton,
   type,
   withModel,
   type App,
@@ -91,7 +91,7 @@ describe('the pantry page', () => {
     expect(sections.map((s) => readText(s.querySelector('h2')))).toEqual(['Freezer', 'Cupboard'])
     expect(sections.map((s) => s.getAttribute('data-location-id'))).toEqual([lid(1), lid(2)])
     expect(sections.map((s) => readText(s.querySelector('[data-pantry-location-count]')))).toEqual(['1 item', '0 items'])
-    expect(readText(row(app, 'peas'))).toBe('PeasLow')
+    expect(readText(row(app, 'peas'))).toBe('Peas, Low')
   })
 
   describe('use these first', () => {
@@ -402,8 +402,8 @@ describe('the pantry page', () => {
     it('does not read again for the echo of its own change', async () => {
       const { app, hub, before } = await openConnectedApp()
 
-      stateButton(app, 'peas').click()
-      await vi.waitFor(() => expect(fake.sent.state).toEqual({ state: 'Low' }), { timeout: 2000 })
+      await chooseFromMenu(menuButton(app, 'peas'), 'Low')
+      await vi.waitFor(() => expect(fake.sent.state).toEqual({ state: 'Low' }))
       await new Promise((done) => setTimeout(done, 50))
       hub.emit({ entity: 'pantry', version: Number(fake.pantry.version) })
       await new Promise((done) => setTimeout(done, 50))

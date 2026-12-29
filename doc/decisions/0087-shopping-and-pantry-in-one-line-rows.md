@@ -44,3 +44,5 @@ Added later: see [ADR 0167](0167-own-items-in-the-pantry.md): Put checked in pan
 Added later: see [ADR 0177](0177-the-shopping-list-by-type-or-by-dinner.md): a shopping row has two lines and opens a panel, and ticked things are in a cart.
 
 Added later: see [ADR 0178](0178-the-pantry-with-use-first-and-a-panel.md): a press on a pantry row's state steps it, and the row's menu is a side panel.
+
+Added later: see [ADR 0654](0654-a-menu-on-each-pantry-item.md): a pantry row has a ⋮ menu again, and a stock can be copied to another location.
