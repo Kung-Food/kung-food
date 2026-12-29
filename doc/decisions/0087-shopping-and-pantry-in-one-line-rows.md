@@ -45,4 +45,4 @@ Added later: see [ADR 0177](0177-the-shopping-list-by-type-or-by-dinner.md): a s
 
 Added later: see [ADR 0178](0178-the-pantry-with-use-first-and-a-panel.md): a press on a pantry row's state steps it, and the row's menu is a side panel.
 
-Added later: see [ADR 0221](0221-a-menu-on-each-pantry-item.md): a pantry row has a ⋮ menu again, and a stock can be copied to another location.
+Added later: see [ADR 0222](0222-a-menu-on-each-pantry-item.md): a pantry row has a ⋮ menu again, and a stock can be copied to another location.

@@ -47,7 +47,7 @@ The [project map](https://github.com/Kung-Food/kung-food/blob/main/doc/architect
 
 ## Slices and the message bus
 
-Code is organized by feature. A slice such as Recipes or Shopping has its messages in Application and a single handler class in Interactors, with one `Handle` method per message.
+Code is organized by feature. A slice such as Recipes or Shopping has its messages in Application and its handler classes in Interactors, one for each job, with one `Handle` method per message.
 
 Requests flow one way: controller or MCP tool → Wolverine → slice handler → port → adapter. Controllers and MCP tools only map and dispatch, so the web app and MCP clients get identical behaviour.
 

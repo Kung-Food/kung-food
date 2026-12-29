@@ -1,4 +1,4 @@
-# 0221: A menu on each pantry item, with move and copy to another location
+# 0222: A menu on each pantry item, with move and copy to another location
 
 Date: 2026-12-29. Status: accepted.
 

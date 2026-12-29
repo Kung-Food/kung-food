@@ -43,4 +43,4 @@ Linked recipes in "Use it in"; choosing which low items to add; changing the pan
 2. **Sending every press.** Passing Out on the way to Have would clear the date.
 3. **Amounts on rows.** The owner rejected them in the drawings.
 
-Added later: see [ADR 0221](0221-a-menu-on-each-pantry-item.md): a row's state is chosen from a ⋮ menu, which also moves and copies, and stepping is gone.
+Added later: see [ADR 0222](0222-a-menu-on-each-pantry-item.md): a row's state is chosen from a ⋮ menu, which also moves and copies, and stepping is gone.

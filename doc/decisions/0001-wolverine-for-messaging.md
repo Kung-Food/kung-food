@@ -91,6 +91,13 @@ Moved from 7.1.1 to 7.3.0, which takes JasperFx 3.34.1 and Weasel 10.3.0. No cod
 2. Wolverine reads the current time from the registered `TimeProvider`, and judges stale inbox and outbox rows by the database's clock.
 3. A database made by the 7.1.1 Migrator was taken through the 7.3.0 Migrator once: the `wolverine` schema did not change, and the waiting inbox and outbox rows were kept.
 
+## Note, 2026-12-29: Wolverine 7.4.3
+
+Moved from 7.3.0 to 7.4.3, which takes JasperFx 3.38.1 and Weasel 10.5.1. No code changed. What reaches us:
+
+1. A failed EF Core commit now surfaces the database's own exception, not `InvalidOperationException` from the rollback that followed it.
+2. The new inbox index (`ProvisionInboxStaleTimeIndex`) is on by default only in `ServerlessWithOutbox` mode, which we do not use.
+
 ## Fallback
 
 martinothamar/Mediator for dispatch and a jobs table with `FOR UPDATE SKIP LOCKED` for background work.

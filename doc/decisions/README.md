@@ -8,7 +8,7 @@ A test fails when a file has no row or a row has no file.
 | [0001](0001-wolverine-for-messaging.md) | Wolverine for command dispatch and background jobs | messaging | accepted |
 | [0002](0002-managed-image-processing.md) | Meziantou.Framework.Imaging for image processing | images | accepted |
 | [0003](0003-vue-frontend.md) | Vue for the frontend | web app | accepted |
-| [0004](0004-ports-and-adapters-layout.md) | Ports in their own library, one library per data source | layout | accepted |
+| [0004](0004-ports-and-adapters-layout.md) | Ports in their own library, one library per data source | layout | accepted; one handler class per slice is superseded by [0221](0221-handler-classes-by-job.md) |
 | [0005](0005-controllers-openapi-scalar.md) | Controllers, OpenAPI and Scalar for the HTTP API | HTTP API | accepted |
 | [0006](0006-identity-stays-in-the-transport.md) | ASP.NET Core Identity stays in the transport | auth | accepted |
 | [0007](0007-household-scoping.md) | Household scoping carried by message and port, checked by tests | households | accepted |
@@ -182,7 +182,7 @@ A test fails when a file has no row or a row has no file.
 | [0175](0175-the-week-plan-has-a-shelf-and-a-panel.md) | The week plan has a shelf of dinners placed by press or drag, a meal panel with no Save, Suggest in the same panel, and reads the kept week offline | planning, web | accepted |
 | [0176](0176-the-list-beside-the-week.md) | The shopping list stands beside the week: a preview query with the adding rules, each planned meal remembers the scale it was added at, single things left out by line id, and a side panel in place of the dialog | planning, shopping, web | accepted |
 | [0177](0177-the-shopping-list-by-type-or-by-dinner.md) | The shopping list by seven types or by dinner, with ticked things in a cart, one item in a side panel, an amount the household can change, and putting away that empties the cart | shopping, pantry, web | accepted |
-| [0178](0178-the-pantry-with-use-first-and-a-panel.md) | The pantry with what to use first as tiles, a state that steps on a press and waits 0.6 s, one item in a side panel with the recipes that use it, a line for what is low or out, and the add box in the header | pantry, web | accepted |
+| [0178](0178-the-pantry-with-use-first-and-a-panel.md) | The pantry with what to use first as tiles, a state that steps on a press (now a menu, 0222), one item in a side panel with the recipes that use it, a line for what is low or out, and the add box in the header | pantry, web | accepted |
 | [0179](0179-cook-mode-get-ready-one-step-and-how-it-went.md) | Cook mode starts with Get ready, shows one step with timers named by ingredient, and ends with How was it? and What is left? | cooking, web | accepted |
 | [0180](0180-the-recipe-page-is-the-editor.md) | The recipe page is the editor, one row open at a time, with Undo for every change and lines to check marked in place | recipes, web | accepted |
 | [0181](0181-one-box-to-bring-in-a-recipe.md) | One box for a link, text, a photo or a file, a list of what is not saved yet with what waits, choosing among several recipes in a side panel, and the browser bookmark in a panel | import, web | accepted |
@@ -225,4 +225,5 @@ A test fails when a file has no row or a row has no file.
 | [0218](0218-the-browser-remembers-the-recipe-lists-order.md) | The browser remembers the order last chosen for the recipe list; an order in the address wins, and a new search is by best match | recipes, web | accepted |
 | [0219](0219-a-member-chooses-the-start-page.md) | A member chooses Tonight, Recipes or Shopping as the page the app opens on; it is saved on the account, and Tonight moved to `/tonight` | accounts, web | accepted |
 | [0220](0220-a-public-link-for-one-recipe.md) | A public link for one recipe: `/r/<token>` opens the recipe page of a public cookbook with no cookbook | recipes, sharing, web | accepted |
-| [0221](0221-a-menu-on-each-pantry-item.md) | A ⋮ menu on each pantry item in place of stepping its state, with move and copy to another location through a dialog | pantry, web | accepted |
+| [0221](0221-handler-classes-by-job.md) | A slice has a handler class for each of its jobs, and no code calls a handler class by name | layout | accepted |
+| [0222](0222-a-menu-on-each-pantry-item.md) | A ⋮ menu on each pantry item in place of stepping its state, with move and copy to another location through a dialog | pantry, web | accepted |
