@@ -226,3 +226,4 @@ A test fails when a file has no row or a row has no file.
 | [0219](0219-a-member-chooses-the-start-page.md) | A member chooses Tonight, Recipes or Shopping as the page the app opens on; it is saved on the account, and Tonight moved to `/tonight` | accounts, web | accepted |
 | [0220](0220-a-public-link-for-one-recipe.md) | A public link for one recipe: `/r/<token>` opens the recipe page of a public cookbook with no cookbook | recipes, sharing, web | accepted |
 | [0221](0221-handler-classes-by-job.md) | A slice has a handler class for each of its jobs, and no code calls a handler class by name | layout | accepted |
+| [0658](0658-one-file-per-roadmap-item.md) | One file per roadmap item, one fact per line; the index has a state a test derives from the lists | docs, build | accepted |

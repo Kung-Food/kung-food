@@ -15,6 +15,7 @@ Date: 2026-12-17. Status: accepted. Built by issue 399.
    4. `problems`: `doc/problems.md`, which the web host tests compare with `Problems.cs`.
    (Added later: see [ADR 0117](0117-configuration-reference-generated-from-settings-classes.md) for a fifth, `config`.)
    (Added later: see [ADR 0204](0204-mobile-checks-apart-from-the-rest.md) for a sixth, `mobile`, since removed: see [ADR 0214](0214-the-mobile-app-has-its-own-repository.md).)
+   (Added later: see [ADR 0658](0658-one-file-per-roadmap-item.md) for another, `plans`, which runs the Architecture tests on a change in `doc/plans/`.)
 2. **Every other job needs `changes`** and runs when `code` is true, or for these three when one more output is true: Build on `build`, Architecture tests on `decisions`, Web host tests on `problems`.
 3. **A change to `build/build.cs` runs only the Build job.** Every job compiles the build script, so a broken script fails whatever runs; an edit to one tier's target is not run until a pull request touches that tier, or `main`.
 4. **A push to `main` runs every job**, so what scoping skipped on a pull request is caught at the merge. (Added later: see [ADR 0197](0197-landing-page-is-plain-html.md) for the landing page.)
