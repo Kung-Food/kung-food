@@ -20,7 +20,7 @@ const props = defineProps<{
 const content = computed(() => ({
   onOpenAutoFocus: (event: Event) => {
     const target = props.focusOnOpen?.(event.target as HTMLElement)
-    if (!target) return
+    if (!target || target.matches(':disabled')) return
     event.preventDefault()
     target.focus()
   },

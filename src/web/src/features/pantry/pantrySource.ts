@@ -75,7 +75,7 @@ export async function removeLocation(locationId: string): Promise<PantryDetail> 
 
 export async function stockFood(locationId: string, item: { foodId?: string; name?: string }, state: StockState = 'Have'): Promise<PantryDetail> {
   const householdId = await resolveHouseholdId()
-  return (await stockPantryFood({ path: { householdId, locationId }, body: { ...item, state } })).data
+  return (await stockPantryFood({ ...limitRequestTime(), path: { householdId, locationId }, body: { ...item, state } })).data
 }
 
 export async function stockFoods(entries: PantryPlacement[]): Promise<PantryDetail> {

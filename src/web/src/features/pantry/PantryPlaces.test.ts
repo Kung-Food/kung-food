@@ -236,6 +236,9 @@ describe('the dialog for where an item goes', () => {
     await vi.waitFor(() => expect(countSent(app, 'PUT', '/location')).toBe(1))
     await chooseFromMenu(menuOf(app, sid(2)), 'Move to…')
     await vi.waitFor(() => expect(readPlaces()).toEqual(['Freezer', 'Shelf']))
+    // Its buttons are all off, so focus is on the dialog itself and not on the page behind it.
+    await vi.waitFor(() => expect(document.activeElement?.contains(document.querySelector('[data-pantry-place-dialog]'))).toBe(true))
+    expect(document.activeElement).not.toBe(document.body)
 
     accept()
 
@@ -270,6 +273,37 @@ describe('moving an item', () => {
     clickInToast('Undo')
     await vi.waitFor(() => expect(held(lid(1))).toEqual([peas()]))
     expect(held(lid(2))).toEqual([])
+  })
+
+  it('undoes to where the item was when its turn came, after an Undo still on its way', async () => {
+    fake.pantry.locations.push({ id: lid(3), name: 'Shelf', stock: [] })
+    let answer!: () => void
+    const gate = new Promise<void>((resolve) => (answer = resolve))
+    const asked: string[] = []
+    const app = await openReady({
+      [`PUT ${pantryPath}/stock/${sid(1)}/location`]: async (request) => {
+        const { locationId } = (await request.json()) as { locationId: string }
+        asked.push(locationId)
+        if (asked.length === 2) await gate
+        const stock = stockOf(sid(1))
+        fake.pantry.locations.forEach((l) => (l.stock = l.stock.filter((s) => s.id !== sid(1))))
+        location(locationId).stock.push(stock)
+        return bump()
+      },
+    })
+    await openPlaces(app, 'Move to…')
+    place(lid(2)).click()
+    await expectToast('Moved Peas to Cupboard.')
+    clickInToast('Undo')
+    await vi.waitFor(() => expect(asked).toHaveLength(2))
+    await openPlaces(app, 'Move to…')
+    place(lid(3)).click()
+
+    answer()
+    await vi.waitFor(() => expect(readToasts()).toContain('Moved Peas to Shelf.'))
+    clickInToast('Undo')
+
+    await vi.waitFor(() => expect(asked).toEqual([lid(2), lid(1), lid(3), lid(1)]))
   })
 
   it('draws the row it moved to the end of a long list, to give it focus', async () => {

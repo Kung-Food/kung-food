@@ -212,9 +212,11 @@ async function placeItem(mode: 'move' | 'copy', stockId: string, toId: string) {
   if (!from || !to || working.value) return
   working.value = true
   try {
-    const { failure, copyId } = await sendInOrder(stock.id, async () =>
-      mode === 'move' ? { failure: await tryMove(stock.id, to.id), copyId: undefined } : tryCopy(stock.id, to.id),
-    )
+    let fromId = from.id
+    const { failure, copyId } = await sendInOrder(stock.id, async () => {
+      fromId = findLocationOf(stock.id)?.id ?? fromId
+      return mode === 'move' ? { failure: await tryMove(stock.id, to.id), copyId: undefined } : tryCopy(stock.id, to.id)
+    })
     if (failure) {
       toast.fail(failure)
       return
@@ -222,7 +224,7 @@ async function placeItem(mode: 'move' | 'copy', stockId: string, toId: string) {
     // Closed before the buttons come on again; the panel may have moved another item.
     if (placing.value?.stockId === stock.id) placeOpen.value = false
     const words = `${mode === 'move' ? 'Moved' : 'Copied'} ${stock.name} to ${to.name}.`
-    if (mode === 'move') toast.offerUndo(words, () => sendInOrder(stock.id, () => tryMove(stock.id, from.id)))
+    if (mode === 'move') toast.offerUndo(words, () => sendInOrder(stock.id, () => tryMove(stock.id, fromId)))
     else if (copyId) toast.offerUndo(words, () => sendInOrder(copyId, () => revert(copyId, undefined)))
     else toast.say(words)
   } finally {
