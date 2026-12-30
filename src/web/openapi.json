@@ -13154,6 +13154,121 @@
         }
       }
     },
+    "/api/households/{householdId}/recipes/tag-suggestions": {
+      "post": {
+        "tags": [
+          "Recipes"
+        ],
+        "summary": "Asks a model to suggest tags for a recipe.",
+        "description": "It costs money and saves nothing but the household\u0027s recorded model usage. The model is given the texts sent, which need not be saved, cut to bounds,\nand the household\u0027s 200 most used tags. Code guards the answer: the household\u0027s tags first, in its spelling, then new ones; 1 to 5, never one the\nrecipe has and never past its 20 tags. A recipe with 20 tags is answered empty and no model is asked.",
+        "operationId": "SuggestRecipeTags",
+        "parameters": [
+          {
+            "name": "householdId",
+            "in": "path",
+            "description": "The household\u0027s id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The title, ingredient lines, steps and tags of the recipe as it stands.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeTagSuggestionRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeTagSuggestionRequest"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeTagSuggestionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The suggested tags, each with whether it is new to the household.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeTagSuggestionsDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The title is blank (\u0060recipe-invalid\u0060), or the request header is missing.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nobody is signed in.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such household, or the signed-in account is not a member of it.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The household has spent its model budget for the month (\u0060model-budget-spent\u0060), or every household together has reached the server\u0027s model ceiling (\u0060model-ceiling-reached\u0060); the model was not asked.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The model did not answer in the form asked for, or no tag it answered could be used (\u0060model-answer-not-usable\u0060).",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No model is available (\u0060model-unavailable\u0060), or the household\u0027s own AI key cannot be used (\u0060household-model-key-not-usable\u0060).",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/households/{householdId}/recipes/tags/rename": {
       "post": {
         "tags": [
@@ -25521,6 +25636,65 @@
         },
         "description": "A tag in use in a household."
       },
+      "RecipeTagSuggestionRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The recipe\u0027s name; blank is refused."
+          },
+          "ingredients": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The text of each ingredient line, in order. Omitted means none."
+          },
+          "steps": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The text of each step, in order. Omitted means none."
+          },
+          "tags": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The tags the recipe has. Omitted means none."
+          }
+        },
+        "description": "A recipe as it stands, saved or not, to suggest tags for."
+      },
+      "RecipeTagSuggestionsDetail": {
+        "required": [
+          "tags"
+        ],
+        "type": "object",
+        "properties": {
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuggestedRecipeTagItem"
+            },
+            "description": "The household\u0027s tags first, then new ones, each best first; empty when the recipe can have no more tags."
+          }
+        },
+        "description": "What a model suggests as tags for a recipe. Nothing is saved."
+      },
       "RecipeUpdate": {
         "required": [
           "version",
@@ -26672,6 +26846,24 @@
           }
         },
         "description": "A tag suggested for some recipes of a cookbook."
+      },
+      "SuggestedRecipeTagItem": {
+        "required": [
+          "label",
+          "isNew"
+        ],
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "The tag, in the household\u0027s spelling when it has it."
+          },
+          "isNew": {
+            "type": "boolean",
+            "description": "True when no recipe of the household has the tag."
+          }
+        },
+        "description": "A tag suggested for a recipe."
       },
       "SuggestedTagRecipe": {
         "required": [

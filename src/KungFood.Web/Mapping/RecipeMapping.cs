@@ -307,4 +307,20 @@ internal static class RecipeMapping
             line.Ref,
             line.SubRecipeId
         );
+
+    public static SuggestRecipeTags ToQuery(
+        this RecipeTagSuggestionRequest request,
+        Domain.Households.Caller caller
+    ) =>
+        new(
+            caller,
+            request.Title ?? "",
+            request.Ingredients ?? [],
+            request.Steps ?? [],
+            request.Tags ?? []
+        );
+
+    public static RecipeTagSuggestionsDetail ToDetail(
+        this IReadOnlyList<Domain.Recipes.SuggestedRecipeTag> tags
+    ) => new([.. tags.Select(t => new SuggestedRecipeTagItem(t.Label, t.IsNew))]);
 }

@@ -55,7 +55,7 @@ The words this project uses, each with one meaning. Plans and code use these nam
 | Recipe | Title, description, yield, times, photo, source, ingredient groups, step groups, tags and notes, with the original text kept beside the structure. |
 | Recipe search | The box above the recipe list ([ADR 0037](decisions/0037-recipe-search.md)). |
 | Tag | A short label on a recipe, part of the recipe and kept in its versions ([ADR 0038](decisions/0038-recipe-tags.md)). |
-| Suggested tag | A tag an import offers from the page's own keywords, category and cuisine. |
+| Suggested tag | A tag an import offers from the page's own keywords, category and cuisine, or one a model offers for a cookbook's recipes ([ADR 0105](decisions/0105-suggested-tags.md)) or for the recipe in the editor ([ADR 0670](decisions/0670-suggested-tags-for-a-recipe.md)). |
 | Search match | Where a search matched a recipe when not in the title ([ADR 0037](decisions/0037-recipe-search.md)). Type: `RecipeMatch`. |
 | Yield | What a recipe makes: an amount and unit words such as "servings" ([ADR 0035](decisions/0035-yield-times-and-notes.md)). |
 | Servings scaling | Choosing how many a recipe should make; the factor is the wanted amount over the yield's ([ADR 0035](decisions/0035-yield-times-and-notes.md)). |

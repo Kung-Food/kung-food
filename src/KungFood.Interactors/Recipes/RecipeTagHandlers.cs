@@ -1,15 +1,18 @@
 using FluentResults;
 using KungFood.Application.Cookbooks;
+using KungFood.Application.Models;
 using KungFood.Application.Recipes;
 using KungFood.Domain.Cookbooks;
 using KungFood.Domain.Households;
+using KungFood.Domain.Models;
 using KungFood.Domain.Recipes;
+using KungFood.Interactors.Models;
 using KungFood.Repositories;
 using Wolverine.Attributes;
 
 namespace KungFood.Interactors.Recipes;
 
-/// <summary>Lists tags and changes the tags of recipes.</summary>
+/// <summary>Lists tags, suggests them for a recipe and changes the tags of recipes.</summary>
 [WolverineHandler]
 public static class RecipeTagHandlers
 {
@@ -18,6 +21,40 @@ public static class RecipeTagHandlers
         IRecipeRepository recipes,
         CancellationToken cancellationToken
     ) => await recipes.ListTagsAsync(query.Caller.HouseholdId, cancellationToken);
+
+    public static async Task<Result<IReadOnlyList<SuggestedRecipeTag>>> Handle(
+        SuggestRecipeTags query,
+        IRecipeRepository recipes,
+        ModelCaller models,
+        CancellationToken cancellationToken
+    )
+    {
+        if (RecipeRules.CleanTitle(query.Title).Length == 0)
+            return Result.Fail<IReadOnlyList<SuggestedRecipeTag>>(
+                new RecipeInvalid("title", "is missing")
+            );
+        var current = RecipeTags.CleanAll(query.Tags);
+        if (current.Count >= RecipeTags.Max)
+            return Result.Ok<IReadOnlyList<SuggestedRecipeTag>>([]);
+
+        var household = await recipes.ListTagsAsync(query.Caller.HouseholdId, cancellationToken);
+        var asked = await models.AskAsync<RecipeTagSuggestionAnswer>(
+            query.Caller,
+            ModelCapability.SuggestRecipeTags,
+            RecipeTagSuggestionPrompt.Instructions,
+            RecipeTagSuggestionPrompt.BuildInput(query, household),
+            cancellationToken
+        );
+        if (asked.IsFailed)
+            return asked.ToResult<IReadOnlyList<SuggestedRecipeTag>>();
+
+        var suggested = RecipeTagSuggestions.GuardAnswer(household, current, asked.Value.Value);
+        return suggested.Count == 0
+            ? Result.Fail<IReadOnlyList<SuggestedRecipeTag>>(
+                new ModelAnswerNotUsable("no suggested tag can be used")
+            )
+            : Result.Ok(suggested);
+    }
 
     public static async Task<Result<RecipeTagCount>> Handle(
         RenameTag command,

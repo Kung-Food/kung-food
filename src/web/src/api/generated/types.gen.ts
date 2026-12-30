@@ -4760,6 +4760,38 @@ export type RecipeTagItem = {
 };
 
 /**
+ * A recipe as it stands, saved or not, to suggest tags for.
+ */
+export type RecipeTagSuggestionRequest = {
+  /**
+   * The recipe's name; blank is refused.
+   */
+  title?: null | string;
+  /**
+   * The text of each ingredient line, in order. Omitted means none.
+   */
+  ingredients?: null | Array<string>;
+  /**
+   * The text of each step, in order. Omitted means none.
+   */
+  steps?: null | Array<string>;
+  /**
+   * The tags the recipe has. Omitted means none.
+   */
+  tags?: null | Array<string>;
+};
+
+/**
+ * What a model suggests as tags for a recipe. Nothing is saved.
+ */
+export type RecipeTagSuggestionsDetail = {
+  /**
+   * The household's tags first, then new ones, each best first; empty when the recipe can have no more tags.
+   */
+  tags: Array<SuggestedRecipeTagItem>;
+};
+
+/**
  * What a recipe becomes: its title, groups, lines and steps in full, in the order given. Whatever is left out is removed, the yield, times and notes included.
  */
 export type RecipeUpdate = {
@@ -5383,6 +5415,20 @@ export type SuggestedCookbookTag = {
    * The recipes it is suggested for, in the cookbook's order. None has it already.
    */
   recipes: Array<SuggestedTagRecipe>;
+};
+
+/**
+ * A tag suggested for a recipe.
+ */
+export type SuggestedRecipeTagItem = {
+  /**
+   * The tag, in the household's spelling when it has it.
+   */
+  label: string;
+  /**
+   * True when no recipe of the household has the tag.
+   */
+  isNew: boolean;
 };
 
 /**
@@ -13368,6 +13414,61 @@ export type ListRecipeTagsResponses = {
 
 export type ListRecipeTagsResponse =
   ListRecipeTagsResponses[keyof ListRecipeTagsResponses];
+
+export type SuggestRecipeTagsData = {
+  /**
+   * The title, ingredient lines, steps and tags of the recipe as it stands.
+   */
+  body: RecipeTagSuggestionRequest;
+  path: {
+    /**
+     * The household's id.
+     */
+    householdId: string;
+  };
+  query?: never;
+  url: "/api/households/{householdId}/recipes/tag-suggestions";
+};
+
+export type SuggestRecipeTagsErrors = {
+  /**
+   * The title is blank (`recipe-invalid`), or the request header is missing.
+   */
+  400: ProblemDetails;
+  /**
+   * Nobody is signed in.
+   */
+  401: ProblemDetails;
+  /**
+   * There is no such household, or the signed-in account is not a member of it.
+   */
+  404: ProblemDetails;
+  /**
+   * The household has spent its model budget for the month (`model-budget-spent`), or every household together has reached the server's model ceiling (`model-ceiling-reached`); the model was not asked.
+   */
+  429: ProblemDetails;
+  /**
+   * The model did not answer in the form asked for, or no tag it answered could be used (`model-answer-not-usable`).
+   */
+  502: ProblemDetails;
+  /**
+   * No model is available (`model-unavailable`), or the household's own AI key cannot be used (`household-model-key-not-usable`).
+   */
+  503: ProblemDetails;
+};
+
+export type SuggestRecipeTagsError =
+  SuggestRecipeTagsErrors[keyof SuggestRecipeTagsErrors];
+
+export type SuggestRecipeTagsResponses = {
+  /**
+   * The suggested tags, each with whether it is new to the household.
+   */
+  200: RecipeTagSuggestionsDetail;
+};
+
+export type SuggestRecipeTagsResponse =
+  SuggestRecipeTagsResponses[keyof SuggestRecipeTagsResponses];
 
 export type RenameRecipeTagData = {
   /**

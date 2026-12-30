@@ -74,6 +74,14 @@ internal static class ModelRouting
             "claude-haiku-5-5",
             new ModelPrice(0.10m, 0.50m)
         ),
+        [(ModelCapability.SuggestRecipeTags, ModelProvider.Bedrock)] = (
+            "global.anthropic.claude-haiku-5-5",
+            new ModelPrice(0.10m, 0.50m)
+        ),
+        [(ModelCapability.SuggestRecipeTags, ModelProvider.Anthropic)] = (
+            "claude-haiku-5-5",
+            new ModelPrice(0.10m, 0.50m)
+        ),
         [(ModelCapability.SuggestSubstitutes, ModelProvider.Bedrock)] = (
             "global.anthropic.claude-haiku-5-5",
             new ModelPrice(0.10m, 0.50m)

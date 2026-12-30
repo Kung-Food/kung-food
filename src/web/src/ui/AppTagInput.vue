@@ -43,7 +43,7 @@ watch(
   () => props.suggestions,
   () => {
     active.value = -1
-    dismissed.value = false
+    dismissed.value = document.activeElement !== field.value?.inputRef
   },
 )
 
@@ -134,6 +134,7 @@ async function remove(label: string) {
         @focus="dismissed = false"
         @blur="dismissed = true"
       />
+      <slot name="after" />
     </div>
     <ul
       v-if="open"

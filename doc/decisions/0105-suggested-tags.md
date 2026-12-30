@@ -45,7 +45,7 @@ None. A trial needs the owner's yes. The instructions, the guards and the limits
 
 ## Not built
 
-Removing or renaming tags, tags from ingredients, notes or photos, diet and allergy tags, tags for recipes outside a cookbook, a suggestion for an editor of a shared cookbook, asking again with a wish in words, suggesting without being asked, moving a recipe between suggested tags before accepting, embeddings, an MCP tool, undo in one step, offline, and a trial on a real model.
+Removing or renaming tags, tags from ingredients, notes or photos, diet and allergy tags, tags for recipes outside a cookbook, a suggestion for an editor of a shared cookbook, asking again with a wish in words, suggesting without being asked, moving a recipe between suggested tags before accepting, embeddings, an MCP tool, undo in one step, offline, and a trial on a real model. Added later: tags for one recipe, from its ingredients and steps too: see [0670](0670-suggested-tags-for-a-recipe.md).
 
 ## Not chosen
 

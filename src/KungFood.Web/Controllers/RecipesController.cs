@@ -93,6 +93,48 @@ public sealed class RecipesController(IMessageBus bus) : ControllerBase
         );
     }
 
+    /// <summary>Asks a model to suggest tags for a recipe.</summary>
+    /// <remarks>
+    /// It costs money and saves nothing but the household's recorded model usage. The model is given the texts sent, which need not be saved, cut to bounds,
+    /// and the household's 200 most used tags. Code guards the answer: the household's tags first, in its spelling, then new ones; 1 to 5, never one the
+    /// recipe has and never past its 20 tags. A recipe with 20 tags is answered empty and no model is asked.
+    /// </remarks>
+    /// <param name="householdId">The household's id.</param>
+    /// <param name="request">The title, ingredient lines, steps and tags of the recipe as it stands.</param>
+    /// <response code="200">The suggested tags, each with whether it is new to the household.</response>
+    /// <response code="400">The title is blank (`recipe-invalid`), or the request header is missing.</response>
+    /// <response code="401">Nobody is signed in.</response>
+    /// <response code="404">There is no such household, or the signed-in account is not a member of it.</response>
+    /// <response code="429">The household has spent its model budget for the month (`model-budget-spent`), or every household together has reached the server's model ceiling (`model-ceiling-reached`); the model was not asked.</response>
+    /// <response code="502">The model did not answer in the form asked for, or no tag it answered could be used (`model-answer-not-usable`).</response>
+    /// <response code="503">No model is available (`model-unavailable`), or the household's own AI key cannot be used (`household-model-key-not-usable`).</response>
+    [HttpPost("tag-suggestions", Name = "SuggestRecipeTags")]
+    [ProducesResponseType<RecipeTagSuggestionsDetail>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(
+        StatusCodes.Status429TooManyRequests,
+        Problems.ContentType
+    )]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status502BadGateway, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(
+        StatusCodes.Status503ServiceUnavailable,
+        Problems.ContentType
+    )]
+    public async Task<ActionResult<RecipeTagSuggestionsDetail>> SuggestTags(
+        Guid householdId,
+        RecipeTagSuggestionRequest request,
+        CancellationToken cancellationToken
+    )
+    {
+        var suggested = await bus.InvokeAsync<Result<IReadOnlyList<SuggestedRecipeTag>>>(
+            request.ToQuery(HttpContext.GetCaller()),
+            cancellationToken
+        );
+        return suggested.IsSuccess ? Ok(suggested.Value.ToDetail()) : ToRefusal(suggested);
+    }
+
     /// <summary>Renames a tag on every recipe of the household that has it, or merges it into another tag.</summary>
     /// <remarks>
     /// Each recipe that has the tag gets the new name in the same place and is saved as a new version, so its history shows the old tag removed and the new one added.
@@ -438,7 +480,9 @@ public sealed class RecipesController(IMessageBus bus) : ControllerBase
                     )
                 );
             default:
-                return StatusCode(StatusCodes.Status500InternalServerError);
+                return ModelRefusals.ToProblem(result.Errors[0]) is { Status: { } status } model
+                    ? StatusCode(status, model)
+                    : StatusCode(StatusCodes.Status500InternalServerError);
         }
     }
 }
