@@ -10,6 +10,7 @@ Phase 3, item 1. [Epic 23](https://github.com/Kung-Food/kung-food/issues/23). Lo
 - A `/pantry` page with adding by food name, removing and live updates for the household, online only ([ADR 0079](../../decisions/0079-pantry-by-hand.md)).
 - A ⋮ menu on each pantry item with have, low and out, sent at once with Undo; the row shows a tag only for low and out ([ADR 0654](../../decisions/0654-a-menu-on-each-pantry-item.md), issue 654).
 - "Move to…" and "Copy to…" in an item's menu ask for the location; a copy keeps the state, the exact amount and the use-by date ([ADR 0654](../../decisions/0654-a-menu-on-each-pantry-item.md)).
+- "Add to shopping list" in an item's menu, which says "On your shopping list" when it is there (issue 672).
 - The add box with location chips, results that float over the pantry or fill a phone's screen, Restock for a food that is low or out, Enter and Undo for each add ([ADR 0165](../../decisions/0165-pantry-add-box.md), issue 530).
 - From the shopping list: its checked catalogue foods are put in the pantry from a sheet next to "Clear checked", online only ([ADR 0081](../../decisions/0081-checked-items-to-the-pantry.md), issue 330).
 - In the "put in the pantry" sheet each checked food of the list is ticked with a location: the one that already stocks it, else the last chosen, else the first ([ADR 0081](../../decisions/0081-checked-items-to-the-pantry.md)).

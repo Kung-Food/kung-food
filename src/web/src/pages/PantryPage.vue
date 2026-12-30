@@ -6,7 +6,6 @@ import { useLiveStore } from '@/features/live/useLiveStore'
 import { checkModelAvailable } from '@/features/models/modelUsageSource'
 import PantryAddBox from '@/features/pantry/PantryAddBox.vue'
 import PantryAddLocationForm from '@/features/pantry/PantryAddLocationForm.vue'
-import { isSameStock } from '@/features/pantry/pantryFoods'
 import PantryItemPanel from '@/features/pantry/PantryItemPanel.vue'
 import PantryLocationSection from '@/features/pantry/PantryLocationSection.vue'
 import PantryLocationsDialog from '@/features/pantry/PantryLocationsDialog.vue'
@@ -20,6 +19,7 @@ import { listTiles } from '@/features/pantry/pantryTiles'
 import PantryUseFirst from '@/features/pantry/PantryUseFirst.vue'
 import { usePantry } from '@/features/pantry/usePantry'
 import { useStateChanges } from '@/features/pantry/useStateChanges'
+import { makeListedCheck } from '@/features/shopping/lowFoods'
 import { useShoppingList } from '@/features/shopping/useShoppingList'
 import { useToday } from '@/features/tonight/useToday'
 import AppAlert from '@/ui/AppAlert.vue'
@@ -91,11 +91,7 @@ watch(openStock, (stock) => {
   else panelOpen.value = false
 })
 const panelDue = computed(() => tiles.value.find((tile) => tile.id === panelStock.value?.id))
-const onList = computed(() => {
-  const stock = panelStock.value
-  if (!stock) return false
-  return (shoppingList.value?.aisles ?? []).some((group) => group.items.some((item) => isSameStock(stock, { foodId: item.foodId, name: item.text })))
-})
+const isOnList = computed(() => makeListedCheck((shoppingList.value?.aisles ?? []).flatMap((group) => group.items)))
 
 const placing = ref<{ stockId: string; mode: 'move' | 'copy' } | null>(null)
 const placeOpen = ref(false)
@@ -345,8 +341,11 @@ watch(online, (now) => {
               :drawn-first="drawnFirst[at]!"
               :offline="!online"
               :movable="locations.length > 1"
+              :is-on-list="isOnList"
+              :shoppable="!locked && shoppingList !== null"
               @open="openPanel"
               @choose="choose"
+              @add-to-shopping="(name) => addToShopping([name])"
               @move="(id) => openPlace(id, 'move')"
               @copy="(id) => openPlace(id, 'copy')"
             />
@@ -362,7 +361,7 @@ watch(online, (now) => {
           :state="readState(panelStock)"
           :locations="locations"
           :due="panelDue"
-          :on-list="onList"
+          :on-list="isOnList(panelStock)"
           :offline="!online"
           :busy="working"
           :save-use-by="saveUseBy"

@@ -13,8 +13,11 @@ const props = defineProps<{
   offline: boolean
   /** There is another location to move or copy to. */
   movable: boolean
+  onList: boolean
+  /** The item can be put on the shopping list now. */
+  shoppable: boolean
 }>()
-const emit = defineEmits<{ open: []; choose: [state: StockState]; move: []; copy: [] }>()
+const emit = defineEmits<{ open: []; choose: [state: StockState]; addToShopping: []; move: []; copy: [] }>()
 
 const states: StockState[] = ['Have', 'Low', 'Out']
 const tones: Partial<Record<StockState, string>> = {
@@ -29,6 +32,13 @@ const items = computed(() => {
     data: { 'data-pantry-choose-state': state },
     onSelect: () => emit('choose', state),
   }))
+  entries.push({
+    label: props.onList ? 'On your shopping list' : 'Add to shopping list',
+    startsGroup: true,
+    disabled: props.onList || !props.shoppable,
+    data: { 'data-pantry-menu-shopping': '' },
+    onSelect: () => emit('addToShopping'),
+  })
   if (props.movable) {
     entries.push(
       { label: 'Move to…', startsGroup: true, data: { 'data-pantry-move': '' }, onSelect: () => emit('move') },

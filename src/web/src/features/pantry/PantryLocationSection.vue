@@ -9,12 +9,15 @@ defineProps<{
   selectedId: string | null
   offline: boolean
   movable: boolean
+  isOnList: (stock: PantryStockDetail) => boolean
+  /** An item can be put on the shopping list now. */
+  shoppable: boolean
   /** The item last acted on, whose row is always drawn. */
   keep: string | null
   /** How many of the page's first rows are this location's. */
   drawnFirst: number
 }>()
-const emit = defineEmits<{ open: [stockId: string]; choose: [stockId: string, state: StockState]; move: [stockId: string]; copy: [stockId: string] }>()
+const emit = defineEmits<{ open: [stockId: string]; choose: [stockId: string, state: StockState]; addToShopping: [name: string]; move: [stockId: string]; copy: [stockId: string] }>()
 </script>
 
 <template>
@@ -31,8 +34,11 @@ const emit = defineEmits<{ open: [stockId: string]; choose: [stockId: string, st
           :selected="selectedId === stock.id"
           :offline="offline"
           :movable="movable"
+          :on-list="isOnList(stock)"
+          :shoppable="shoppable"
           @open="emit('open', stock.id)"
           @choose="emit('choose', stock.id, $event)"
+          @add-to-shopping="emit('addToShopping', stock.name)"
           @move="emit('move', stock.id)"
           @copy="emit('copy', stock.id)"
         />
