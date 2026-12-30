@@ -13,24 +13,36 @@ export function findPantryState(pantry: PantryDetail | null, food: Food): StockS
   return pickBestState((pantry?.locations ?? []).flatMap((location) => location.stock.filter((stock) => isSameStock(stock, food)).map((stock) => stock.state)))
 }
 
+const toPantryFood = ({ foodId, name }: Food): PantryFood => ({ ...(foodId ? { id: foodId } : {}), name })
+
+/** Makes the check of whether a food is on the list, ticked or not: by its food id, or by the words it shows or was added with. */
+export function makeListedCheck(items: readonly ShoppingItemDetail[]): (food: Food) => boolean {
+  const keys = new Set(
+    items.flatMap((item) => [
+      ...(item.foodId ? [item.foodId] : []),
+      ...[item.text, ...item.contributions.map((contribution) => contribution.lineText)].map((words) => getFoodKey({ name: words })),
+    ]),
+  )
+  return (food) => keys.has(getFoodKey(toPantryFood(food))) || keys.has(getFoodKey({ name: food.name }))
+}
+
 export interface LowFood extends PantryFood {
   state: 'Low' | 'Out'
 }
 
 /** The foods that are low or out and not on the list: those out first, then by name. */
 export function listLowFoods(pantry: PantryDetail | null, items: readonly ShoppingItemDetail[]): LowFood[] {
-  const toFood = ({ foodId, name }: Food): PantryFood => ({ ...(foodId ? { id: foodId } : {}), name })
-  const listed = new Set(items.map((item) => getFoodKey(toFood({ foodId: item.foodId, name: item.text }))))
+  const isListed = makeListedCheck(items)
   const held = new Map<string, { food: PantryFood; states: StockState[] }>()
   for (const stock of (pantry?.locations ?? []).flatMap((location) => location.stock)) {
-    const food = toFood(stock)
+    const food = toPantryFood(stock)
     const key = getFoodKey(food)
     held.set(key, { food, states: [...(held.get(key)?.states ?? []), stock.state] })
   }
   const foods: LowFood[] = []
-  for (const [key, { food, states }] of held) {
+  for (const { food, states } of held.values()) {
     const state = pickBestState(states)
-    if ((state === 'Low' || state === 'Out') && !listed.has(key)) foods.push({ ...food, state })
+    if ((state === 'Low' || state === 'Out') && !isListed({ foodId: food.id, name: food.name })) foods.push({ ...food, state })
   }
   return foods.sort((a, b) => Number(b.state === 'Out') - Number(a.state === 'Out') || a.name.localeCompare(b.name))
 }

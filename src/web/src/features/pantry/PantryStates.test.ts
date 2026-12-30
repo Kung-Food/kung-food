@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useLiveStore } from '@/features/live/useLiveStore'
 import { makeProblemResponse } from '@/test/authFakes'
-import { chooseFromMenu, findEntryNamed, openMenu, readMenuEntries } from '@/test/menus'
+import { chooseFromMenu, closeMenu, findEntryNamed, openMenu, readMenuEntries } from '@/test/menus'
 import {
   choice,
   clickInToast,
@@ -9,6 +9,7 @@ import {
   fake,
   holdFirstStateChange,
   leavePantry,
+  listPath,
   makeCupboard,
   makeFreezer,
   makePeas,
@@ -16,6 +17,7 @@ import {
   openItem,
   openReady,
   pantryPath,
+  putOnList,
   resetPantry,
   row,
   sid,
@@ -67,7 +69,7 @@ describe('a row', () => {
 })
 
 describe('the menu of a row', () => {
-  it('has the three states with the current one ticked, then move and copy', async () => {
+  it('has the three states with the current one ticked, then shopping, then move and copy', async () => {
     fake.pantry.locations[0]!.stock = [makePeas('Low')]
     const app = await openReady()
 
@@ -77,27 +79,28 @@ describe('the menu of a row', () => {
       ['Have', 'false'],
       ['Low', 'true'],
       ['Out', 'false'],
+      ['Add to shopping list', null],
       ['Move to…', null],
       ['Copy to…', null],
     ])
   })
 
-  it('has a line above "Move to…"', async () => {
+  it.each(['Add to shopping list', 'Move to…'])('has a line above "%s"', async (name) => {
     const app = await openReady()
 
     await openMenu(menuButton(app, 'peas'))
 
     const inOrder = [...document.body.querySelectorAll('[role="menu"] :is([role="separator"], [role^="menuitem"])')]
-    expect(inOrder[inOrder.indexOf(findEntryNamed('Move to…')!) - 1]!.getAttribute('role')).toBe('separator')
+    expect(inOrder[inOrder.indexOf(findEntryNamed(name)!) - 1]!.getAttribute('role')).toBe('separator')
   })
 
-  it('has the three states only when there is one location', async () => {
+  it('has no move or copy when there is one location', async () => {
     fake.pantry = { locations: [makeFreezer([makePeas()])], version: 3 }
     const app = await openReady()
 
     const entries = await readMenuEntries(menuButton(app, 'peas'))
 
-    expect(entries.map((entry) => readText(entry))).toEqual(['Have', 'Low', 'Out'])
+    expect(entries.map((entry) => readText(entry))).toEqual(['Have', 'Low', 'Out', 'Add to shopping list'])
   })
 
   it('sends nothing when the ticked state is chosen', async () => {
@@ -108,6 +111,71 @@ describe('the menu of a row', () => {
 
     expect(countChanges(app)).toBe(0)
     expect(readToasts()).toEqual([])
+  })
+})
+
+describe('adding to the shopping list from the menu', () => {
+  const findShoppingEntry = () => document.body.querySelector<HTMLElement>('[role="menu"] [data-pantry-menu-shopping]')
+  const isOff = (entry: HTMLElement | null) => entry?.getAttribute('aria-disabled') === 'true'
+
+  /** Chooses it once the list has been read, before which it is off. */
+  async function addPeas(app: App) {
+    await openMenu(menuButton(app, 'peas'))
+    await vi.waitFor(() => expect(isOff(findShoppingEntry())).toBe(false))
+    await closeMenu()
+    await choose(app, 'Add to shopping list')
+  }
+
+  it('adds the item once, says so, and then says it is on the list', async () => {
+    const app = await openReady()
+
+    await addPeas(app)
+
+    await expectToast('Added peas to the shopping list.')
+    expect(fake.sent.added).toEqual(['Peas'])
+    await openMenu(menuButton(app, 'peas'))
+    expect(readText(findShoppingEntry())).toBe('On your shopping list')
+    expect(isOff(findShoppingEntry())).toBe(true)
+  })
+
+  it('is off when the list could not be read', async () => {
+    const app = await openReady({ [`GET ${listPath}`]: failure })
+
+    await openMenu(menuButton(app, 'peas'))
+
+    expect(readText(findShoppingEntry())).toBe('Add to shopping list')
+    expect(isOff(findShoppingEntry())).toBe(true)
+  })
+
+  it('says it is on the list when the answer was lost and the add waits to be sent', async () => {
+    const app = await openReady({ [`POST ${listPath}/items`]: failure })
+
+    await addPeas(app)
+
+    await expectToast('Added peas to the shopping list.')
+    await openMenu(menuButton(app, 'peas'))
+    expect(readText(findShoppingEntry())).toBe('On your shopping list')
+  })
+
+  it('is off for another item while an add is on its way', async () => {
+    fake.pantry.locations[0]!.stock.push({ id: sid(2), foodId: 'flour', name: 'Flour', state: 'Have' })
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => (release = resolve))
+    const app = await openReady({
+      [`POST ${listPath}/items`]: async () => {
+        await gate
+        putOnList({ text: 'Peas', foodId: 'peas' })
+        return Response.json({ ...fake.list, version: 2 })
+      },
+    })
+    await addPeas(app)
+    await vi.waitFor(() => expect(countSent(app, 'POST', listPath)).toBe(1))
+
+    await openMenu(menuButton(app, 'flour'))
+    expect(isOff(findShoppingEntry())).toBe(true)
+
+    release()
+    await vi.waitFor(() => expect(isOff(findShoppingEntry())).toBe(false))
   })
 })
 

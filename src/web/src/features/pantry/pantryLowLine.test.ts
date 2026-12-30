@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import type { PantryDetail, PantryStockDetail, ShoppingItemDetail, ShoppingListDetail, StockState } from '@/api'
+import type { PantryDetail, PantryStockDetail, ShoppingListDetail, StockState } from '@/api'
 import { describeLowLine } from './pantryLowLine'
 
 const stock = (name: string, state: StockState, id = name): PantryStockDetail => ({ id, foodId: name.toLowerCase(), name, state })
 const pantry = (...held: PantryStockDetail[]): PantryDetail => ({ version: 1, locations: [{ id: 'a', name: 'Fridge', stock: held }] })
 const list = (...names: string[]): ShoppingListDetail => ({
   version: 1,
-  aisles: [{ aisle: 'Other', items: names.map((name) => ({ id: name, foodId: name.toLowerCase(), text: name, checked: true }) as ShoppingItemDetail) }],
+  aisles: [{ aisle: 'Other', items: names.map((name) => ({ id: name, foodId: name.toLowerCase(), text: name, checked: true, amount: { parts: [], estimate: false }, contributions: [] })) }],
 })
 const four = pantry(stock('Eggs', 'Low'), stock('Flour', 'Low'), stock('Beans', 'Low'), stock('Masala', 'Out'), stock('Rice', 'Have'))
 const read = (held: PantryDetail, shopping: ShoppingListDetail | null) => {

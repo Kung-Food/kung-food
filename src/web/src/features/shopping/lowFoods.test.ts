@@ -11,7 +11,7 @@ const makePantry = (...places: [string, StockState][][]): PantryDetail => ({
   })),
 })
 const describeFoods = (pantry: PantryDetail, items: Partial<ShoppingItemDetail>[] = []) =>
-  listLowFoods(pantry, items as ShoppingItemDetail[]).map((food) => `${food.name}: ${food.state}`)
+  listLowFoods(pantry, items.map((item) => ({ contributions: [], ...item })) as unknown as ShoppingItemDetail[]).map((food) => `${food.name}: ${food.state}`)
 
 describe('the low and out foods offered for the list', () => {
   it('lists those out first, then by name, and nothing that is Have anywhere', () => {
@@ -36,5 +36,17 @@ describe('the low and out foods offered for the list', () => {
     pantry.locations[0]!.stock.push({ id: 'own', name: 'Dog food', state: 'Out' })
 
     expect(describeFoods(pantry, [{ text: 'whole milk', foodId: 'milk', checked: true }, { text: 'dog  food' }])).toEqual(['Eggs: Low'])
+  })
+
+  it('leaves out an own item the list reads as a food, by the words it was added with', () => {
+    const pantry = makePantry([['Eggs', 'Low']])
+    pantry.locations[0]!.stock.push({ id: 'own', name: 'Big peas', state: 'Out' })
+    const typed = { id: 'typed', lineText: 'Big peas', scale: { numerator: 1, denominator: 1 } }
+
+    expect(describeFoods(pantry, [{ text: 'Peas', foodId: 'peas', contributions: [typed] }])).toEqual(['Eggs: Low'])
+  })
+
+  it('leaves out a food whose add waits to be sent, so that it has no food id yet', () => {
+    expect(describeFoods(makePantry([['Milk', 'Low'], ['Eggs', 'Low']]), [{ text: 'Milk' }])).toEqual(['Eggs: Low'])
   })
 })
