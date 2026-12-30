@@ -16,7 +16,16 @@ Issue 670. A cookbook's recipes can be tagged by suggestion ([0105](0105-suggest
 
 ## Tried on a real model
 
-None. A trial needs the owner's yes.
+On 2026-12-29, with a throwaway program through the product's own gateway, on `global.anthropic.claude-haiku-5-5` on Bedrock: twelve invented recipes, one call each, with these instructions and guards, read by a model and not by a person. The calls took 0.7 to 1.4 seconds and cost $0.0016 in all.
+
+1. All twelve answers fitted the schema, with 2 to 5 tags each, and the guards dropped nothing.
+2. Tags the household had were used in its spelling, also with 192 of them, and "Desserts", "Christmas" and "Chocolate" were all a yule log got. A household with no tags got "Indian", "Chicken", "Main course" and "Curry" for a tikka masala.
+3. No diet or allergy tag was suggested, though three households had some: a vegan curry got none of "Vegan", "Vegetarian", "Gluten free" and "Nut free".
+4. A recipe with instructions written into an ingredient line and a step got ordinary tags.
+5. **Some of the household's tags fitted loosely:** "Grill" for pork cooked on low for 8 hours, "Slow cooker" for a minestrone, "Soup" for a beef stew. Some new ones add little: "Carrot" for a lentil soup.
+6. A Spanish recipe in a household with English tags got English new tags ("Eggs", "Spanish"), not Spanish ones as the instructions ask.
+
+The instructions were left as they are: the member picks each tag, so a loose one costs a glance. Invented recipes, one model, one run: a first look, not a measure.
 
 ## Costs accepted
 
