@@ -12,11 +12,11 @@ The rules are in the app's [doc/architecture.md](https://github.com/Kung-Food/mo
 
 1. **Layers, with imports checked by tests.** `kitchen`, `domain`, `platform`, `data`, `ui`, `features` and `app`, close to Flutter's own guide: screens over repositories over the API and the database. Features do not import each other.
 2. **One path for data.** A screen follows the phone's database. Sync alone writes the server's answers there.
-3. **The copy holds only what the server said**, and waiting changes are applied when it is read. The web app writes a change into its copy and applies it again after each read ([0050](0050-offline-shopping-list.md), decisions 2 and 5). The rules for sending are the same.
-4. **One queue for every kind of change**, not one for each feature.
-5. **A repository keeps the household and database it was made with**, so an answer that comes after a switch of kitchen is saved where it belongs.
+3. **The copy holds only what the server said**, and waiting changes are applied when it is read. The web app writes a change into its copy and applies it again after each read ([0050](0050-offline-shopping-list.md), decisions 2 and 5).
+4. **One queue for every kind of change**, not one for each feature, with a line for each thing of a household, so that an import the server keeps failing on does not hold up the shopping list. It sends as 0050 does, except that a 401, 408 or 429 keeps the change too: the app's access token lasts an hour, so a 401 is ordinary, and by 0050's rule it would empty the queue.
+5. **A repository keeps the household and database it was made with**, and an action takes its repositories before it waits for anything, so what comes after a switch of kitchen is saved where it belongs.
 6. **Only the app renews the sign-in.** The server takes a used refresh token again for 30 seconds and then ends the sign-in, so an extension that renews by itself could sign the phone out. Extensions read the access token only.
-7. **The database is private to the app.** iOS ends an app that is suspended while it holds a lock on a database in shared storage. Extensions leave files for the app instead.
+7. **The database is private to the app.** iOS ends an app that is suspended while it holds a lock on a database in shared storage. Extensions write files, which the app moves into its queue.
 8. **Riverpod**, which the owner knows and chose, with one way to use it: generated providers, nothing legacy or experimental, no scoping, and no automatic retries, which would compete with the queue.
 9. **Drift** for the database: typed SQL, streams that follow a change, transactions, and a database in memory for tests.
 10. **A test for each rule that a test can hold**, in the app's own test run. An `// ignore` does not silence it, and it needs no lint package for our folders.
@@ -27,7 +27,7 @@ The rules are in the app's [doc/architecture.md](https://github.com/Kung-Food/mo
 2. A list of packages and folders to edit when either grows.
 3. Something shared when the access token has ended waits until the app is opened.
 4. `riverpod_lint` runs in the analyzer. Its own version is pinned, but the packages it brings are not in `pubspec.lock`, so a check can fail with no change of ours.
-5. Several rules are held only by review: which kitchen an answer is saved in, who renews the sign-in, whole numbers that may overflow. The slices that build those parts add their tests.
+5. Several rules are held only by review: which kitchen an answer is saved in, who renews the sign-in, whole numbers that may overflow, a tap that does not wait for what it starts. The slices that build those parts add their tests.
 
 ## Not chosen
 
