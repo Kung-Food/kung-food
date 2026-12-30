@@ -1,6 +1,6 @@
 # 0202: A Flutter app for iPhone and Android beside the web app
 
-Date: 2026-12-26. Area: mobile. Status: accepted. Added later: see [ADR 0214](0214-the-mobile-app-has-its-own-repository.md); the app is in its own repository.
+Date: 2026-12-26. Area: mobile. Status: accepted. Added later: see [ADR 0214](0214-the-mobile-app-has-its-own-repository.md); the app is in its own repository. Added later: see [ADR 0668](0668-app-store-permission-for-shared-files.md); the files the app takes from here have the permission of point 6 too.
 
 ## Context
 
