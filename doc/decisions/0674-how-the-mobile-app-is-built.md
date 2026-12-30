@@ -15,7 +15,7 @@ The rules are in the app's [doc/architecture.md](https://github.com/Kung-Food/mo
 3. **The copy holds only what the server said**, and waiting changes are applied when it is read. The web app writes a change into its copy and applies it again after each read ([0050](0050-offline-shopping-list.md), decisions 2 and 5).
 4. **One queue in each database for every kind of change**, not one for each feature, with a line for each thing of a household, so that an import the server keeps failing on does not hold up the shopping list.
 5. **A change is dropped only for a refusal the app has on a list.** 0050 drops it for any answer that is not a 5xx. The app's access token lasts an hour, so a 401 is ordinary, and a suspended household or a full quota passes: each would empty a queue that may hold days of changes. An answer not on the list keeps the change, and the person may delete it.
-6. **A repository keeps the household and database it was made with**, and an action takes its repositories before it waits for anything, so what comes after a switch of kitchen is saved where it belongs.
+6. **The kitchen is an argument, never something looked up.** A provider takes it, and a repository keeps the household and database it was made with. So what comes after a switch of kitchen is saved where it belongs, and no screen shows one kitchen's items as another's.
 7. **Only the app renews the sign-in.** The server takes a used refresh token again for 30 seconds and then ends the sign-in, so an extension that renews by itself could sign the phone out. Extensions read the access token only.
 8. **The database is private to the app.** iOS ends an app that is suspended while it holds a lock on a database in shared storage. Extensions write files, which the app moves into its queue.
 9. **Riverpod**, which the owner knows and chose, with one way to use it: generated providers, nothing legacy or experimental, no scoping, and no automatic retries, which would compete with the queue.
@@ -38,3 +38,4 @@ The rules are in the app's [doc/architecture.md](https://github.com/Kung-Food/mo
 3. **Riverpod's own offline storage.** It is experimental, and it keeps a provider's state, not a queue or a copy that can be searched.
 4. **Read from the API, and from the database when that fails**, as the web app does. Every recipe has to be on the phone, not only those opened before, so the database is filled by sync anyway.
 5. **An import lint from a package.** An `// ignore` silences it.
+6. **Providers that watch which kitchen is open.** Tried: Riverpod keeps the last value while the new one loads, so a tap just after a switch sent one kitchen's item to the other.
