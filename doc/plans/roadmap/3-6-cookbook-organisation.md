@@ -41,9 +41,9 @@ Phase 3, item 6. [Epic 28](https://github.com/Kung-Food/kung-food/issues/28). AI
 - Duplicates: comparing across cookbooks, or comparing photos.
 - Duplicates: an editor of a shared cookbook finding them.
 - Tags: removing or renaming tags by suggestion.
-- Tags: from ingredients, notes or photos.
+- Tags: a cookbook's suggestion from ingredients, or any suggestion from notes or photos (one recipe's, from its ingredients and steps, is in [item 1.6](1-6-cookbooks-tags-search.md)).
 - Tags: diet and allergy tags.
-- Tags: for recipes outside a cookbook.
+- Tags: for many recipes at once outside a cookbook.
 - Suggesting recipes for another cookbook.
 - Moving a recipe between suggested sections or suggested tags before accepting.
 - Asking again with a wish in words.

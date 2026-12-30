@@ -643,6 +643,9 @@ import type {
   SuggestRecipeSubstitutesData,
   SuggestRecipeSubstitutesErrors,
   SuggestRecipeSubstitutesResponses,
+  SuggestRecipeTagsData,
+  SuggestRecipeTagsErrors,
+  SuggestRecipeTagsResponses,
   SuspendHouseholdData,
   SuspendHouseholdErrors,
   SuspendHouseholdResponses,
@@ -4273,6 +4276,33 @@ export const listRecipeTags = <ThrowOnError extends boolean = true>(
     ListRecipeTagsErrors,
     ThrowOnError
   >({ url: "/api/households/{householdId}/recipes/tags", ...options });
+
+/**
+ * Asks a model to suggest tags for a recipe.
+ *
+ * It costs money and saves nothing but the household's recorded model usage. The model is given the texts sent, which need not be saved, cut to bounds,
+ * and the household's 200 most used tags. Code guards the answer: the household's tags first, in its spelling, then new ones; 1 to 5, never one the
+ * recipe has and never past its 20 tags. A recipe with 20 tags is answered empty and no model is asked.
+ */
+export const suggestRecipeTags = <ThrowOnError extends boolean = true>(
+  options: Options<SuggestRecipeTagsData, ThrowOnError>,
+): RequestResult<
+  SuggestRecipeTagsResponses,
+  SuggestRecipeTagsErrors,
+  ThrowOnError
+> =>
+  (options.client ?? client).post<
+    SuggestRecipeTagsResponses,
+    SuggestRecipeTagsErrors,
+    ThrowOnError
+  >({
+    url: "/api/households/{householdId}/recipes/tag-suggestions",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
 
 /**
  * Renames a tag on every recipe of the household that has it, or merges it into another tag.

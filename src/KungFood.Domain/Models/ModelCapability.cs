@@ -29,4 +29,7 @@ public enum ModelCapability
 
     /// <summary>Checks that a household's saved key gets an answer, when an owner asks to test it. Only ever asked with that key.</summary>
     TestHouseholdKey,
+
+    /// <summary>Suggests tags for one recipe from the texts in the editor, for the member to pick from.</summary>
+    SuggestRecipeTags,
 }

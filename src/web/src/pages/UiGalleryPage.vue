@@ -26,6 +26,7 @@ import AppSidePanel from '@/ui/AppSidePanel.vue'
 import RecipeCover from '@/features/recipe/cover/RecipeCover.vue'
 import AppStateButton from '@/ui/AppStateButton.vue'
 import AppStepper from '@/ui/AppStepper.vue'
+import AppSuggestionChip from '@/ui/AppSuggestionChip.vue'
 import AppTabs from '@/ui/AppTabs.vue'
 import AppTagInput from '@/ui/AppTagInput.vue'
 import AppTextarea from '@/ui/AppTextarea.vue'
@@ -280,6 +281,8 @@ const longRows = Array.from({ length: 1000 }, (_, at) => ({ id: String(at), name
         <AppChip label="Unknown" />
         <AppChip label="Sesame" tone="bad" remove-label="Remove Sesame" />
         <AppChip label="Cilantro" tone="caution" remove-label="Remove Cilantro" />
+        <AppSuggestionChip label="Soup" name="Add tag Soup" />
+        <AppSuggestionChip label="Lentils" is-new name="Add new tag Lentils" />
       </div>
       <div class="flex items-center gap-2">
         <AppAvatar name="Sam Rivera" small :tone="0" />

@@ -1,5 +1,5 @@
 import { computed, reactive, ref } from 'vue'
-import type { IngredientLineDetail, NewIngredientLine, NewRecipe, RecipeDetail, StepLinkRequest, IngredientLineUpdate, RecipeUpdate } from '@/api'
+import type { IngredientLineDetail, NewIngredientLine, NewRecipe, RecipeDetail, RecipeTagSuggestionRequest, StepLinkRequest, IngredientLineUpdate, RecipeUpdate } from '@/api'
 import { parseIngredientLine } from '@/kitchen'
 import { relink, replaceMention, type LinkSpan } from './linkSpans'
 import type { AppIconName } from '@/ui/icons'
@@ -659,6 +659,16 @@ export function createRecipeEditor(source?: RecipeDetail | ImportedDraft, photo?
     })
   }
 
+  /** The texts a save would send now, for a model to suggest tags from. */
+  function toTagSuggestionRequest(): RecipeTagSuggestionRequest {
+    return {
+      title: draft.title.trim(),
+      ingredients: draft.ingredientGroups.flatMap(listFilledLines).map((line) => line.text),
+      steps: buildStepGroupsBody().flatMap(({ steps }) => steps.map((step) => step.text)),
+      tags: [...draft.tags],
+    }
+  }
+
   function toNewRecipe(): NewRecipe {
     const linked = collectLinkedKeys()
     const keepPhoto = imported?.keepPhoto?.(photo?.isRemoved?.() ?? false)
@@ -802,6 +812,7 @@ export function createRecipeEditor(source?: RecipeDetail | ImportedDraft, photo?
     check,
     toNewRecipe,
     toUpdatedRecipe,
+    toTagSuggestionRequest,
     markSaved,
     reset,
   }

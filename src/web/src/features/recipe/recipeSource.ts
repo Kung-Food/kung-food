@@ -11,10 +11,12 @@ import {
   recordRecipeView as putRecipeView,
   renameRecipeTag,
   restoreRecipeVersion,
+  suggestRecipeTags,
   updateRecipe,
   type NewRecipe,
   type RecipeDetail,
   type RecipeListItem,
+  type RecipeTagSuggestionRequest,
   type RecipeUpdate,
 } from '@/api'
 import { useHouseholdStore } from '@/features/household/useHouseholdStore'
@@ -49,6 +51,12 @@ export async function loadRecipeTags(): Promise<TagCount[] | null> {
     const list = householdId ? await readOffline<RecipeListItem[]>(`recipes:${householdId}`) : undefined
     return list ? countTags(list) : null
   }
+}
+
+/** Asks a model, at the household's cost, for tags that fit these texts. The server keeps nothing. */
+export async function loadTagSuggestions(body: RecipeTagSuggestionRequest) {
+  const householdId = await useHouseholdStore().resolve()
+  return (await suggestRecipeTags({ path: { householdId }, body })).data
 }
 
 export interface Searched {

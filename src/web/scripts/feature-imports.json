@@ -73,6 +73,7 @@
   "recipe -> export",
   "recipe -> household",
   "recipe -> import",
+  "recipe -> models",
   "recipe -> offline",
   "recipe -> pantry",
   "recipe -> photo-edit",

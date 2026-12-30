@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using FluentResults;
 using KungFood.Application.Cookbooks;
+using KungFood.Application.Models;
 using KungFood.Application.Recipes;
 using KungFood.Domain.Foods;
 using KungFood.Domain.Recipes;
@@ -165,6 +166,44 @@ public class RecipesOverTheApi
         await Assert
             .That(await response.Content.ReadAsStringAsync())
             .IsEqualTo("""[{"label":"Vegetarian","count":2},{"label":"weeknight","count":1}]""");
+    }
+
+    [Test]
+    public async Task Suggesting_tags_sends_the_editors_texts_and_is_a_200_of_each_label_with_whether_it_is_new()
+    {
+        using var site = EdgeOnlySite.CreateWithMember(Sam, Household);
+        site.Bus.WhenInvokedMessageOf<SuggestRecipeTags>(q =>
+                q.Caller.HouseholdId == Household
+                && q.Title == "Lentil soup"
+                && q.Ingredients.SequenceEqual(new[] { "200 g lentils" })
+                && q.Steps.SequenceEqual(new[] { "Simmer." })
+                && q.Tags.SequenceEqual(new[] { "Quick" })
+            )
+            .RespondWith(
+                Result.Ok<IReadOnlyList<SuggestedRecipeTag>>([
+                    new SuggestedRecipeTag("Soup", false),
+                    new SuggestedRecipeTag("Lentils", true),
+                ])
+            );
+
+        var response = await site.CreateClient(Sam)
+            .PostAsJsonAsync(
+                $"{Root}/tag-suggestions",
+                new
+                {
+                    title = "Lentil soup",
+                    ingredients = new[] { "200 g lentils" },
+                    steps = new[] { "Simmer." },
+                    tags = new[] { "Quick" },
+                }
+            );
+
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert
+            .That(await response.Content.ReadAsStringAsync())
+            .IsEqualTo(
+                """{"tags":[{"label":"Soup","isNew":false},{"label":"Lentils","isNew":true}]}"""
+            );
     }
 
     [Test]
@@ -865,6 +904,10 @@ public class RecipesOverTheApi
     [Arguments("RenameRecipeTag", "tag-name-invalid", 400, null, "has-comma")]
     [Arguments("RenameRecipeTag", "no-such-tag", 404, null, null)]
     [Arguments("RenameRecipeTag", "recipe-changed", 409, null, null)]
+    [Arguments("SuggestRecipeTags", "recipe-invalid", 400, "title", null)]
+    [Arguments("SuggestRecipeTags", "model-budget-spent", 429, null, null)]
+    [Arguments("SuggestRecipeTags", "model-answer-not-usable", 502, null, null)]
+    [Arguments("SuggestRecipeTags", "model-unavailable", 503, null, null)]
     [Arguments("GetRecipe", "no-such-recipe", 404, null, null)]
     [Arguments("CreateRecipe", "recipe-invalid", 400, "title", null)]
     [Arguments("CreateRecipe", "recipe-tag-invalid", 400, "tags[1]", "too-long")]
@@ -960,6 +1003,7 @@ public class RecipesOverTheApi
             "RestoreRecipeVersion",
             "DeleteRecipe",
             "RecordRecipeView",
+            "SuggestRecipeTags",
         ];
 
     private static HttpRequestMessage BuildRequest(string endpoint)
@@ -969,6 +1013,11 @@ public class RecipesOverTheApi
         {
             "ListRecipes" => (HttpMethod.Get, Root, null),
             "ListRecipeTags" => (HttpMethod.Get, $"{Root}/tags", null),
+            "SuggestRecipeTags" => (
+                HttpMethod.Post,
+                $"{Root}/tag-suggestions",
+                new { title = "x" }
+            ),
             "RenameRecipeTag" => (
                 HttpMethod.Post,
                 $"{Root}/tags/rename",
@@ -1010,6 +1059,10 @@ public class RecipesOverTheApi
             case "RenameRecipeTag":
                 site.Bus.WhenInvokedMessageOf<RenameTag>()
                     .RespondWith(Result.Fail<RecipeTagCount>(refusal));
+                break;
+            case "SuggestRecipeTags":
+                site.Bus.WhenInvokedMessageOf<SuggestRecipeTags>()
+                    .RespondWith(Result.Fail<IReadOnlyList<SuggestedRecipeTag>>(refusal));
                 break;
             case "GetRecipe":
                 site.Bus.WhenInvokedMessageOf<GetRecipe>()
@@ -1061,6 +1114,9 @@ public class RecipesOverTheApi
                 reason == "blank" ? TagProblem.Blank : TagProblem.HasComma
             ),
             "recipe-invalid" => new RecipeInvalid(field!, "is not valid"),
+            "model-budget-spent" => new ModelBudgetSpent(1.5m, 1m),
+            "model-answer-not-usable" => new ModelAnswerNotUsable("not json"),
+            "model-unavailable" => new ModelUnavailable("no model"),
             "recipe-tag-invalid" => new RecipeTagInvalid(
                 field!,
                 reason switch

@@ -134,6 +134,7 @@ async function remove(label: string) {
         @focus="dismissed = false"
         @blur="dismissed = true"
       />
+      <slot name="after" />
     </div>
     <ul
       v-if="open"
