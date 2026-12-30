@@ -32,6 +32,7 @@ async function open(over: Partial<RecipeDetail> = {}, path = `/recipes/${soupId}
     'GET /api/auth/me': () => Response.json(cook),
     'GET /api/households': () => Response.json([household]),
     [`GET ${base}/model-usage`]: () => Response.json(model),
+    [`GET ${recipes}/tags`]: () => Response.json([{ label: 'Weeknight', count: 2 }]),
     [`GET ${recipes}/${soupId}`]: () => Response.json(stored),
     [`PUT ${recipes}/${soupId}`]: () => Response.json({ ...stored, version: 2 }),
     [`POST ${recipes}/tag-suggestions`]: () => suggested(),
@@ -245,6 +246,18 @@ describe('suggesting tags in the recipe editor', () => {
     findSuggestions(app)[0]!.dispatchEvent(press)
 
     expect(press.defaultPrevented).toBe(true)
+  })
+
+  it('keeps the list of the typed tag closed once the member is on the suggestions', async () => {
+    const app = await open()
+    await ask(app)
+    await typeInto(app.root.querySelector<HTMLInputElement>('[data-tags-editor] input')!, 'week')
+    expect(app.root.querySelector('[data-tag-suggestions]')).not.toBeNull()
+
+    findSuggestions(app)[0]!.focus()
+    await press(app, 'Add tag Soup')
+
+    expect(app.root.querySelector('[data-tag-suggestions]')).toBeNull()
   })
 
   it('leaves the tags as they are when the recipe is saved without tapping one', async () => {

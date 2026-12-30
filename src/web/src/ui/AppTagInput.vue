@@ -43,7 +43,7 @@ watch(
   () => props.suggestions,
   () => {
     active.value = -1
-    dismissed.value = false
+    dismissed.value = document.activeElement !== field.value?.inputRef
   },
 )
 
