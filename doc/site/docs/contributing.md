@@ -60,3 +60,5 @@ CI runs only the jobs affected by the changed files. Docs changes from a branch 
 Kung Food is licensed under the [GNU Affero General Public License v3.0](https://github.com/Kung-Food/kung-food/blob/main/LICENSE). If you run a modified version as a network service, the license requires you to offer its source to that service's users.
 
 The mobile app has its own repository, [Kung-Food/mobile](https://github.com/Kung-Food/mobile), with an additional permission for app stores. A contribution there comes with that permission.
+
+The few files the app takes from this repository, such as the Kitchen engine, have the same permission: [the list](https://github.com/Kung-Food/kung-food/blob/main/LICENSE-APP-STORES.md). A contribution to one of them comes with it too.
