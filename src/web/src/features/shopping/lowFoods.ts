@@ -15,12 +15,12 @@ export function findPantryState(pantry: PantryDetail | null, food: Food): StockS
 
 const toPantryFood = ({ foodId, name }: Food): PantryFood => ({ ...(foodId ? { id: foodId } : {}), name })
 
-/** Makes the check of whether a food is on the list, ticked or not: by its food id, or by the words it shows or was added with. */
+/** Makes the check of whether a food is on the list, ticked or not: by its food id, or by the words it shows or was typed with. */
 export function makeListedCheck(items: readonly ShoppingItemDetail[]): (food: Food) => boolean {
   const keys = new Set(
     items.flatMap((item) => [
       ...(item.foodId ? [item.foodId] : []),
-      ...[item.text, ...item.contributions.map((contribution) => contribution.lineText)].map((words) => getFoodKey({ name: words })),
+      ...[item.text, ...item.contributions.filter((contribution) => !contribution.recipeId).map((contribution) => contribution.lineText)].map((words) => getFoodKey({ name: words })),
     ]),
   )
   return (food) => keys.has(getFoodKey(toPantryFood(food))) || keys.has(getFoodKey({ name: food.name }))

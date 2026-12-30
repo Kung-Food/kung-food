@@ -46,6 +46,12 @@ describe('the low and out foods offered for the list', () => {
     expect(describeFoods(pantry, [{ text: 'Peas', foodId: 'peas', contributions: [typed] }])).toEqual(['Eggs: Low'])
   })
 
+  it('keeps a food whose name is only the words of a recipe line for another food', () => {
+    const line = { id: 'line', lineText: 'Flour', scale: { numerator: 1, denominator: 1 }, recipeId: 'cake' }
+
+    expect(describeFoods(makePantry([['Flour', 'Low']]), [{ text: 'Almond flour', foodId: 'almond-flour', contributions: [line] }])).toEqual(['Flour: Low'])
+  })
+
   it('leaves out a food whose add waits to be sent, so that it has no food id yet', () => {
     expect(describeFoods(makePantry([['Milk', 'Low'], ['Eggs', 'Low']]), [{ text: 'Milk' }])).toEqual(['Eggs: Low'])
   })
