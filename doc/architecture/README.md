@@ -92,9 +92,11 @@ Access checks at the HTTP edge are ASP.NET Core policies, named by a constant an
 
 1. `SignedIn`: an account, no household.
 2. `HouseholdMember`: every action in a household route. Its handler asks the bus `ResolveCaller` and hands the `Caller` to the action, so no controller resolves one and the decision stays in an interactor.
-3. `McpAccess` and its permission policies: `/mcp` only, through the `AccessToken` bearer scheme. The session cookie never authenticates `/mcp`.
+3. `BrowserSession`: a signed-in browser. An action the mobile app's token must not take names it ([ADR 0678](../decisions/0678-the-api-accepts-the-mobile-apps-sign-in.md)).
+4. `InstanceAdmin`: every admin action. Its handler asks the bus `IsInstanceAdmin`, and anyone else, the mobile app included, gets 404.
+5. `McpAccess` and its permission policies: `/mcp` only, through the `AccessToken` bearer scheme. The session cookie never authenticates `/mcp`.
 
-The passkey ceremony is the one exception to rule 3: it stays in `AuthController` because Identity binds it to the request's cookies, over a store that sends everything through the bus ([ADR 0006](../decisions/0006-identity-stays-in-the-transport.md)). Any write route needs the `X-KF-Request` header.
+The passkey ceremony is the one exception to "every action names a policy": it stays in `AuthController` because Identity binds it to the request's cookies, over a store that sends everything through the bus ([ADR 0006](../decisions/0006-identity-stays-in-the-transport.md)). Any write route needs the `X-KF-Request` header.
 
 ## Message bus and background work
 

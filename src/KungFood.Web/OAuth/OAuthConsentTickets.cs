@@ -20,7 +20,7 @@ public sealed class OAuthConsentTickets(IDataProtectionProvider provider, TimePr
         Guid AccountId,
         string Binding,
         bool Allow,
-        Guid HouseholdId,
+        Guid? HouseholdId,
         int Permissions,
         string[] Scopes,
         DateTimeOffset Until
@@ -28,7 +28,7 @@ public sealed class OAuthConsentTickets(IDataProtectionProvider provider, TimePr
 
     public sealed record Answer(
         bool Allow,
-        Guid HouseholdId,
+        Guid? HouseholdId,
         int Permissions,
         IReadOnlyList<string> Scopes
     );
@@ -41,7 +41,8 @@ public sealed class OAuthConsentTickets(IDataProtectionProvider provider, TimePr
         string? redirectUri,
         string? codeChallenge,
         string? scope,
-        IEnumerable<string> resources
+        IEnumerable<string> resources,
+        string? phoneName
     ) =>
         Convert.ToHexString(
             SHA256.HashData(
@@ -55,7 +56,8 @@ public sealed class OAuthConsentTickets(IDataProtectionProvider provider, TimePr
                             ' ',
                             (scope ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Order()
                         ),
-                        string.Join(' ', resources.Order())
+                        string.Join(' ', resources.Order()),
+                        phoneName
                     )
                 )
             )

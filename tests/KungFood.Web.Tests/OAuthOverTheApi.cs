@@ -73,6 +73,7 @@ public class OAuthOverTheApi
         await Assert.That(body.GetProperty("clientName").GetString()).IsEqualTo("Claude");
         await Assert.That(body.GetProperty("redirectHost").GetString()).IsEqualTo("claude.ai");
         await Assert.That(body.GetProperty("onlyLoopbackRedirects").GetBoolean()).IsFalse();
+        await Assert.That(body.GetProperty("phoneName").ValueKind).IsEqualTo(JsonValueKind.Null);
         await Assert
             .That(body.GetProperty("requested").EnumerateArray().Select(e => e.GetString()!))
             .IsEquivalentTo(["ChangeWeekPlan", "ChangeCookLog"]);

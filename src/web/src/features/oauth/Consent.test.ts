@@ -155,3 +155,78 @@ describe('the consent page', () => {
     expect(app.router.currentRoute.value.query.redirect).toBe(`/consent?${query}`)
   })
 })
+
+describe('the consent page for the Kung Food app', () => {
+  const appQuery = 'response_type=code&client_id=kungfood-app&redirect_uri=dev.kungfood.app%3A%2Fsigned-in&scope=offline_access&state=s2&phone_name=Sam%27s%20phone'
+  const forApp = { clientHost: '', clientName: '', redirectHost: '', onlyLoopbackRedirects: false, requested: [], households: [], phoneName: '<b>Sam</b>' }
+
+  async function openForApp(extra: Record<string, (request: Request) => Response | Promise<Response>> = {}) {
+    const app = track(
+      await mountRoutedApp(`/consent?${appQuery}`, {
+        'GET /api/auth/me': () => Response.json(cook),
+        'GET /api/auth/providers': () => Response.json({ google: false }),
+        'GET /api/oauth/consent': () => Response.json(forApp),
+        'POST /api/oauth/consent': async (request) => {
+          answered.push(await request.json())
+          return new Response(null, { status: 204 })
+        },
+        ...extra,
+      }),
+    )
+    await vi.waitFor(() => expect(page(app).getAttribute('data-state')).toBe('ready'))
+    return app
+  }
+
+  beforeEach(() => {
+    answered = []
+    leave.mockReset()
+    stubViewport(390)
+  })
+  afterEach(() => {
+    mounted.splice(0).forEach((app) => (app.stop(), app.unmount()))
+    vi.unstubAllGlobals()
+  })
+
+  it('asks the server with the phone name the app sent, and names the phone as text and the account', async () => {
+    const app = await openForApp()
+
+    const asked = new URL(app.requests.find((request) => new URL(request.url).pathname === '/api/oauth/consent')!.url)
+    expect(asked.searchParams.get('phoneName')).toBe("Sam's phone")
+    expect(app.root.querySelector('h1')!.textContent!.trim()).toBe('Sign in to the Kung Food app')
+    expect(text(app, 'data-consent-phone')).toBe(`This signs in <b>Sam</b> as ${cook.email}.`)
+    expect(page(app).querySelector('b')).toBeNull()
+    expect(text(app, 'data-consent-caution')).toBe('Continue only if you opened this from the app.')
+    expect(app.root.querySelector('[data-consent-household]')).toBeNull()
+    expect(app.root.querySelector('[data-consent-permissions]')).toBeNull()
+  })
+
+  it('says behind the popover what the app may do and what stays on the web', async () => {
+    const app = await openForApp()
+
+    app.button('About signing in the app').click()
+
+    await vi.waitFor(() => expect(document.body.querySelector('[data-info-content]')).not.toBeNull())
+    expect([...document.body.querySelectorAll('[data-info-content] p')].map((line) => line.textContent!.trim())).toEqual([
+      'The app can use all your households until you sign it out on your account page or leave it unused for a year.',
+      'Ways to sign in, connected apps, AI keys, owners, admin and deleting the account or a household stay in the browser.',
+    ])
+  })
+
+  it('signs in with no household and no permissions', async () => {
+    const app = await openForApp()
+
+    app.button('Sign in').click()
+    await vi.waitFor(() => expect(leave).toHaveBeenCalledWith(appQuery))
+
+    expect(answered).toEqual([{ query: appQuery, allow: true }])
+  })
+
+  it('cancels', async () => {
+    const app = await openForApp()
+
+    app.button('Cancel').click()
+    await vi.waitFor(() => expect(leave).toHaveBeenCalledWith(appQuery))
+
+    expect(answered).toEqual([{ query: appQuery, allow: false }])
+  })
+})

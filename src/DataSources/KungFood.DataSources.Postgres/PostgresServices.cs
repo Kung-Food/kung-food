@@ -60,6 +60,7 @@ public static class PostgresServices
         builder.Services.AddScoped<IOAuthKeyStore, OAuthKeyStore>();
         builder.Services.AddScoped<IDataProtectionKeyStore, DataProtectionKeyStore>();
         builder.Services.AddScoped<IOAuthConnectionRepository, OAuthConnectionRepository>();
+        builder.Services.AddScoped<IPhoneSignInRepository, PhoneSignInRepository>();
         builder.Services.AddScoped<IAccountRepository, AccountRepository>();
         builder.Services.AddScoped<IPasswordResetRepository, PasswordResetRepository>();
         builder.Services.AddScoped<IInstanceAdminRepository, InstanceAdminRepository>();

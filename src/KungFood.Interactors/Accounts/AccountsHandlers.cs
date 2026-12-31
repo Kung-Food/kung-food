@@ -300,17 +300,11 @@ public static class AccountsHandlers
     ) =>
         Result.Ok(await accounts.FindPasswordAsync(query.AccountId, cancellationToken) is not null);
 
-    public static async Task<Result> Handle(
+    public static Task<Result> Handle(
         CheckSignIn query,
         IAccountRepository accounts,
         CancellationToken cancellationToken
-    ) =>
-        await accounts.GetStatusAsync(query.AccountId, cancellationToken) switch
-        {
-            AccountStatus.Enabled => Result.Ok(),
-            AccountStatus.Disabled => Result.Fail(new AccountDisabled()),
-            _ => Result.Fail(new NoSuchAccount()),
-        };
+    ) => SignInCheck.CheckAccountAsync(accounts, query.AccountId, cancellationToken);
 
     public static async Task<Result> Handle(
         SetStartPage command,

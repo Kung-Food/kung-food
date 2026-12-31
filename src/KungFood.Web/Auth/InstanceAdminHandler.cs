@@ -5,7 +5,7 @@ using Wolverine;
 
 namespace KungFood.Web.Auth;
 
-/// <summary>Asks the interactor whether the signed-in account is an instance admin.</summary>
+/// <summary>Asks the interactor whether the signed-in account is an instance admin. The mobile app is never treated as one.</summary>
 internal sealed class InstanceAdminHandler(IMessageBus bus)
     : AuthorizationHandler<InstanceAdminRequirement, HttpContext>
 {
@@ -16,7 +16,8 @@ internal sealed class InstanceAdminHandler(IMessageBus bus)
     )
     {
         if (
-            context.User.FindAccountId() is { } accountId
+            !context.User.IsSignedInByPhone()
+            && context.User.FindAccountId() is { } accountId
             && await bus.InvokeAsync<Result<bool>>(
                 new IsInstanceAdmin(accountId),
                 http.RequestAborted

@@ -89,6 +89,16 @@ public static class HouseholdScopeAllowList
                 "Ends the connections of one account, whatever household each was made in, and never another account's.",
             [typeof(EndEarlierOAuthConnections)] =
                 "Ends the account's earlier consents of one client in the household just allowed, asked by the authorization endpoint while it signs the member's answer in.",
+            [typeof(StartPhoneSignIn)] =
+                "Notes a phone's sign-in, which is for the account and every household it belongs to, so it is in none.",
+            [typeof(FinishPhoneSignIn)] =
+                "Finishes a phone's sign-in, which is for the account and every household it belongs to, so it is in none.",
+            [typeof(ContinuePhoneSignIn)] =
+                "A phone renews a sign-in of its account, which is in every household of it; only that account's own sign-in is changed.",
+            [typeof(ListPhones)] =
+                "A phone is signed in for an account and not a household; lists one account's own.",
+            [typeof(SignOutPhone)] =
+                "A phone is signed in for an account and not a household; ends one of that account's own and never another's.",
             [typeof(FindOAuthSigningKey)] = "The server's own key belongs to no household.",
             [typeof(KeepOAuthSigningKey)] = "The server's own key belongs to no household.",
             [typeof(ListDataProtectionKeys)] = "The host's own keys belong to no household.",
@@ -294,6 +304,11 @@ public static class HouseholdScopeAllowList
             typeof(IOAuthConnectionRepository),
             null,
             "Keeps the consents of an account; each names its household, and an account's connections are listed and ended across all of them."
+        ),
+        new(
+            typeof(IPhoneSignInRepository),
+            null,
+            "Keeps the mobile app's sign-ins, each for an account and every household it belongs to, so none names a household."
         ),
         new(
             typeof(IReadableTextExtractor),

@@ -60,3 +60,5 @@ Date: 2026-12-15. Status: accepted. The decisions above stand; these add to them
 Added later: see [ADR 0212](0212-mcp-changes-planned-meals.md): a fifth write scope, `plan:edit`.
 
 Added later: see [ADR 0215](0215-mcp-reads-and-changes-the-pantry.md): a sixth write scope, `pantry:write`.
+
+Added later: see [ADR 0678](0678-the-api-accepts-the-mobile-apps-sign-in.md): a client the server knows by itself, the mobile app, a second resource `/api`, and its own rule for renewal.

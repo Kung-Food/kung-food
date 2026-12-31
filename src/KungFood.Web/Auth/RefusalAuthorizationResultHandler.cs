@@ -1,9 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Policy;
+using Microsoft.AspNetCore.Mvc;
 
 namespace KungFood.Web.Auth;
 
-/// <summary>Answers a refused household membership as the API answers a household that does not exist, a refused instance admin as the API answers a path it does not have, and defers every other outcome.</summary>
+/// <summary>Answers a refused household membership as the API answers a household that does not exist, a refused instance admin as the API answers a path it does not have, the mobile app where a browser is needed with that problem, and defers every other outcome.</summary>
 internal sealed class RefusalAuthorizationResultHandler : IAuthorizationMiddlewareResultHandler
 {
     private readonly AuthorizationMiddlewareResultHandler fallback = new();
@@ -40,15 +41,35 @@ internal sealed class RefusalAuthorizationResultHandler : IAuthorizationMiddlewa
                 )
                 : Problems.NoSuchHousehold.CreateProblemDetails(Problems.NoSuchHouseholdDetail);
             problem.Instance = context.Request.Path;
-            context.Response.StatusCode = problem.Status!.Value;
-            await context.Response.WriteAsJsonAsync(
-                problem,
-                options: null,
-                contentType: Problems.ContentType
+            await WriteProblemAsync(context, problem);
+            return;
+        }
+
+        if (
+            authorizeResult.Forbidden
+            && authorizeResult.AuthorizationFailure?.FailureReasons.Any(reason =>
+                reason.Handler is BrowserSessionHandler
+            ) == true
+        )
+        {
+            var problem = Problems.BrowserSessionNeeded.CreateProblemDetails(
+                "Do this in a browser, on this server's web page."
             );
+            problem.Instance = context.Request.Path;
+            await WriteProblemAsync(context, problem);
             return;
         }
 
         await fallback.HandleAsync(next, context, policy, authorizeResult);
+    }
+
+    private static Task WriteProblemAsync(HttpContext context, ProblemDetails problem)
+    {
+        context.Response.StatusCode = problem.Status!.Value;
+        return context.Response.WriteAsJsonAsync(
+            problem,
+            options: null,
+            contentType: Problems.ContentType
+        );
     }
 }

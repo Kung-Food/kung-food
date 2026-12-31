@@ -124,9 +124,10 @@ public sealed class HouseholdsController(IMessageBus bus) : ControllerBase
     /// <param name="accountId">The member's account id.</param>
     /// <response code="200">The household with its members' roles as changed.</response>
     /// <response code="401">Nobody is signed in.</response>
-    /// <response code="403">The signed-in account is a member but not an owner.</response>
+    /// <response code="403">The signed-in account is a member but not an owner. Or: the request is the mobile app's (`browser-session-needed`).</response>
     /// <response code="404">There is no such household, the signed-in account is not a member of it, or the account to make an owner is not.</response>
     [HttpPut("{householdId:guid}/owners/{accountId:guid}", Name = "MakeOwner")]
+    [Authorize(Policy = BrowserSessionPolicy.Name)]
     [Authorize(Policy = HouseholdMemberPolicy.Name)]
     [ProducesResponseType<HouseholdDetail>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
@@ -150,10 +151,11 @@ public sealed class HouseholdsController(IMessageBus bus) : ControllerBase
     /// <param name="householdId">The household's id.</param>
     /// <response code="200">The household with its members' roles as changed.</response>
     /// <response code="401">Nobody is signed in.</response>
-    /// <response code="403">The signed-in account is a member but not an owner.</response>
+    /// <response code="403">The signed-in account is a member but not an owner. Or: the request is the mobile app's (`browser-session-needed`).</response>
     /// <response code="404">There is no such household, or the signed-in account is not a member of it.</response>
     /// <response code="409">The signed-in account is the last owner.</response>
     [HttpDelete("{householdId:guid}/owners/me", Name = "StepDown")]
+    [Authorize(Policy = BrowserSessionPolicy.Name)]
     [Authorize(Policy = HouseholdMemberPolicy.Name)]
     [ProducesResponseType<HouseholdDetail>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
@@ -223,9 +225,10 @@ public sealed class HouseholdsController(IMessageBus bus) : ControllerBase
     /// <param name="householdId">The household's id.</param>
     /// <response code="200">The household's name and what it holds.</response>
     /// <response code="401">Nobody is signed in.</response>
-    /// <response code="403">The signed-in account is a member but not an owner.</response>
+    /// <response code="403">The signed-in account is a member but not an owner. Or: the request is the mobile app's (`browser-session-needed`).</response>
     /// <response code="404">There is no such household, or the signed-in account is not a member of it.</response>
     [HttpGet("{householdId:guid}/deletion", Name = "GetHouseholdDeletionPreview")]
+    [Authorize(Policy = BrowserSessionPolicy.Name)]
     [Authorize(Policy = HouseholdMemberPolicy.Name)]
     [ProducesResponseType<Contracts.HouseholdDeletionPreview>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
@@ -249,9 +252,10 @@ public sealed class HouseholdsController(IMessageBus bus) : ControllerBase
     /// <response code="202">The household is being deleted.</response>
     /// <response code="400">The name is not the household's name.</response>
     /// <response code="401">Nobody is signed in.</response>
-    /// <response code="403">The session's sign-in is older than 5 minutes or of unknown time (sign in again and repeat), or the signed-in account is a member but not an owner.</response>
+    /// <response code="403">The session's sign-in is older than 5 minutes or of unknown time (sign in again and repeat), or the signed-in account is a member but not an owner. Or: the request is the mobile app's (`browser-session-needed`).</response>
     /// <response code="404">There is no such household, or the signed-in account is not a member of it.</response>
     [HttpPost("{householdId:guid}/deletion", Name = "DeleteOwnHousehold")]
+    [Authorize(Policy = BrowserSessionPolicy.Name)]
     [Authorize(Policy = HouseholdMemberPolicy.Name)]
     [ProducesResponseType(StatusCodes.Status202Accepted)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, Problems.ContentType)]

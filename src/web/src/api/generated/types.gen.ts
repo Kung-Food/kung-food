@@ -3281,6 +3281,10 @@ export type OAuthConsentDetail = {
    * The households the member belongs to.
    */
   households: Array<OAuthHouseholdOption>;
+  /**
+   * Set when our own mobile app asks: what the phone is called. The hosts and names are then empty, and nothing is chosen. Null for any other client.
+   */
+  phoneName: null | string;
 };
 
 /**
@@ -3720,6 +3724,28 @@ export type PasswordResetRequest = {
    * The account's email, in any case.
    */
   email: null | string;
+};
+
+/**
+ * A phone the member is signed in on with the mobile app.
+ */
+export type PhoneDetail = {
+  /**
+   * The sign-in's id, used to sign the phone out.
+   */
+  id: string;
+  /**
+   * What the phone called itself when it signed in.
+   */
+  name: string;
+  /**
+   * When it signed in.
+   */
+  signedInAt: string;
+  /**
+   * When the app last renewed its sign-in, which it does at least hourly while used.
+   */
+  lastUsedAt: string;
 };
 
 /**
@@ -5756,6 +5782,10 @@ export type ListAccessTokensErrors = {
    */
   401: ProblemDetails;
   /**
+   * The request is the mobile app's (`browser-session-needed`).
+   */
+  403: ProblemDetails;
+  /**
    * There is no such household.
    */
   404: ProblemDetails;
@@ -5798,6 +5828,10 @@ export type MakeAccessTokenErrors = {
    * Nobody is signed in.
    */
   401: ProblemDetails;
+  /**
+   * The request is the mobile app's (`browser-session-needed`).
+   */
+  403: ProblemDetails;
   /**
    * There is no such household.
    */
@@ -5846,6 +5880,10 @@ export type RevokeAccessTokenErrors = {
    * Nobody is signed in.
    */
   401: ProblemDetails;
+  /**
+   * The request is the mobile app's (`browser-session-needed`).
+   */
+  403: ProblemDetails;
   /**
    * There is no such household, or the member has no such token (`no-such-access-token`). Another member's token reads the same.
    */
@@ -7159,6 +7197,10 @@ export type RemovePasswordErrors = {
    */
   401: ProblemDetails;
   /**
+   * The request is the mobile app's (`browser-session-needed`).
+   */
+  403: ProblemDetails;
+  /**
    * The account has no password.
    */
   404: ProblemDetails;
@@ -7201,7 +7243,7 @@ export type SetPasswordErrors = {
    */
   401: ProblemDetails;
   /**
-   * The current password is wrong. It counts toward the lock.
+   * The current password is wrong. It counts toward the lock. Or: the request is the mobile app's (`browser-session-needed`).
    */
   403: ProblemDetails;
   /**
@@ -7238,6 +7280,10 @@ export type SignOutErrors = {
    * Nobody is signed in.
    */
   401: ProblemDetails;
+  /**
+   * The request is the mobile app's (`browser-session-needed`).
+   */
+  403: ProblemDetails;
 };
 
 export type SignOutError = SignOutErrors[keyof SignOutErrors];
@@ -7263,6 +7309,10 @@ export type GetOwnAccountDeletionPreviewErrors = {
    * Nobody is signed in, or the account no longer exists.
    */
   401: ProblemDetails;
+  /**
+   * The request is the mobile app's (`browser-session-needed`).
+   */
+  403: ProblemDetails;
 };
 
 export type GetOwnAccountDeletionPreviewError =
@@ -7298,7 +7348,7 @@ export type DeleteOwnAccountErrors = {
    */
   401: ProblemDetails;
   /**
-   * The session's sign-in is older than 5 minutes or of unknown time: sign in again and repeat.
+   * The session's sign-in is older than 5 minutes or of unknown time: sign in again and repeat. Or: the request is the mobile app's (`browser-session-needed`).
    */
   403: ProblemDetails;
   /**
@@ -7456,6 +7506,10 @@ export type GetSignInMethodsErrors = {
    * Nobody is signed in, or the account no longer exists.
    */
   401: ProblemDetails;
+  /**
+   * The request is the mobile app's (`browser-session-needed`).
+   */
+  403: ProblemDetails;
 };
 
 export type GetSignInMethodsError =
@@ -7492,6 +7546,10 @@ export type UnlinkExternalLoginErrors = {
    * Nobody is signed in.
    */
   401: ProblemDetails;
+  /**
+   * The request is the mobile app's (`browser-session-needed`).
+   */
+  403: ProblemDetails;
   /**
    * The account has no such login.
    */
@@ -9663,6 +9721,10 @@ export type BeginGoogleLinkErrors = {
    */
   401: ProblemDetails;
   /**
+   * The request is the mobile app's (`browser-session-needed`).
+   */
+  403: ProblemDetails;
+  /**
    * Google sign-in is not set up on this server.
    */
   404: ProblemDetails;
@@ -9692,6 +9754,10 @@ export type FinishGoogleLinkErrors = {
    * Nobody is signed in.
    */
   401: ProblemDetails;
+  /**
+   * The request is the mobile app's (`browser-session-needed`).
+   */
+  403: ProblemDetails;
   /**
    * Google sign-in is not set up on this server.
    */
@@ -9859,7 +9925,7 @@ export type RemoveHouseholdModelKeyErrors = {
    */
   401: ProblemDetails;
   /**
-   * The signed-in account is a member but not an owner.
+   * The signed-in account is a member but not an owner. Or: the request is the mobile app's (`browser-session-needed`).
    */
   403: ProblemDetails;
   /**
@@ -9899,7 +9965,7 @@ export type GetHouseholdModelKeyErrors = {
    */
   401: ProblemDetails;
   /**
-   * The signed-in account is a member but not an owner.
+   * The signed-in account is a member but not an owner. Or: the request is the mobile app's (`browser-session-needed`).
    */
   403: ProblemDetails;
   /**
@@ -9946,7 +10012,7 @@ export type SaveHouseholdModelKeyErrors = {
    */
   401: ProblemDetails;
   /**
-   * The signed-in account is a member but not an owner.
+   * The signed-in account is a member but not an owner. Or: the request is the mobile app's (`browser-session-needed`).
    */
   403: ProblemDetails;
   /**
@@ -9990,7 +10056,7 @@ export type TestHouseholdModelKeyErrors = {
    */
   401: ProblemDetails;
   /**
-   * The signed-in account is a member but not an owner.
+   * The signed-in account is a member but not an owner. Or: the request is the mobile app's (`browser-session-needed`).
    */
   403: ProblemDetails;
   /**
@@ -10178,7 +10244,7 @@ export type MakeOwnerErrors = {
    */
   401: ProblemDetails;
   /**
-   * The signed-in account is a member but not an owner.
+   * The signed-in account is a member but not an owner. Or: the request is the mobile app's (`browser-session-needed`).
    */
   403: ProblemDetails;
   /**
@@ -10216,7 +10282,7 @@ export type StepDownErrors = {
    */
   401: ProblemDetails;
   /**
-   * The signed-in account is a member but not an owner.
+   * The signed-in account is a member but not an owner. Or: the request is the mobile app's (`browser-session-needed`).
    */
   403: ProblemDetails;
   /**
@@ -10317,7 +10383,7 @@ export type GetHouseholdDeletionPreviewErrors = {
    */
   401: ProblemDetails;
   /**
-   * The signed-in account is a member but not an owner.
+   * The signed-in account is a member but not an owner. Or: the request is the mobile app's (`browser-session-needed`).
    */
   403: ProblemDetails;
   /**
@@ -10364,7 +10430,7 @@ export type DeleteOwnHouseholdErrors = {
    */
   401: ProblemDetails;
   /**
-   * The session's sign-in is older than 5 minutes or of unknown time (sign in again and repeat), or the signed-in account is a member but not an owner.
+   * The session's sign-in is older than 5 minutes or of unknown time (sign in again and repeat), or the signed-in account is a member but not an owner. Or: the request is the mobile app's (`browser-session-needed`).
    */
   403: ProblemDetails;
   /**
@@ -11360,6 +11426,10 @@ export type ListOAuthConnectionsErrors = {
    * Nobody is signed in.
    */
   401: ProblemDetails;
+  /**
+   * The request is the mobile app's (`browser-session-needed`).
+   */
+  403: ProblemDetails;
 };
 
 export type ListOAuthConnectionsError =
@@ -11397,6 +11467,10 @@ export type EndOAuthConnectionErrors = {
    */
   401: ProblemDetails;
   /**
+   * The request is the mobile app's (`browser-session-needed`).
+   */
+  403: ProblemDetails;
+  /**
    * The member has no such connection (`no-such-oauth-connection`). Another member's reads the same.
    */
   404: ProblemDetails;
@@ -11431,6 +11505,10 @@ export type GetOAuthConsentData = {
      * The scopes the app asked for, separated by spaces.
      */
     scope?: string;
+    /**
+     * What our own mobile app says its phone is called; no other app's is used.
+     */
+    phoneName?: string;
   };
   url: "/api/oauth/consent";
 };
@@ -11444,6 +11522,10 @@ export type GetOAuthConsentErrors = {
    * Nobody is signed in.
    */
   401: ProblemDetails;
+  /**
+   * The request is the mobile app's (`browser-session-needed`).
+   */
+  403: ProblemDetails;
 };
 
 export type GetOAuthConsentError =
@@ -11451,7 +11533,7 @@ export type GetOAuthConsentError =
 
 export type GetOAuthConsentResponses = {
   /**
-   * Who is asking, where the answer goes, what was asked for and the member's households.
+   * Who is asking, where the answer goes, what was asked for and the member's households. For our own mobile app, only the phone's name.
    */
   200: OAuthConsentDetail;
 };
@@ -11478,6 +11560,10 @@ export type AnswerOAuthConsentErrors = {
    * Nobody is signed in.
    */
   401: ProblemDetails;
+  /**
+   * The request is the mobile app's (`browser-session-needed`).
+   */
+  403: ProblemDetails;
   /**
    * There is no such household that the member belongs to.
    */
@@ -12599,6 +12685,78 @@ export type RemovePantryStockResponses = {
 
 export type RemovePantryStockResponse =
   RemovePantryStockResponses[keyof RemovePantryStockResponses];
+
+export type ListPhonesData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/api/phones";
+};
+
+export type ListPhonesErrors = {
+  /**
+   * Nobody is signed in.
+   */
+  401: ProblemDetails;
+  /**
+   * The request is the mobile app's (`browser-session-needed`).
+   */
+  403: ProblemDetails;
+};
+
+export type ListPhonesError = ListPhonesErrors[keyof ListPhonesErrors];
+
+export type ListPhonesResponses = {
+  /**
+   * The member's phones.
+   */
+  200: Array<PhoneDetail>;
+};
+
+export type ListPhonesResponse = ListPhonesResponses[keyof ListPhonesResponses];
+
+export type SignOutPhoneData = {
+  body?: never;
+  path: {
+    /**
+     * The phone's id.
+     */
+    phoneId: string;
+  };
+  query?: never;
+  url: "/api/phones/{phoneId}";
+};
+
+export type SignOutPhoneErrors = {
+  /**
+   * The request header is missing.
+   */
+  400: ProblemDetails;
+  /**
+   * Nobody is signed in.
+   */
+  401: ProblemDetails;
+  /**
+   * The request is the mobile app's (`browser-session-needed`).
+   */
+  403: ProblemDetails;
+  /**
+   * The member has no such phone (`no-such-phone`). Another member's reads the same.
+   */
+  404: ProblemDetails;
+};
+
+export type SignOutPhoneError = SignOutPhoneErrors[keyof SignOutPhoneErrors];
+
+export type SignOutPhoneResponses = {
+  /**
+   * The phone is signed out.
+   */
+  204: void;
+};
+
+export type SignOutPhoneResponse =
+  SignOutPhoneResponses[keyof SignOutPhoneResponses];
 
 export type PrintCookbookData = {
   body?: never;

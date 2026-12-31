@@ -19,6 +19,10 @@ internal static class AuthHosting
     public const string RequestHeader = "X-KF-Request";
     public const string RequestHeaderValue = "1";
     private const string ApiPrefix = "/api";
+    private const string SessionCookieName = "kf.session";
+
+    // Chooses between the session cookie and the mobile app's token, request by request.
+    private const string SessionOrPhoneScheme = "SessionOrPhone";
 
     public static WebApplicationBuilder AddAuth(
         this WebApplicationBuilder builder,
@@ -64,9 +68,23 @@ internal static class AuthHosting
         builder
             .Services.AddAuthentication(IdentityConstants.ApplicationScheme)
             .AddIdentityCookies();
+        builder
+            .Services.AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = SessionOrPhoneScheme;
+                options.DefaultChallengeScheme = SessionOrPhoneScheme;
+                options.DefaultForbidScheme = SessionOrPhoneScheme;
+            })
+            .AddScheme<AuthenticationSchemeOptions, PhoneAuthenticationHandler>(
+                PhoneAuthenticationHandler.SchemeName,
+                _ => { }
+            )
+            .AddPolicyScheme(SessionOrPhoneScheme, null, options =>
+                options.ForwardDefaultSelector = ChooseScheme
+            );
         builder.Services.ConfigureApplicationCookie(options =>
         {
-            options.Cookie.Name = "kf.session";
+            options.Cookie.Name = SessionCookieName;
             options.Cookie.HttpOnly = true;
             options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
             options.Cookie.SameSite = SameSiteMode.Lax;
@@ -141,12 +159,16 @@ internal static class AuthHosting
                     .RequireAuthenticatedUser()
                     .RequireAssertion(context => context.User.FindAccountId() is not null)
             )
+            .AddPolicy(BrowserSessionPolicy.Name, policy =>
+                policy.RequireAuthenticatedUser().AddRequirements(new BrowserSessionRequirement())
+            )
             .AddPolicy(HouseholdMemberPolicy.Name, policy =>
                 policy.RequireAuthenticatedUser().AddRequirements(new HouseholdMemberRequirement())
             )
             .AddPolicy(InstanceAdminPolicy.Name, policy =>
                 policy.AddRequirements(new InstanceAdminRequirement())
             );
+        builder.Services.AddSingleton<IAuthorizationHandler, BrowserSessionHandler>();
         builder.Services.AddScoped<IAuthorizationHandler, HouseholdMemberHandler>();
         builder.Services.AddScoped<IAuthorizationHandler, InstanceAdminHandler>();
         builder.Services.AddSingleton(
@@ -193,6 +215,19 @@ internal static class AuthHosting
         app.UseAuthorization();
         return app;
     }
+
+    /// <summary>
+    /// Chooses the mobile app's token only under <c>/api</c>, for a request with a bearer and no session cookie, so a browser is always judged
+    /// by its cookie.
+    /// </summary>
+    private static string ChooseScheme(HttpContext context) =>
+        context.Request.Path.StartsWithSegments(ApiPrefix)
+        && context
+            .Request.Headers.Authorization.ToString()
+            .StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+        && !context.Request.Cookies.ContainsKey(SessionCookieName)
+            ? PhoneAuthenticationHandler.SchemeName
+            : IdentityConstants.ApplicationScheme;
 
     /// <summary>Whether the request is the Google sign-in form post, which needs no header.</summary>
     private static bool IsGoogleSignInForm(HttpRequest request) =>

@@ -30,6 +30,9 @@ import * as aiKeyText from '@/features/models/aiKeyText'
 import { loadHouseholdModelKey } from '@/features/models/householdModelKeySource'
 import { loadModelUsage } from '@/features/models/modelUsageSource'
 import { formatUsageSentence } from '@/features/models/modelUsageText'
+import PhoneList from '@/features/phones/PhoneList.vue'
+import { describePhones } from '@/features/phones/phonesText'
+import { usePhones } from '@/features/phones/usePhones'
 import { findGoogleProblem } from '@/features/session/googleSignIn'
 import SignInPanel from '@/features/session/SignInPanel.vue'
 import StartPageToggle from '@/features/session/StartPageToggle.vue'
@@ -57,6 +60,7 @@ const current = useAccountHousehold()
 const changes = usePersonChanges(roster)
 const connections = useConnections()
 const tokens = useAccessTokens()
+const phones = usePhones()
 const invitations = useInvitationBook()
 const usage = useReading(loadModelUsage)
 const storage = useReading(loadStorageUsed)
@@ -93,7 +97,7 @@ const person = computed(() => {
   const panel = shown.value
   return panel?.kind === 'person' ? (roster.eaters?.find((eater) => eater.id === panel.id) ?? null) : null
 })
-const titles = { add: 'Add someone', household: 'Household', data: 'Your data', 'sign-in': 'Ways to sign in', apps: 'Connected apps', 'ai-key': aiKeyText.panelTitle }
+const titles = { add: 'Add someone', household: 'Household', data: 'Your data', 'sign-in': 'Ways to sign in', apps: 'Connected apps', phones: 'Phones', 'ai-key': aiKeyText.panelTitle }
 const lastPerson = shallowRef<EaterDetail | null>(null)
 watch(person, (found) => found && (lastPerson.value = found))
 const title = computed(() => {
@@ -150,10 +154,22 @@ const appsWords = computed(() => {
   )
 })
 
+/** No row without a phone; one that says so when the phones could not be read, and while their panel reads them again. */
+const hasPhonesRow = computed(() => {
+  const listed = phones.list.value
+  return listed ? listed.length > 0 : phones.list.failure !== null || expanded.value === 'phones'
+})
+const phonesWords = computed(() => describeReading(phones.list, online.value, describePhones))
+
+watch(
+  () => shown.value?.kind === 'phones' && phones.list.value?.length === 0,
+  (gone) => gone && (open.value = false),
+)
+
 const householdReadings = [tokens.list, usage, storage]
 
 function loadMissing() {
-  for (const reading of [connections.list, ...householdReadings]) if (reading.value === null) void reading.load()
+  for (const reading of [connections.list, phones.list, ...householdReadings]) if (reading.value === null) void reading.load()
 }
 
 watch([ownedHouseholdId, online], ([owned, now], [ownedBefore, before]) => {
@@ -343,6 +359,15 @@ onMounted(async () => {
             @open="show({ kind: 'sign-in' })"
           />
           <AccountRow row="apps" label="Connected apps" :value="appsWords" opens="apps" :expanded="expanded === 'apps'" @open="show({ kind: 'apps' })" />
+          <AccountRow
+            v-if="hasPhonesRow"
+            row="phones"
+            label="Phones"
+            :value="phonesWords"
+            opens="phones"
+            :expanded="expanded === 'phones'"
+            @open="show({ kind: 'phones' })"
+          />
           <AccountRow row="start-page" label="Start page">
             <template #control>
               <StartPageToggle />
@@ -354,6 +379,8 @@ onMounted(async () => {
         </ul>
       </section>
     </div>
+    <!-- The panel says it while it lists a phone; it closes with the last one. -->
+    <p class="sr-only" role="status" aria-live="polite" data-phones-announcement>{{ phones.list.value?.length ? '' : phones.announcement }}</p>
 
     <div class="mt-9 border-t border-line pt-4">
       <div class="-ml-(--kf-px) flex flex-wrap gap-x-2 gap-y-2">
@@ -388,6 +415,7 @@ onMounted(async () => {
           :reload-household="current.load"
         />
         <ConnectedAppsPanel v-else-if="shown.kind === 'apps'" :connections="connections" :tokens="tokens" :online="online" />
+        <PhoneList v-else-if="shown.kind === 'phones'" :phones="phones" :online="online" />
       </div>
       <template #foot>
         <div :ref="(element) => (footTarget = element as HTMLElement | null)" class="flex w-full flex-wrap items-center justify-end gap-2" />

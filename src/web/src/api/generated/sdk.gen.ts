@@ -376,6 +376,9 @@ import type {
   ListOAuthConnectionsData,
   ListOAuthConnectionsErrors,
   ListOAuthConnectionsResponses,
+  ListPhonesData,
+  ListPhonesErrors,
+  ListPhonesResponses,
   ListRecipeCommentsData,
   ListRecipeCommentsErrors,
   ListRecipeCommentsResponses,
@@ -603,6 +606,9 @@ import type {
   SignInWithPasswordResponses,
   SignOutData,
   SignOutErrors,
+  SignOutPhoneData,
+  SignOutPhoneErrors,
+  SignOutPhoneResponses,
   SignOutResponses,
   SkipPlannedMealData,
   SkipPlannedMealErrors,
@@ -3916,6 +3922,34 @@ export const removePantryStock = <ThrowOnError extends boolean = true>(
     url: "/api/households/{householdId}/pantry/stock/{stockId}",
     ...options,
   });
+
+/**
+ * Lists the signed-in member's own phones, the most recently used first.
+ *
+ * A phone not used for a year is signed out and not listed. Never a token.
+ */
+export const listPhones = <ThrowOnError extends boolean = true>(
+  options?: Options<ListPhonesData, ThrowOnError>,
+): RequestResult<ListPhonesResponses, ListPhonesErrors, ThrowOnError> =>
+  (options?.client ?? client).get<
+    ListPhonesResponses,
+    ListPhonesErrors,
+    ThrowOnError
+  >({ url: "/api/phones", ...options });
+
+/**
+ * Signs one of the member's own phones out.
+ *
+ * The phone's tokens stop working at once, and it has to sign in again.
+ */
+export const signOutPhone = <ThrowOnError extends boolean = true>(
+  options: Options<SignOutPhoneData, ThrowOnError>,
+): RequestResult<SignOutPhoneResponses, SignOutPhoneErrors, ThrowOnError> =>
+  (options.client ?? client).delete<
+    SignOutPhoneResponses,
+    SignOutPhoneErrors,
+    ThrowOnError
+  >({ url: "/api/phones/{phoneId}", ...options });
 
 /**
  * Prints a cookbook.

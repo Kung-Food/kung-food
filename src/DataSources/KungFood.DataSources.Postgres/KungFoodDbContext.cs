@@ -26,6 +26,7 @@ using KungFood.DataSources.Postgres.Recipes;
 using KungFood.DataSources.Postgres.RecipeViews;
 using KungFood.DataSources.Postgres.Shopping;
 using KungFood.DataSources.Postgres.Storage;
+using KungFood.Domain.OAuth;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Metadata;
@@ -1393,7 +1394,11 @@ public class KungFoodDbContext(DbContextOptions<KungFoodDbContext> options) : Db
             key.ToTable("DataProtectionKeys");
             key.HasKey(k => k.Name);
         });
-        modelBuilder.Entity<OAuthGrant>().ToTable("OAuthGrants");
+        modelBuilder.Entity<OAuthGrant>(grant =>
+        {
+            grant.ToTable("OAuthGrants");
+            grant.Property(g => g.PhoneName).HasMaxLength(PhoneNames.MaxLength);
+        });
         modelBuilder.Entity<OAuthScope>().ToTable("OAuthScopes");
         modelBuilder.Entity<OAuthToken>().ToTable("OAuthTokens");
 

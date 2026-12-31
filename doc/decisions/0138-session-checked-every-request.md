@@ -23,3 +23,5 @@ A live SignalR connection already open stays open until it reconnects; it is not
 ## Checks
 
 The rule on real Postgres: Integration tier. A disabled account's open session answering 401, and each sign-in answering `account-disabled`: Web tier, and passkey and Google end to end in the Integration tier.
+
+Added later: see [ADR 0678](0678-the-api-accepts-the-mobile-apps-sign-in.md). The mobile app's requests and its token endpoint ask the rule too.

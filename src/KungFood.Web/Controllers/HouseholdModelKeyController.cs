@@ -16,13 +16,14 @@ namespace KungFood.Web.Controllers;
 [ApiController]
 [Route("/api/households/{householdId:guid}/model-key")]
 [Authorize(Policy = HouseholdMemberPolicy.Name)]
+[Authorize(Policy = BrowserSessionPolicy.Name)]
 public sealed class HouseholdModelKeyController(IMessageBus bus) : ControllerBase
 {
     /// <summary>Says what is kept of the household's model key. Only an owner may.</summary>
     /// <param name="householdId">The household's id.</param>
     /// <response code="200">What is kept, or a null `key` when there is none. It never holds the key.</response>
     /// <response code="401">Nobody is signed in.</response>
-    /// <response code="403">The signed-in account is a member but not an owner.</response>
+    /// <response code="403">The signed-in account is a member but not an owner. Or: the request is the mobile app's (`browser-session-needed`).</response>
     /// <response code="404">There is no such household, or the signed-in account is not a member of it.</response>
     [HttpGet(Name = "GetHouseholdModelKey")]
     [ProducesResponseType<HouseholdModelKeyStatus>(StatusCodes.Status200OK)]
@@ -48,7 +49,7 @@ public sealed class HouseholdModelKeyController(IMessageBus bus) : ControllerBas
     /// <response code="200">What is now kept.</response>
     /// <response code="400">A part of the key cannot be kept (`model-key-invalid`), the body is not understood, or the request header is missing.</response>
     /// <response code="401">Nobody is signed in.</response>
-    /// <response code="403">The signed-in account is a member but not an owner.</response>
+    /// <response code="403">The signed-in account is a member but not an owner. Or: the request is the mobile app's (`browser-session-needed`).</response>
     /// <response code="404">There is no such household, or the signed-in account is not a member of it.</response>
     [HttpPut(Name = "SaveHouseholdModelKey")]
     [ProducesResponseType<HouseholdModelKeyStatus>(StatusCodes.Status200OK)]
@@ -89,7 +90,7 @@ public sealed class HouseholdModelKeyController(IMessageBus bus) : ControllerBas
     /// <response code="204">The household keeps no model key.</response>
     /// <response code="400">The request header is missing.</response>
     /// <response code="401">Nobody is signed in.</response>
-    /// <response code="403">The signed-in account is a member but not an owner.</response>
+    /// <response code="403">The signed-in account is a member but not an owner. Or: the request is the mobile app's (`browser-session-needed`).</response>
     /// <response code="404">There is no such household, or the signed-in account is not a member of it.</response>
     [HttpDelete(Name = "RemoveHouseholdModelKey")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -112,7 +113,7 @@ public sealed class HouseholdModelKeyController(IMessageBus bus) : ControllerBas
     /// <response code="204">The key works.</response>
     /// <response code="400">The request header is missing.</response>
     /// <response code="401">Nobody is signed in.</response>
-    /// <response code="403">The signed-in account is a member but not an owner.</response>
+    /// <response code="403">The signed-in account is a member but not an owner. Or: the request is the mobile app's (`browser-session-needed`).</response>
     /// <response code="404">The household keeps no model key (`no-model-key`), or there is no such household, or the signed-in account is not a member of it.</response>
     /// <response code="502">The model answered, but not in the form asked for (`model-answer-not-usable`).</response>
     /// <response code="503">The key cannot be used (`household-model-key-not-usable`), or the provider did not answer (`model-unavailable`).</response>

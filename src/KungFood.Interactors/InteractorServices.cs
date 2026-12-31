@@ -77,6 +77,7 @@ public static class InteractorServices
             options.CodeGeneration.AlwaysUseServiceLocationFor<IOAuthKeyStore>();
             options.CodeGeneration.AlwaysUseServiceLocationFor<IDataProtectionKeyStore>();
             options.CodeGeneration.AlwaysUseServiceLocationFor<IOAuthConnectionRepository>();
+            options.CodeGeneration.AlwaysUseServiceLocationFor<IPhoneSignInRepository>();
             options.CodeGeneration.AlwaysUseServiceLocationFor<IReadableTextExtractor>();
             options.CodeGeneration.AlwaysUseServiceLocationFor<IModelGateway>();
             options.CodeGeneration.AlwaysUseServiceLocationFor<IModelUsageRepository>();

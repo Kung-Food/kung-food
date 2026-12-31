@@ -34,6 +34,8 @@ public sealed class OAuthAuthorizationController(
     TimeProvider clock
 ) : ControllerBase
 {
+    private const string PhoneNameParameter = "phone_name";
+
     /// <summary>Starts or finishes a client's request to connect.</summary>
     /// <response code="302">To the consent page, or to the client's redirect address with a code or an error.</response>
     [HttpGet(Name = "AuthorizeOAuthClient")]
@@ -41,12 +43,14 @@ public sealed class OAuthAuthorizationController(
     public async Task<IActionResult> Authorize()
     {
         var request = HttpContext.GetOpenIddictServerRequest()!;
+        string phoneName = Request.Query[PhoneNameParameter].ToString();
         var binding = OAuthConsentTickets.ComputeBinding(
             request.ClientId,
             request.RedirectUri,
             request.CodeChallenge,
             request.Scope,
-            request.GetResources()
+            request.GetResources(),
+            phoneName
         );
         var answer = User.FindAccountId() is { } account
             ? tickets.Read(Request.Cookies[OAuthConsentTickets.CookieName], account, binding)
@@ -72,29 +76,23 @@ public sealed class OAuthAuthorizationController(
                 OpenIddictServerAspNetCoreDefaults.AuthenticationScheme
             );
 
+        if (request.ClientId == KungFoodApp.ClientId)
+            return await SignInPhoneAsync(request.ClientId, phoneName, answer);
+
+        var household = answer.HouseholdId!.Value;
         var subject = User.GetAccountId().ToString();
         var granted = answer.Scopes.ToImmutableArray();
         var identity = new ClaimsIdentity("KungFood", Claims.Name, Claims.Role);
         identity.SetClaim(Claims.Subject, subject);
-        identity.SetClaim(OAuthClaims.Household, answer.HouseholdId.ToString());
+        identity.SetClaim(OAuthClaims.Household, household.ToString());
         identity.SetClaim(OAuthClaims.Permissions, answer.Permissions.ToString());
         identity.SetScopes(granted);
         identity.SetResources(settings.Resource);
         identity.SetDestinations(GetClaimDestinations);
 
-        var client = (await applications.FindByClientIdAsync(request.ClientId!))!;
-        var descriptor = new OpenIddictAuthorizationDescriptor
-        {
-            ApplicationId = await applications.GetIdAsync(client),
-            Principal = new ClaimsPrincipal(identity),
-            Status = Statuses.Valid,
-            Subject = subject,
-            Type = AuthorizationTypes.Permanent,
-            CreationDate = clock.GetUtcNow(),
-        };
-        descriptor.Scopes.UnionWith(granted);
+        var descriptor = await DescribeAuthorizationAsync(request.ClientId!, identity);
         descriptor.Properties[OAuthGrantProperties.Household] = JsonSerializer.SerializeToElement(
-            answer.HouseholdId.ToString()
+            household.ToString()
         );
         descriptor.Properties[OAuthGrantProperties.Permissions] = JsonSerializer.SerializeToElement(
             answer.Permissions
@@ -107,7 +105,7 @@ public sealed class OAuthAuthorizationController(
             new EndEarlierOAuthConnections(
                 User.GetAccountId(),
                 request.ClientId!,
-                answer.HouseholdId,
+                household,
                 Guid.Parse(authorizationId!)
             ),
             HttpContext.RequestAborted
@@ -117,6 +115,55 @@ public sealed class OAuthAuthorizationController(
             new ClaimsPrincipal(identity),
             OpenIddictServerAspNetCoreDefaults.AuthenticationScheme
         );
+    }
+
+    /// <summary>Signs the mobile app in for the account: no household, no permissions, and the phones signed in before stay signed in.</summary>
+    private async Task<IActionResult> SignInPhoneAsync(
+        string clientId,
+        string phoneName,
+        OAuthConsentTickets.Answer answer
+    )
+    {
+        var identity = new ClaimsIdentity("KungFood", Claims.Name, Claims.Role);
+        identity.SetClaim(Claims.Subject, User.GetAccountId().ToString());
+        identity.SetScopes(answer.Scopes.ToImmutableArray());
+        identity.SetResources(settings.ApiResource);
+        identity.SetAccessTokenLifetime(KungFoodApp.AccessTokenLifetime);
+        identity.SetRefreshTokenLifetime(KungFoodApp.RefreshTokenLifetime);
+        identity.SetDestinations(GetClaimDestinations);
+
+        var authorizationId = await authorizations.GetIdAsync(
+            await authorizations.CreateAsync(await DescribeAuthorizationAsync(clientId, identity))
+        );
+        identity.SetAuthorizationId(authorizationId);
+        await bus.InvokeAsync(
+            new StartPhoneSignIn(User.GetAccountId(), Guid.Parse(authorizationId!), phoneName),
+            HttpContext.RequestAborted
+        );
+
+        return SignIn(
+            new ClaimsPrincipal(identity),
+            OpenIddictServerAspNetCoreDefaults.AuthenticationScheme
+        );
+    }
+
+    private async Task<OpenIddictAuthorizationDescriptor> DescribeAuthorizationAsync(
+        string clientId,
+        ClaimsIdentity identity
+    )
+    {
+        var client = (await applications.FindByClientIdAsync(clientId))!;
+        var descriptor = new OpenIddictAuthorizationDescriptor
+        {
+            ApplicationId = await applications.GetIdAsync(client),
+            Principal = new ClaimsPrincipal(identity),
+            Status = Statuses.Valid,
+            Subject = User.GetAccountId().ToString(),
+            Type = AuthorizationTypes.Permanent,
+            CreationDate = clock.GetUtcNow(),
+        };
+        descriptor.Scopes.UnionWith(identity.GetScopes());
+        return descriptor;
     }
 
     internal static IEnumerable<string> GetClaimDestinations(Claim claim) =>

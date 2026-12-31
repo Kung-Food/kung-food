@@ -340,10 +340,10 @@ public sealed class AuthController(
     /// <response code="204">The password is set.</response>
     /// <response code="400">The new password is not usable, or the request header is missing.</response>
     /// <response code="401">Nobody is signed in.</response>
-    /// <response code="403">The current password is wrong. It counts toward the lock.</response>
+    /// <response code="403">The current password is wrong. It counts toward the lock. Or: the request is the mobile app's (`browser-session-needed`).</response>
     /// <response code="429">Password sign-in is locked after 5 wrong passwords in a row.</response>
     [HttpPut("password", Name = "SetPassword")]
-    [Authorize(Policy = SignedInPolicy.Name)]
+    [Authorize(Policy = BrowserSessionPolicy.Name)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, Problems.ContentType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
@@ -391,12 +391,14 @@ public sealed class AuthController(
     /// <summary>Removes the signed-in account's password. An account keeps at least one way to sign in.</summary>
     /// <response code="204">The password is removed.</response>
     /// <response code="401">Nobody is signed in.</response>
+    /// <response code="403">The request is the mobile app's (`browser-session-needed`).</response>
     /// <response code="404">The account has no password.</response>
     /// <response code="409">It is the account's only way to sign in.</response>
     [HttpDelete("password", Name = "RemovePassword")]
-    [Authorize(Policy = SignedInPolicy.Name)]
+    [Authorize(Policy = BrowserSessionPolicy.Name)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, Problems.ContentType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, Problems.ContentType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, Problems.ContentType)]
     public async Task<ActionResult> RemovePassword(CancellationToken cancellationToken)
@@ -412,11 +414,13 @@ public sealed class AuthController(
     /// <response code="204">Signed out.</response>
     /// <response code="400">The request header is missing.</response>
     /// <response code="401">Nobody is signed in.</response>
+    /// <response code="403">The request is the mobile app's (`browser-session-needed`).</response>
     [HttpPost("sign-out", Name = "SignOut")]
-    [Authorize(Policy = SignedInPolicy.Name)]
+    [Authorize(Policy = BrowserSessionPolicy.Name)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, Problems.ContentType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, Problems.ContentType)]
     public async Task<ActionResult> SignOutAccount()
     {
         await signIn.SignOutAsync();
@@ -426,10 +430,12 @@ public sealed class AuthController(
     /// <summary>Names the households that deleting the signed-in account would delete too, because it is their only member.</summary>
     /// <response code="200">The households' names, in order; none when no household would be deleted.</response>
     /// <response code="401">Nobody is signed in, or the account no longer exists.</response>
+    /// <response code="403">The request is the mobile app's (`browser-session-needed`).</response>
     [HttpGet("account/deletion", Name = "GetOwnAccountDeletionPreview")]
-    [Authorize(Policy = SignedInPolicy.Name)]
+    [Authorize(Policy = BrowserSessionPolicy.Name)]
     [ProducesResponseType<AccountDeletionPreview>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, Problems.ContentType)]
     public async Task<ActionResult<AccountDeletionPreview>> PreviewOwnDeletion(
         CancellationToken cancellationToken
     )
@@ -448,10 +454,10 @@ public sealed class AuthController(
     /// <response code="204">The account is deleted and the session signed out.</response>
     /// <response code="400">The email is not the account's email, or the request header is missing.</response>
     /// <response code="401">Nobody is signed in, or the account no longer exists.</response>
-    /// <response code="403">The session's sign-in is older than 5 minutes or of unknown time: sign in again and repeat.</response>
+    /// <response code="403">The session's sign-in is older than 5 minutes or of unknown time: sign in again and repeat. Or: the request is the mobile app's (`browser-session-needed`).</response>
     /// <response code="409">The account is the only enabled instance admin.</response>
     [HttpPost("account/deletion", Name = "DeleteOwnAccount")]
-    [Authorize(Policy = SignedInPolicy.Name)]
+    [Authorize(Policy = BrowserSessionPolicy.Name)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, Problems.ContentType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
@@ -572,10 +578,12 @@ public sealed class AuthController(
     /// <summary>Lists the ways the signed-in account can sign in.</summary>
     /// <response code="200">The passkey count, the linked outside logins and whether there is a password.</response>
     /// <response code="401">Nobody is signed in, or the account no longer exists.</response>
+    /// <response code="403">The request is the mobile app's (`browser-session-needed`).</response>
     [HttpGet("sign-in-methods", Name = "GetSignInMethods")]
-    [Authorize(Policy = SignedInPolicy.Name)]
+    [Authorize(Policy = BrowserSessionPolicy.Name)]
     [ProducesResponseType<SignInMethods>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, Problems.ContentType)]
     public async Task<ActionResult<SignInMethods>> ListSignInMethods(
         CancellationToken cancellationToken
     )
@@ -614,12 +622,14 @@ public sealed class AuthController(
     /// <param name="subject">The provider's identifier for the person, as listed by the sign-in methods.</param>
     /// <response code="204">The login is removed.</response>
     /// <response code="401">Nobody is signed in.</response>
+    /// <response code="403">The request is the mobile app's (`browser-session-needed`).</response>
     /// <response code="404">The account has no such login.</response>
     /// <response code="409">It is the account's only way to sign in.</response>
     [HttpDelete("external-logins/{provider}/{subject}", Name = "UnlinkExternalLogin")]
-    [Authorize(Policy = SignedInPolicy.Name)]
+    [Authorize(Policy = BrowserSessionPolicy.Name)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, Problems.ContentType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, Problems.ContentType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, Problems.ContentType)]
     public async Task<ActionResult> Unlink(

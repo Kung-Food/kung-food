@@ -16,7 +16,7 @@ namespace KungFood.Web.Controllers;
 /// <summary>The page where a member allows or denies an app that wants to connect, for the authorization endpoint at `/oauth/authorize`.</summary>
 [ApiController]
 [Route("/api/oauth/consent")]
-[Authorize(Policy = SignedInPolicy.Name)]
+[Authorize(Policy = BrowserSessionPolicy.Name)]
 public sealed class OAuthConsentController(IMessageBus bus, OAuthConsentTickets tickets)
     : ControllerBase
 {
@@ -24,22 +24,26 @@ public sealed class OAuthConsentController(IMessageBus bus, OAuthConsentTickets 
     /// <param name="clientId">The app's `client_id`, the address of its metadata document.</param>
     /// <param name="redirectUri">Where the answer is sent.</param>
     /// <param name="scope">The scopes the app asked for, separated by spaces.</param>
-    /// <response code="200">Who is asking, where the answer goes, what was asked for and the member's households.</response>
+    /// <param name="phoneName">What our own mobile app says its phone is called; no other app's is used.</param>
+    /// <response code="200">Who is asking, where the answer goes, what was asked for and the member's households. For our own mobile app, only the phone's name.</response>
     /// <response code="400">The app is not accepted (`oauth-client-not-accepted`).</response>
     /// <response code="401">Nobody is signed in.</response>
+    /// <response code="403">The request is the mobile app's (`browser-session-needed`).</response>
     [HttpGet(Name = "GetOAuthConsent")]
     [ProducesResponseType<OAuthConsentDetail>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, Problems.ContentType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, Problems.ContentType)]
     public async Task<ActionResult<OAuthConsentDetail>> Get(
         string clientId,
         string redirectUri,
         string? scope,
+        string? phoneName,
         CancellationToken cancellationToken
     )
     {
         var consent = await bus.InvokeAsync<Result<OAuthConsent>>(
-            new GetOAuthConsent(User.GetAccountId(), clientId, redirectUri, scope),
+            new GetOAuthConsent(User.GetAccountId(), clientId, redirectUri, scope, phoneName),
             cancellationToken
         );
         return consent.IsSuccess ? Ok(consent.Value.ToDetails()) : RefuseClient();
@@ -54,11 +58,13 @@ public sealed class OAuthConsentController(IMessageBus bus, OAuthConsentTickets 
     /// <response code="204">The answer is kept.</response>
     /// <response code="400">The app is not accepted (`oauth-client-not-accepted`), a permission is not known (`access-token-permission-invalid`), or the request header is missing.</response>
     /// <response code="401">Nobody is signed in.</response>
+    /// <response code="403">The request is the mobile app's (`browser-session-needed`).</response>
     /// <response code="404">There is no such household that the member belongs to.</response>
     [HttpPost(Name = "AnswerOAuthConsent")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, Problems.ContentType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, Problems.ContentType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, Problems.ContentType)]
     public async Task<ActionResult> Answer(
         OAuthConsentAnswer answer,
@@ -106,7 +112,8 @@ public sealed class OAuthConsentController(IMessageBus bus, OAuthConsentTickets 
             redirectUri,
             ReadQueryValue("code_challenge"),
             ReadQueryValue("scope"),
-            query.TryGetValue("resource", out var resources) ? resources.OfType<string>() : []
+            query.TryGetValue("resource", out var resources) ? resources.OfType<string>() : [],
+            ReadQueryValue("phone_name") ?? ""
         );
         Response.Cookies.Append(
             OAuthConsentTickets.CookieName,
