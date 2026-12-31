@@ -19,6 +19,8 @@ One file per behaviour: `ProtectingTheApi.cs`, `ServingTheWebApp.cs`, `ApiDocume
 
 `RecipePhotosOverTheApi.cs` and the import files (`ImportsOverTheApi.cs`, `ImportFilesOverTheApi.cs`, `ImportReadsOverTheApi.cs`, `SavingAnImportOverTheApi.cs`, helpers in `ImportApiFixtures.cs`) are on `EdgeOnlySite`: the status and problem of each refusal, the wire JSON, the response headers, the multipart binding (a missing or empty part, the bytes and file name reaching the command), the size limit refused before the body is read, and a signed-out and a non-member request for every endpoint. What the handlers do is in `KungFood.Integration.Tests`.
 
+`ReleasedApps/` checks that the API still works for released apps ([ADR 0680](../../doc/decisions/0680-a-server-says-its-api-level.md)). `ReleasedAppsStillWork` compares `src/web/openapi.json` with each `src/web/released-apps/<level>.json`, the paths a supported app uses, and checks that the copies are of supported levels; both are skipped while there is no copy. `BreakingApiChangesRules` tests the comparer on small documents.
+
 ## Run
 
 ```

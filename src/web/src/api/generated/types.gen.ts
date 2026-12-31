@@ -4893,6 +4893,24 @@ export type RecipeViewDetail = {
 };
 
 /**
+ * What this server is, so that an app can tell whether it works here. It holds no version.
+ */
+export type ServerDetail = {
+  /**
+   * Always `kung-food`, which tells a Kung Food server from a wrong address.
+   */
+  product: string;
+  /**
+   * Goes up when the API gains something an app will need, or loses something it used.
+   */
+  apiLevel: number | string;
+  /**
+   * The lowest level an app may be written for and still work here.
+   */
+  oldestAppLevel: number | string;
+};
+
+/**
  * A cookbook of another household with its recipes as they are now.
  */
 export type SharedCookbookDetail = {
@@ -13989,6 +14007,22 @@ export type RecordRecipeViewResponses = {
 
 export type RecordRecipeViewResponse =
   RecordRecipeViewResponses[keyof RecordRecipeViewResponses];
+
+export type GetServerData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/api/server";
+};
+
+export type GetServerResponses = {
+  /**
+   * The product and the API levels.
+   */
+  200: ServerDetail;
+};
+
+export type GetServerResponse = GetServerResponses[keyof GetServerResponses];
 
 export type AcceptCookbookShareData = {
   /**

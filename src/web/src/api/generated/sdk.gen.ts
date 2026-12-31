@@ -290,6 +290,8 @@ import type {
   GetRecipePlannedErrors,
   GetRecipePlannedResponses,
   GetRecipeResponses,
+  GetServerData,
+  GetServerResponses,
   GetSharedCookbookData,
   GetSharedCookbookErrors,
   GetSharedCookbookResponses,
@@ -4497,6 +4499,17 @@ export const recordRecipeView = <ThrowOnError extends boolean = true>(
     ThrowOnError
   >({
     url: "/api/households/{householdId}/recipes/{recipeId}/view",
+    ...options,
+  });
+
+/**
+ * Says that this is a Kung Food server and which apps work with it, so an app can ask before anyone signs in.
+ */
+export const getServer = <ThrowOnError extends boolean = true>(
+  options?: Options<GetServerData, ThrowOnError>,
+): RequestResult<GetServerResponses, unknown, ThrowOnError> =>
+  (options?.client ?? client).get<GetServerResponses, unknown, ThrowOnError>({
+    url: "/api/server",
     ...options,
   });
 
