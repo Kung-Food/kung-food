@@ -9,8 +9,8 @@ using static OpenIddict.Abstractions.OpenIddictConstants;
 namespace KungFood.Web.OAuth;
 
 /// <summary>
-/// Loads a client from its metadata document before OpenIddict looks it up, and refuses any other client. A stored client stands in when
-/// its host is briefly unavailable (ADR 0080).
+/// Loads a client from its metadata document before OpenIddict looks it up, and refuses any other client but our own mobile app. A stored
+/// client stands in when its host is briefly unavailable (ADR 0080).
 /// </summary>
 internal sealed class ClientMetadataHandler(
     IMessageBus bus,
@@ -22,6 +22,12 @@ internal sealed class ClientMetadataHandler(
     {
         if (context.ClientId is not { Length: > 0 } clientId)
             return;
+
+        if (clientId == KungFoodApp.ClientId)
+        {
+            await registration.EnsureKungFoodAppAsync(context.CancellationToken);
+            return;
+        }
 
         var found = await bus.InvokeAsync<Result<ClientMetadataDocument>>(
             new LookUpOAuthClient(clientId),

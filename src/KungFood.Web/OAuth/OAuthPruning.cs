@@ -2,7 +2,10 @@ using OpenIddict.Abstractions;
 
 namespace KungFood.Web.OAuth;
 
-/// <summary>Removes expired codes and tokens, and authorizations that never got a token, once a day. Codes a client never redeems would otherwise stay.</summary>
+/// <summary>
+/// Removes, once a day, codes and tokens that can no longer be used, then ended authorizations with no token left, when they were made more
+/// than 14 days ago. An authorization still valid stays, even when no usable token is left of it.
+/// </summary>
 internal sealed class OAuthPruning(
     IServiceScopeFactory scopes,
     TimeProvider clock,

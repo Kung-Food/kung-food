@@ -48,7 +48,7 @@ internal static class OAuthHosting
                 );
 
                 server.RegisterScopes([.. Domain.OAuth.OAuthScopes.Supported]);
-                server.RegisterResources(settings.Resource);
+                server.RegisterResources(settings.Resource, settings.ApiResource);
                 server.UseReferenceAccessTokens().UseReferenceRefreshTokens();
                 server.SetAccessTokenLifetime(AccessTokenLifetime);
                 server.SetRefreshTokenLifetime(RefreshTokenLifetime);
@@ -68,6 +68,7 @@ internal static class OAuthHosting
                         .SetOrder(OpenIddictServerHandlers.ValidateClientId.Descriptor.Order - 500)
                 );
                 server.RequireResource().AdvertiseClientMetadataDocuments(settings.Origin);
+                server.LeavePhoneRefreshTokensUnredeemed().EndPhoneSignInOnRevocation();
             })
             .AddValidation(validation =>
             {
@@ -75,7 +76,8 @@ internal static class OAuthHosting
                 validation.UseAspNetCore();
                 validation.EnableTokenEntryValidation();
                 validation.EnableAuthorizationEntryValidation();
-                validation.AddAudiences(settings.Resource);
+                // Either audience is accepted here, so each reader in OpenIddictAccessTokens demands its own.
+                validation.AddAudiences(settings.Resource, settings.ApiResource);
             });
 
         return builder;

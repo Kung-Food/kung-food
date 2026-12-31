@@ -146,11 +146,13 @@ public sealed class GoogleController(
     /// <param name="returnUrl">A path on this site to land on afterwards. Anything else is ignored and the site root is used.</param>
     /// <response code="302">To Google's sign-in page.</response>
     /// <response code="401">Nobody is signed in.</response>
+    /// <response code="403">The request is the mobile app's (`browser-session-needed`).</response>
     /// <response code="404">Google sign-in is not set up on this server.</response>
     [HttpGet("link", Name = "BeginGoogleLink")]
-    [Authorize(Policy = SignedInPolicy.Name)]
+    [Authorize(Policy = BrowserSessionPolicy.Name)]
     [ProducesResponseType(StatusCodes.Status302Found)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, Problems.ContentType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, Problems.ContentType)]
     public ActionResult BeginLink(string? returnUrl)
     {
@@ -170,13 +172,15 @@ public sealed class GoogleController(
     /// <response code="302">To <c>returnUrl</c>.</response>
     /// <response code="400">Google's answer was missing, not complete, or began for another account.</response>
     /// <response code="401">Nobody is signed in.</response>
+    /// <response code="403">The request is the mobile app's (`browser-session-needed`).</response>
     /// <response code="404">Google sign-in is not set up on this server.</response>
     /// <response code="409">That Google identity is already linked to another account.</response>
     [HttpGet("link/complete", Name = "FinishGoogleLink")]
-    [Authorize(Policy = SignedInPolicy.Name)]
+    [Authorize(Policy = BrowserSessionPolicy.Name)]
     [ProducesResponseType(StatusCodes.Status302Found)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, Problems.ContentType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, Problems.ContentType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, Problems.ContentType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, Problems.ContentType)]
     public async Task<ActionResult> FinishLink(

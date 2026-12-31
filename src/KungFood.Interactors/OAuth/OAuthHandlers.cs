@@ -25,13 +25,26 @@ public static class OAuthHandlers
         CancellationToken cancellationToken
     )
     {
+        if (query.ClientId == KungFoodApp.ClientId)
+            return query.RedirectUri == KungFoodApp.RedirectUri
+                ? Result.Ok(
+                    new OAuthConsent(
+                        "",
+                        "",
+                        "",
+                        false,
+                        AccessTokenPermissions.ReadOnly,
+                        [],
+                        PhoneNames.CleanPhoneName(query.PhoneName)
+                    )
+                )
+                : Result.Fail<OAuthConsent>(RefuseRedirect());
+
         var document = await FetchClientDocumentAsync(query.ClientId, clients, cancellationToken);
         if (document.IsFailed)
             return document.ToResult<OAuthConsent>();
         if (!RedirectUriRules.Matches(document.Value.RedirectUris, query.RedirectUri))
-            return Result.Fail<OAuthConsent>(
-                new OAuthClientNotAccepted("the redirect address is not listed")
-            );
+            return Result.Fail<OAuthConsent>(RefuseRedirect());
 
         var redirect = new Uri(query.RedirectUri);
         return Result.Ok(
@@ -60,13 +73,23 @@ public static class OAuthHandlers
         if (!command.Allow)
             return Result.Ok(OAuthDecision.Denied);
 
+        if (command.ClientId == KungFoodApp.ClientId)
+            return command.RedirectUri == KungFoodApp.RedirectUri
+                ? Result.Ok(
+                    new OAuthDecision(
+                        true,
+                        null,
+                        AccessTokenPermissions.ReadOnly,
+                        [OAuthScopes.OfflineAccess]
+                    )
+                )
+                : Result.Fail<OAuthDecision>(RefuseRedirect());
+
         var document = await FetchClientDocumentAsync(command.ClientId, clients, cancellationToken);
         if (document.IsFailed)
             return document.ToResult<OAuthDecision>();
         if (!RedirectUriRules.Matches(document.Value.RedirectUris, command.RedirectUri))
-            return Result.Fail<OAuthDecision>(
-                new OAuthClientNotAccepted("the redirect address is not listed")
-            );
+            return Result.Fail<OAuthDecision>(RefuseRedirect());
         if (!AccessTokenRules.IsDefined(command.Permissions))
             return Result.Fail<OAuthDecision>(new AccessTokenPermissionInvalid());
         if (
@@ -144,6 +167,9 @@ public static class OAuthHandlers
         IOAuthKeyStore keys,
         CancellationToken cancellationToken
     ) => new(await keys.KeepAsync(command.Sealed, cancellationToken));
+
+    private static OAuthClientNotAccepted RefuseRedirect() =>
+        new("the redirect address is not listed");
 
     private static async Task<Result<ClientMetadataDocument>> FetchClientDocumentAsync(
         string clientId,

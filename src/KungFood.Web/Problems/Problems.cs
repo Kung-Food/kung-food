@@ -1096,6 +1096,20 @@ internal static class Problems
         "The passkey, login or password is the account's only way to sign in, so it cannot be removed."
     );
 
+    internal static readonly Problem NoSuchPhone = new(
+        "urn:kungfood:problem:no-such-phone",
+        "No such phone",
+        StatusCodes.Status404NotFound,
+        "A member signed out a phone that does not exist, is signed out already, or is another member's."
+    );
+
+    internal static readonly Problem BrowserSessionNeeded = new(
+        "urn:kungfood:problem:browser-session-needed",
+        "Needs a browser",
+        StatusCodes.Status403Forbidden,
+        "The mobile app asked for something that is done only in a browser, such as changing how the account signs in."
+    );
+
     internal static readonly Problem MissingRequestHeader = new(
         "urn:kungfood:problem:missing-request-header",
         "The request header is missing",

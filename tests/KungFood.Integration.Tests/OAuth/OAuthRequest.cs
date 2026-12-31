@@ -39,6 +39,8 @@ internal sealed class OAuthRequest
 
     public bool OmitResource { get; set; }
 
+    public string? PhoneName { get; set; }
+
     public string BuildAuthorizeQuery()
     {
         var pairs = new List<(string, string?)>
@@ -51,6 +53,7 @@ internal sealed class OAuthRequest
             ("scope", Scope),
             ("state", State),
             ("resource", OmitResource ? null : ResourceInQuery ?? Resource),
+            ("phone_name", PhoneName),
         };
         return string.Join(
             "&",

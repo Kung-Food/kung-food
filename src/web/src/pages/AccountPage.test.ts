@@ -32,6 +32,7 @@ const buildRoutes = (extra: Record<string, Answer> = {}): Record<string, Answer>
   [`GET ${base}/model-usage`]: () => Response.json({ modelConfigured: true, budgetSpent: false, serverPaused: false, usesHouseholdKey: false, spentUsd: 0.7, capUsd: 5, calls: 3, resetsAt: '2027-01-01T00:00:00Z' }),
   [`GET ${base}/access-tokens`]: () => Response.json([]),
   'GET /api/oauth/connections': () => Response.json([]),
+  'GET /api/phones': () => Response.json([]),
   [`GET ${base}/invitations`]: () => Response.json([]),
   [`GET ${base}/archive-restores`]: () => Response.json([]),
   ...extra,

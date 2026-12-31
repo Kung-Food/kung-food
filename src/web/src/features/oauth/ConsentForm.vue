@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import type { OAuthConsentDetail } from '@/api'
+import { useSessionStore } from '@/features/session/useSessionStore'
 import { toFailure } from '@/shared/failure'
 import { readPermission, tokenPermissions } from '@/features/mcp/connectClaudeText'
 import AppAlert from '@/ui/AppAlert.vue'
@@ -11,14 +12,16 @@ import AppInfo from '@/ui/AppInfo.vue'
 import AppSelect from '@/ui/AppSelect.vue'
 import { useErrorToast } from '@/ui/useErrorToast'
 import { answerConsent, continueAuthorization, loadConsent, type ConsentRequest } from './consentSource'
-import { aboutConsent, allowLabel, formatAskingTitle, formatSelfGivenName, denyLabel, householdLabel, loopbackWarning, noRequest, notAccepted, permissionsLabel, formatReturnNotice } from './consentText'
+import { aboutAppSignIn, aboutConsent, allowLabel, appSignInCaution, appSignInTitle, cancelSignInLabel, formatPhoneSignIn, signInLabel, formatAskingTitle, formatSelfGivenName, denyLabel, householdLabel, loopbackWarning, noRequest, notAccepted, permissionsLabel, formatReturnNotice } from './consentText'
 
 const route = useRoute()
+const session = useSessionStore()
 const asText = (value: unknown) => (typeof value === 'string' ? value : '')
 const request = computed<ConsentRequest>(() => ({
   clientId: asText(route.query.client_id),
   redirectUri: asText(route.query.redirect_uri),
   scope: asText(route.query.scope),
+  phoneName: [route.query.phone_name ?? []].flat().join(','),
   query: route.fullPath.split('?')[1] ?? '',
 }))
 
@@ -37,6 +40,8 @@ const options: CheckboxOption[] = tokenPermissions.map((permission) => ({
   fixed: permission.value === readPermission,
   attrs: permission.hook ? { [permission.hook]: '' } : undefined,
 }))
+/** Set when the Kung Food app asks: there is nothing to choose then. */
+const phone = computed(() => details.value?.phoneName ?? null)
 const households = computed(() => (details.value?.households ?? []).map((h) => ({ label: h.name, value: h.id })))
 
 onMounted(async () => {
@@ -58,8 +63,8 @@ async function answer(allow: boolean) {
     await answerConsent(
       request.value,
       allow,
-      allow ? household.value : undefined,
-      allow ? chosen.value.filter((value) => value !== readPermission) : undefined,
+      allow && !phone.value ? household.value : undefined,
+      allow && !phone.value ? chosen.value.filter((value) => value !== readPermission) : undefined,
     )
     continueAuthorization(request.value.query)
   } catch (error) {
@@ -76,6 +81,25 @@ async function answer(allow: boolean) {
     <p v-if="state === 'empty'" class="text-ink-muted" data-consent-empty>{{ noRequest }}</p>
     <p v-else-if="state === 'loading'" class="text-ink-muted">Loading…</p>
     <AppAlert v-else-if="state === 'refused'" data-consent-refused>{{ failure || notAccepted }}</AppAlert>
+
+    <template v-else-if="phone">
+      <div>
+        <div class="flex items-center gap-1">
+          <h1 class="text-title font-semibold">{{ appSignInTitle }}</h1>
+          <AppInfo label="About signing in the app" data-consent-about>
+            <p v-for="line in aboutAppSignIn" :key="line">{{ line }}</p>
+          </AppInfo>
+        </div>
+        <p class="mt-1 text-ink-muted break-words" data-consent-phone>{{ formatPhoneSignIn(phone, session.account?.email ?? '') }}</p>
+      </div>
+
+      <AppAlert tone="caution" data-consent-caution>{{ appSignInCaution }}</AppAlert>
+
+      <form class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end" novalidate @submit.prevent="answer(true)">
+        <AppButton variant="secondary" :label="cancelSignInLabel" :disabled="working" data-consent-deny @click="answer(false)" />
+        <AppButton type="submit" :label="signInLabel" :loading="working" data-consent-allow />
+      </form>
+    </template>
 
     <template v-else-if="details">
       <div>

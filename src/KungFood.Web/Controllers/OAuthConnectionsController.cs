@@ -12,16 +12,18 @@ namespace KungFood.Web.Controllers;
 /// <summary>The apps a member allowed to use a household through `/mcp` by signing in, which the member can end.</summary>
 [ApiController]
 [Route("/api/oauth/connections")]
-[Authorize(Policy = SignedInPolicy.Name)]
+[Authorize(Policy = BrowserSessionPolicy.Name)]
 public sealed class OAuthConnectionsController(IMessageBus bus) : ControllerBase
 {
     /// <summary>Lists the signed-in member's own connections, newest first.</summary>
     /// <remarks>One per app and household, in every household the member allowed an app in. Never a token.</remarks>
     /// <response code="200">The member's connections.</response>
     /// <response code="401">Nobody is signed in.</response>
+    /// <response code="403">The request is the mobile app's (`browser-session-needed`).</response>
     [HttpGet(Name = "ListOAuthConnections")]
     [ProducesResponseType<IReadOnlyList<OAuthConnectionDetail>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, Problems.ContentType)]
     public async Task<ActionResult<IReadOnlyList<OAuthConnectionDetail>>> List(
         CancellationToken cancellationToken
     ) =>
@@ -43,11 +45,13 @@ public sealed class OAuthConnectionsController(IMessageBus bus) : ControllerBase
     /// <response code="204">The connection is ended.</response>
     /// <response code="400">The request header is missing.</response>
     /// <response code="401">Nobody is signed in.</response>
+    /// <response code="403">The request is the mobile app's (`browser-session-needed`).</response>
     /// <response code="404">The member has no such connection (`no-such-oauth-connection`). Another member's reads the same.</response>
     [HttpDelete("{connectionId:guid}", Name = "EndOAuthConnection")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, Problems.ContentType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, Problems.ContentType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, Problems.ContentType)]
     public async Task<ActionResult> End(Guid connectionId, CancellationToken cancellationToken)
     {

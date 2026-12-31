@@ -14,6 +14,7 @@ namespace KungFood.Web.Controllers;
 [ApiController]
 [Route("/api/households/{householdId:guid}/access-tokens")]
 [Authorize(Policy = HouseholdMemberPolicy.Name)]
+[Authorize(Policy = BrowserSessionPolicy.Name)]
 public sealed class AccessTokensController(IMessageBus bus) : ControllerBase
 {
     /// <summary>Lists the signed-in member's access tokens in this household, newest first.</summary>
@@ -21,10 +22,12 @@ public sealed class AccessTokensController(IMessageBus bus) : ControllerBase
     /// <param name="householdId">The household's id.</param>
     /// <response code="200">The member's tokens.</response>
     /// <response code="401">Nobody is signed in.</response>
+    /// <response code="403">The request is the mobile app's (`browser-session-needed`).</response>
     /// <response code="404">There is no such household.</response>
     [HttpGet(Name = "ListAccessTokens")]
     [ProducesResponseType<IReadOnlyList<AccessTokenDetail>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, Problems.ContentType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, Problems.ContentType)]
     public async Task<ActionResult<IReadOnlyList<AccessTokenDetail>>> List(
         Guid householdId,
@@ -53,12 +56,14 @@ public sealed class AccessTokensController(IMessageBus bus) : ControllerBase
     /// <response code="201">The token, with its secret.</response>
     /// <response code="400">The name is not 1 to 60 characters without control characters (`access-token-name-invalid`), the permission is not known (`access-token-permission-invalid`), the lifetime is not known (`access-token-lifetime-invalid`), or the request header is missing.</response>
     /// <response code="401">Nobody is signed in.</response>
+    /// <response code="403">The request is the mobile app's (`browser-session-needed`).</response>
     /// <response code="404">There is no such household.</response>
     /// <response code="409">The member already has 10 tokens in this household (`access-token-limit-reached`).</response>
     [HttpPost(Name = "MakeAccessToken")]
     [ProducesResponseType<CreatedAccessToken>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, Problems.ContentType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, Problems.ContentType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, Problems.ContentType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, Problems.ContentType)]
     public async Task<ActionResult<CreatedAccessToken>> Make(
@@ -87,11 +92,13 @@ public sealed class AccessTokensController(IMessageBus bus) : ControllerBase
     /// <response code="204">The token is revoked.</response>
     /// <response code="400">The request header is missing.</response>
     /// <response code="401">Nobody is signed in.</response>
+    /// <response code="403">The request is the mobile app's (`browser-session-needed`).</response>
     /// <response code="404">There is no such household, or the member has no such token (`no-such-access-token`). Another member's token reads the same.</response>
     [HttpDelete("{tokenId:guid}", Name = "RevokeAccessToken")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, Problems.ContentType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, Problems.ContentType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, Problems.ContentType)]
     public async Task<ActionResult> Revoke(
         Guid householdId,

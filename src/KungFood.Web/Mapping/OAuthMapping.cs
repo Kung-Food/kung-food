@@ -12,7 +12,8 @@ internal static class OAuthMapping
             consent.RedirectHost,
             consent.OnlyLoopbackRedirects,
             consent.Requested.ToNames(),
-            [.. consent.Households.Select(h => new OAuthHouseholdOption(h.Id, h.Name))]
+            [.. consent.Households.Select(h => new OAuthHouseholdOption(h.Id, h.Name))],
+            consent.PhoneName
         );
 
     public static OAuthConnectionDetail ToDetail(this OAuthConnectionWithHousehold listing) =>

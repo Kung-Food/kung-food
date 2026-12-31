@@ -28,6 +28,7 @@ internal sealed class EdgeOnlySite : IDisposable
     private readonly List<(Guid Account, Guid Household)> _members = [];
     private readonly List<Guid> _admins = [];
     private readonly List<Guid> _disabled = [];
+    private readonly StandInAccessTokens _tokens = new();
 
     public EdgeOnlySite(
         bool sendsEmail = false,
@@ -83,7 +84,7 @@ internal sealed class EdgeOnlySite : IDisposable
 
                 services.RemoveAll<IMessageBus>();
                 services.RemoveAll<IOAuthAccessTokens>();
-                services.AddSingleton<IOAuthAccessTokens, NoOAuthAccessTokens>();
+                services.AddSingleton<IOAuthAccessTokens>(_tokens);
                 services.AddSingleton<IMessageBus>(Bus);
                 if (cookieSessions)
                     return;
@@ -168,6 +169,19 @@ internal sealed class EdgeOnlySite : IDisposable
                 TestAccountAuthentication.SignedInAtHeader,
                 at.ToString("O")
             );
+        return client;
+    }
+
+    /// <summary>
+    /// Creates a client that sends the mobile app's token for the account and no cookie. The site has to be made with cookie sessions, so
+    /// that the real schemes judge the request.
+    /// </summary>
+    public HttpClient CreatePhoneClient(Guid account, string bearer = "a-phones-token")
+    {
+        _tokens.Phones[bearer] = new PhoneAccess(account, Guid.NewGuid());
+        var client = _site.CreateClient(new() { AllowAutoRedirect = false, HandleCookies = false });
+        client.DefaultRequestHeaders.Add("X-KF-Request", "1");
+        client.DefaultRequestHeaders.Authorization = new("Bearer", bearer);
         return client;
     }
 

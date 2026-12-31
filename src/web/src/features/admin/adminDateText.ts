@@ -1,7 +1,7 @@
+import { formatTimeOfDay } from '@/shared/dateWords'
+
 const formatDay = (date: Date, today: Date) =>
   date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: date.getFullYear() === today.getFullYear() ? undefined : 'numeric' })
-
-const formatTime = (date: Date) => date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
 
 /** "today", "yesterday", "20 December", with the year when it is not this one. */
 export function formatRelativeDay(at: string) {
@@ -17,7 +17,7 @@ export function formatRelativeDay(at: string) {
 export const formatShortDay = (at: string) => formatDay(new Date(at), new Date())
 
 /** "14 December, 09:12", with the year when it is not this one. */
-export const formatDayAndTime = (at: string) => `${formatShortDay(at)}, ${formatTime(new Date(at))}`
+export const formatDayAndTime = (at: string) => `${formatShortDay(at)}, ${formatTimeOfDay(new Date(at))}`
 
 export const formatFullDay = (at: string) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -28,5 +28,5 @@ export function formatLastSignInInRow(at: string | null | undefined) {
 export function formatLastSignInInPanel(at: string | null | undefined) {
   if (!at) return 'Not recorded'
   const day = formatRelativeDay(at)
-  return `${day.charAt(0).toUpperCase()}${day.slice(1)}, ${formatTime(new Date(at))}`
+  return `${day.charAt(0).toUpperCase()}${day.slice(1)}, ${formatTimeOfDay(new Date(at))}`
 }

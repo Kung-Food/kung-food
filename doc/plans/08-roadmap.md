@@ -69,4 +69,4 @@ Answers frustrations 5, 7, 8, 12, 13. Exit: the planner prefers what is in the h
 11. [Design upgrade](roadmap/4-11-design-upgrade.md). Partly built.
 12. [Helm chart](roadmap/4-12-helm-chart.md). Partly built.
 13. [A household's own model key](roadmap/4-13-own-model-key.md). Built.
-14. [Mobile app](roadmap/4-14-mobile-app.md). Not built.
+14. [Mobile app](roadmap/4-14-mobile-app.md). Partly built.

@@ -8,17 +8,19 @@ namespace KungFood.Web.OAuth;
 
 /// <summary>
 /// What the authorization server needs from configuration: the public origin (the first of <c>Passkeys:Origins</c>) it is the issuer of,
-/// the one resource it grants, and the secret its keys are derived from.
+/// the two resources it grants (<c>/mcp</c> to assistants, <c>/api</c> to the mobile app), and the secret its keys are derived from.
 /// </summary>
 public sealed record OAuthSettings(
     string Origin,
     string Resource,
+    string ApiResource,
     byte[] EncryptionKey,
     byte[] KeyProtectionKey,
     byte[]? SigningKeyPkcs8
 )
 {
     public const string McpPath = "/mcp";
+    public const string ApiPath = "/api";
     private const string ResourceMetadataPath = "/.well-known/oauth-protected-resource";
     public const int MinimumSecretLength = 32;
 
@@ -42,6 +44,7 @@ public sealed record OAuthSettings(
         return new OAuthSettings(
             origin,
             origin + McpPath,
+            origin + ApiPath,
             HKDF.DeriveKey(
                 HashAlgorithmName.SHA256,
                 bytes,

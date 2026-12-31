@@ -11,6 +11,9 @@ export const formatDateInWords = (date: string) =>
 /** The weekday of a `yyyy-MM-dd` date. */
 export const getWeekday = (date: string) => weekdays[new Date(toDayNumber(date) * 86_400_000).getUTCDay()]!
 
+/** "14:05", by the reader's own clock. */
+export const formatTimeOfDay = (date: Date) => date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+
 /** "today", "yesterday", "3 days ago", "5 weeks ago", then the date in words. */
 export function formatTimeSince(date: string, today: string): string {
   const days = toDayNumber(today) - toDayNumber(date)
