@@ -14193,6 +14193,27 @@
         }
       }
     },
+    "/api/server": {
+      "get": {
+        "tags": [
+          "Server"
+        ],
+        "summary": "Says that this is a Kung Food server and which apps work with it, so an app can ask before anyone signs in.",
+        "operationId": "GetServer",
+        "responses": {
+          "200": {
+            "description": "The product and the API levels.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/households/{householdId}/shared-cookbooks/accept": {
       "post": {
         "tags": [
@@ -26156,6 +26177,39 @@
         },
         "description": "The signed-in person\u0027s last view of a recipe."
       },
+      "ServerDetail": {
+        "required": [
+          "product",
+          "apiLevel",
+          "oldestAppLevel"
+        ],
+        "type": "object",
+        "properties": {
+          "product": {
+            "type": "string",
+            "description": "Always \u0060kung-food\u0060, which tells a Kung Food server from a wrong address."
+          },
+          "apiLevel": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Goes up when the API gains something an app will need, or loses something it used.",
+            "format": "int32"
+          },
+          "oldestAppLevel": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The lowest level an app may be written for and still work here.",
+            "format": "int32"
+          }
+        },
+        "description": "What this server is, so that an app can tell whether it works here. It holds no version."
+      },
       "SharedCookbookDetail": {
         "required": [
           "id",
@@ -27841,6 +27895,9 @@
     },
     {
       "name": "Recipes"
+    },
+    {
+      "name": "Server"
     },
     {
       "name": "SharedCookbooks"

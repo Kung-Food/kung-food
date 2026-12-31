@@ -53,6 +53,10 @@ aspire secret set Parameters:google-client-secret "<client secret>" --apphost sr
 
 A request under `/api` with a bearer and no `kf.session` cookie is signed in by `Auth/PhoneAuthenticationHandler.cs`; every other request by the cookie ([ADR 0678](../../doc/decisions/0678-the-api-accepts-the-mobile-apps-sign-in.md)). An action the app must not take names `BrowserSession` in place of `SignedIn`, or beside `HouseholdMember`, and declares its 403; `TheAppsTokenOverTheApi` pins the list. `OAuth/` holds what differs for this client: `PhoneRefreshTokenRedemption` and `PhoneRevocation`, which runs before OpenIddict's own revocation of the token.
 
+## What this server is
+
+`GET /api/server` is anonymous and tells an app the product and the API levels, never a version ([ADR 0680](../../doc/decisions/0680-a-server-says-its-api-level.md)). The levels are in `Hosting/ApiLevels.cs`, which says when to raise each.
+
 ## Setting up the OAuth server
 
 `OAuth:KeySecret` (at least 32 characters) is required; the AppHost generates and keeps it as the parameter `oauth-key-secret`. Every key of the authorization server comes from it ([ADR 0080](../../doc/decisions/0080-oauth-authorization-server.md), decision 10), so keep it: changing it ends every connection an assistant has made, and the host refuses to start if the stored signing key cannot be opened with it. The issuer and the resource are the first of `Passkeys:Origins` and its `/mcp`. `ClientMetadata:ExtraHosts` adds hosts a `client_id` may name beside `claude.ai` and `chatgpt.com`. `OAuth/` holds the wiring; the endpoints are `OAuth*Controller` and are not in the OpenAPI document except the consent API.

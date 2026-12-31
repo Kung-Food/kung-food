@@ -176,6 +176,7 @@ The words this project uses, each with one meaning. Plans and code use these nam
 
 | Term | Meaning |
 |---|---|
+| API level | A whole number a server gives at `/api/server`, raised when the API gains something an app will need or loses something it used. An app written for level N works when `oldestAppLevel <= N <= apiLevel`. A kept copy in `src/web/released-apps` is named for its app's level ([ADR 0680](decisions/0680-a-server-says-its-api-level.md)). |
 | Golden fixture | A shared table of inputs and expected outputs that both the C# and TypeScript Kitchen engines must pass. |
 | Port | An interface in `KungFood.Repositories` that a data source implements, such as `IRecipeRepository`. |
 | Blob | A file kept for a household (a photo, an upload, an original), with its content type ([ADR 0008](decisions/0008-s3-emulator-and-blob-keys.md)). |
