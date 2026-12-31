@@ -7,6 +7,8 @@ The files are:
 - `src/web/openapi.json`
 - `src/web/src/theme.css`
 - `src/web/public/icon.svg`
+- everything in `src/web/src/features/recipe/cover/`
+- `src/fixtures/recipe-covers.json`
 - everything in `src/KungFood.Kitchen/`
 - everything in `src/fixtures/kitchen/`
 
