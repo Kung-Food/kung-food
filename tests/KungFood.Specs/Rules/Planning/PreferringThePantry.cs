@@ -169,14 +169,15 @@ public class PreferringThePantry
     }
 
     [Test]
-    public async Task Spices_oils_and_baking_staples_are_never_to_buy()
+    public async Task Spices_oils_baking_staples_and_water_are_never_to_buy()
     {
         var seasoned = With(
             "Seasoned chicken",
             CreateLineFood("chicken", FoodCategory.Poultry),
             CreateLineFood("cumin", FoodCategory.Spice),
             CreateLineFood("olive-oil", FoodCategory.OilOrFat),
-            CreateLineFood("flour", FoodCategory.BakingStaple)
+            CreateLineFood("flour", FoodCategory.BakingStaple),
+            CreateLineFood("water", FoodCategory.Beverage)
         );
         var oneToBuy = With(
             "Chicken and leek",

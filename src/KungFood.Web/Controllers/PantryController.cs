@@ -43,7 +43,7 @@ public sealed class PantryController(IMessageBus bus) : ControllerBase
 
     /// <summary>Reads what the pantry says of each recipe.</summary>
     /// <remarks>
-    /// Each ingredient line is on hand (its catalogue food is have or low in some location), to buy (not on hand and not a staple, or a staple the pantry lists as out everywhere), a staple (a spice, oil or fat, or baking staple the pantry does not list) or unrecognised (the catalogue does not know its food). A recipe's missing foods are the distinct foods of its to-buy lines. Amounts are not compared. A recipe's `useSoon` lists the foods of its own lines that are have or low and whose soonest use-by date from `today` on is today or one of the next 6 days. Nothing is made or changed.
+    /// Each ingredient line is on hand (its catalogue food is have or low in some location), to buy (not on hand and not a staple, or a staple the pantry lists as out everywhere), a staple (a spice, oil or fat, baking staple or water the pantry does not list) or unrecognised (the catalogue does not know its food). A recipe's missing foods are the distinct foods of its to-buy lines. Amounts are not compared. A recipe's `useSoon` lists the foods of its own lines that are have or low and whose soonest use-by date from `today` on is today or one of the next 6 days. Nothing is made or changed.
     /// </remarks>
     /// <param name="householdId">The household's id.</param>
     /// <param name="today">The caller's own date, `yyyy-MM-dd`.</param>

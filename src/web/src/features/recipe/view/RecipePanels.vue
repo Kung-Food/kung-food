@@ -161,7 +161,7 @@ defineExpose({ showStep })
                 <li>Substitute: something in your pantry can be used instead. It is never a food someone here does not eat, but check that it is not made from one.</li>
                 <li>Suggestion: an AI model’s idea for something to use instead, so judge it yourself.</li>
                 <li>Check: Kung Food does not know this food, so look for it yourself.</li>
-                <li>No mark: it is in the pantry, or it is a spice, oil or baking staple Kung Food assumes you have.</li>
+                <li>No mark: it is in the pantry, or it is water or a spice, oil or baking staple Kung Food assumes you have.</li>
               </ul></AppInfo
             >
           </div>

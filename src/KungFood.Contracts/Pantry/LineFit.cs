@@ -12,7 +12,7 @@ public enum LineFit
     /// <summary>Its food is not on hand, or is a staple the pantry lists as out everywhere.</summary>
     ToBuy,
 
-    /// <summary>A spice, oil or fat, or baking staple the pantry does not list.</summary>
+    /// <summary>A spice, oil or fat, baking staple or water the pantry does not list.</summary>
     Staple,
 
     /// <summary>Its food is to buy, and something on hand can stand in for it.</summary>

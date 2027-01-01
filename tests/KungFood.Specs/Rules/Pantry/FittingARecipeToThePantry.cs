@@ -23,10 +23,16 @@ public class FittingARecipeToThePantry
     private static RecipePantryFit ComputeFit(
         HouseholdPantry pantry,
         params RecipeLineText[] lines
+    ) => ComputeFit(Catalogue, pantry, lines);
+
+    private static RecipePantryFit ComputeFit(
+        FoodCatalogue catalogue,
+        HouseholdPantry pantry,
+        params RecipeLineText[] lines
     ) =>
         RecipePantryFit.AssessRecipe(
             lines,
-            Catalogue,
+            catalogue,
             PantryRules.FindOnHandFoods(pantry),
             PantryRules.FindOutOfStockFoods(pantry),
             Substitutes.None,
@@ -189,6 +195,29 @@ public class FittingARecipeToThePantry
             .That(GetLineFits(fit))
             .IsEquivalentTo([LineFit.ToBuy, LineFit.Staple], CollectionOrdering.Matching);
         await Assert.That(fit.Missing).IsEquivalentTo(["Salt"], CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task Water_is_a_staple_and_other_drinks_are_not()
+    {
+        var unlisted = ComputeFit(
+            FoodSeed.BuildCatalogue(),
+            CreatePantry(("rice", StockState.Have)),
+            CreateLine("1 cup cold water"),
+            CreateLine("1 cup tonic water")
+        );
+        var listedAsOut = ComputeFit(
+            FoodSeed.BuildCatalogue(),
+            CreatePantry(("rice", StockState.Have), ("water", StockState.Out)),
+            CreateLine("1 cup cold water")
+        );
+
+        await Assert
+            .That(GetLineFits(unlisted))
+            .IsEquivalentTo([LineFit.Staple, LineFit.ToBuy], CollectionOrdering.Matching);
+        await Assert
+            .That(GetLineFits(listedAsOut))
+            .IsEquivalentTo([LineFit.ToBuy], CollectionOrdering.Matching);
     }
 
     [Test]
