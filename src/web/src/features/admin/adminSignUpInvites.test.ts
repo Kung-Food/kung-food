@@ -54,13 +54,18 @@ async function openForm(app: Awaited<ReturnType<typeof open>>) {
 
 beforeEach(() => {
   localStorage.clear()
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 20, 10, 0))
   stubViewport(1280)
   invites = []
   canEmail = false
   made = { id: 'i-9', token: 'dG9rZW50b2tlbnRva2VudG9rZW50b2tlbnRva2VudG9rZW4', expiresAt: '2027-01-03T09:00:00Z', emailed: false }
   requests = []
 })
-afterEach(() => apps.splice(0).forEach((app) => app.unmount()))
+afterEach(() => {
+  apps.splice(0).forEach((app) => app.unmount())
+  vi.useRealTimers()
+})
 
 describe('the open invites', () => {
   it('has a heading under the choice, an info popover and an empty line when nothing is open', async () => {
