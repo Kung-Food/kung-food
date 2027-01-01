@@ -5,6 +5,7 @@ Phase 3, item 2. [Epic 24](https://github.com/Kung-Food/kung-food/issues/24). Pa
 ## Built
 
 - Each ingredient line is on hand, to buy, a staple or unrecognised by one rule the planner shares; a staple the pantry lists as out is to buy, in the planner too ([ADR 0090](../../decisions/0090-pantry-fit-on-recipes.md), issue 354).
+- Water is a staple ([ADR 0682](../../decisions/0682-water-is-a-staple.md), issue 682).
 - `GET /pantry/recipes` and `GET /pantry/recipes/{recipeId}` answer the missing foods and the fit of each line ([ADR 0090](../../decisions/0090-pantry-fit-on-recipes.md)).
 - The recipe list has a "Can make now" filter and a "Fewest to buy" order, `sort=pantry` ([ADR 0172](../../decisions/0172-the-recipe-list-shows-verdicts-and-filters-on-the-device.md)).
 - Each card says "Nothing to buy", "Buy leek", "5 to buy" or " · 2 to check", and a status says how many recipes need nothing ([ADR 0090](../../decisions/0090-pantry-fit-on-recipes.md)).

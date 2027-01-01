@@ -50,13 +50,18 @@ public static class PantryRules
             .Select(g => g.Key)
             .ToHashSet();
 
-    /// <summary>The categories people seldom list on a shopping list: they are to buy only when the pantry lists them as out.</summary>
-    public static readonly IReadOnlySet<FoodCategory> NeverToBuy = new HashSet<FoodCategory>
-    {
-        FoodCategory.Spice,
-        FoodCategory.OilOrFat,
-        FoodCategory.BakingStaple,
-    };
+    private const string Water = "water";
+
+    /// <summary>
+    /// Whether a household is assumed to have the food: a spice, an oil or fat, a baking staple or water. It is to buy only when the
+    /// pantry lists it as out.
+    /// </summary>
+    public static bool IsStaple(Food food) =>
+        food.Id == Water
+        || food.Category
+            is FoodCategory.Spice
+                or FoodCategory.OilOrFat
+                or FoodCategory.BakingStaple;
 
     /// <summary>
     /// Whether an own item on hand is what a line the catalogue does not know asks for: the line's food has the item's words.
@@ -78,7 +83,7 @@ public static class PantryRules
     ) =>
         food is null ? (coveredByOwnItem ? LineFit.OnHand : LineFit.Unrecognised)
         : onHand.Contains(food.Id) ? LineFit.OnHand
-        : !NeverToBuy.Contains(food.Category) || outOfStock.Contains(food.Id) ? LineFit.ToBuy
+        : !IsStaple(food) || outOfStock.Contains(food.Id) ? LineFit.ToBuy
         : LineFit.Staple;
 
     /// <summary>The name of a location, trimmed; null when nothing is left.</summary>

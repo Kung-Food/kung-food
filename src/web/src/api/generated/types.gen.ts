@@ -144,7 +144,7 @@ export type AddWeekToShoppingListRequest = {
    */
   mealIds: Array<string>;
   /**
-   * True to keep off the list the lines the pantry covers: a food that is have or low in some location, and a spice, oil or fat or baking staple it does not list as out. Amounts are not compared. Absent means false.
+   * True to keep off the list the lines the pantry covers: a food that is have or low in some location, and a spice, oil or fat, baking staple or water it does not list as out. Amounts are not compared. Absent means false.
    */
   leaveOutPantry?: boolean;
   /**

@@ -71,8 +71,13 @@ const readFigure = (app: Mounted, id: string) => readText(app.root.querySelector
 
 beforeEach(() => {
   localStorage.clear()
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 20, 10, 0))
 })
-afterEach(() => apps.splice(0).forEach((app) => app.unmount()))
+afterEach(() => {
+  apps.splice(0).forEach((app) => app.unmount())
+  vi.useRealTimers()
+})
 
 describe('Worth a look', () => {
   it('says nothing needs a look', async () => {
