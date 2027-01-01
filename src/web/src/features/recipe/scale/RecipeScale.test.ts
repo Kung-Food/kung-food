@@ -115,13 +115,16 @@ describe('Scale from what you have', () => {
     expect(scale.value).toBe('2')
   })
 
-  it('lists the lines as written, in order, with the first chosen', async () => {
-    mountScale(makeGroups(chicken, salt, stock, eggs))
+  it('lists the lines with an amount as the recipe shows them, not as imported, in order, with the first chosen', async () => {
+    const sourCream = { ...makeLine('sour-cream', 'Bullet ½ cup sour cream (or crème fraîche)', createExactQuantity(createRational(1n, 2n), findUnit('cup'))), food: 'sour cream', note: 'or crème fraîche' }
+    const butter = { ...makeLine('butter', 'Bullet 250 g butter', createExactQuantity(createRational(250n), findUnit('g'))), food: 'butter' }
+    const yolks = { ...makeLine('yolks', 'Bullet 2 egg yolks', createExactQuantity(createRational(2n))), food: 'egg yolks' }
+    mountScale(makeGroups(sourCream, salt, butter, yolks))
     await openDialog()
 
     const select = labelled('select[name="ingredient"]') as HTMLSelectElement
-    expect([...select.options].map((option) => option.textContent)).toEqual(['1 1/2 lb chicken thighs', '1 cup chicken stock', '2 eggs'])
-    expect(select.value).toBe('chicken')
+    expect([...select.options].map((option) => option.textContent)).toEqual(['½ cup sour cream, or crème fraîche', '250 g butter', '2 egg yolks'])
+    expect(select.value).toBe('sour-cream')
   })
 
   it('offers the weight units for a weight line, starting on the line own unit', async () => {

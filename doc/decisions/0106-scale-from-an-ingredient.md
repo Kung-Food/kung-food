@@ -29,3 +29,5 @@ Added later: scale modes (discrete and sublinear) are built, see [0129](0129-sca
 Added later: a weight for a count or volume line is built, see [0132](0132-count-bridge.md).
 
 Added later: pan size is built, see [0133](0133-pan-size.md).
+
+Added later: the dialog lists a line by its amount, food and note in the recipe's own units, not as written, because a line corrected after an import keeps its original text.
