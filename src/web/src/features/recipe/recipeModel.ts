@@ -188,3 +188,7 @@ export const weightNote = '~ means about: the weight is estimated from averages 
 /** The food and its note, or the original text when the line has no food. */
 export const formatIngredientLabel = (ingredient: Ingredient) =>
   ingredient.food ? (ingredient.note ? `${ingredient.food}, ${ingredient.note}` : ingredient.food) : ingredient.text
+
+/** The line at the recipe's own scale and in its own units: the amount, the food and its note, or the original text when the line has no food. */
+export const formatIngredientLine = (ingredient: Ingredient) =>
+  ingredient.food ? `${formatIngredientAmount(ingredient, createRational(1n), ingredient.quantity?.unit?.system ?? 'us')} ${formatIngredientLabel(ingredient)}`.trim() : ingredient.text

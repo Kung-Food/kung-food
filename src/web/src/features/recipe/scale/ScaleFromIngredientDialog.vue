@@ -5,7 +5,7 @@ import AppButton from '@/ui/AppButton.vue'
 import AppDialog from '@/ui/AppDialog.vue'
 import AppField from '@/ui/AppField.vue'
 import AppSelect from '@/ui/AppSelect.vue'
-import { formatSpokenEstimate, type Ingredient } from '../recipeModel'
+import { formatIngredientLine, formatSpokenEstimate, type Ingredient } from '../recipeModel'
 import { computeAnchorResult, listUnitChoices, findWeightBridge } from './scaleFromIngredient'
 import { formatFactor, formatMultiplier } from './servings'
 
@@ -19,7 +19,7 @@ const unit = ref('')
 const each = ref('')
 
 const line = computed(() => props.lines.find((candidate) => candidate.id === lineId.value) ?? props.lines[0])
-const lineOptions = computed(() => props.lines.map((candidate) => ({ label: candidate.text, value: candidate.id })))
+const lineOptions = computed(() => props.lines.map((candidate) => ({ label: formatIngredientLine(candidate), value: candidate.id })))
 const units = computed(() => (line.value?.quantity ? listUnitChoices(line.value.quantity) : []))
 const bridge = computed(() => (line.value ? findWeightBridge(line.value, unit.value) : ({ kind: 'none' } as const)))
 const unitLabel = computed(() => units.value.find((choice) => choice.value === unit.value)?.label ?? '')
