@@ -15,4 +15,4 @@ What happened in a cookbook that another household has or reads, and what is new
 
 ## Where things are
 
-`CookbookActivityController`. Web app: `features/cookbookActivity/` (the store, the What's new button and its panel), with the count on `CookbookTile`, `AppNavItem` and the phone's recipe list.
+`CookbookActivityController`. Web app: `features/cookbookActivity/` (the store, the What's new button and its panel), with the count on `CookbookTile`, `AppNavItem`, `MoreTab` and the phone's recipe list.

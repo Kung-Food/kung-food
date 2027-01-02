@@ -61,3 +61,5 @@ Added later: a household can share a cookbook with another household to read, se
 Added later: a cookbook can be divided into sections made by hand, so the order is the recipes in no section and then each section, see [0101](0101-sections-in-a-cookbook.md).
 
 Added later: see [ADR 0182](0182-a-shelf-of-covers-and-panels-for-a-cookbook.md): a cookbook has a colour and a cover picture, and its page works through side panels.
+
+Added later: see [0685](0685-more-in-the-phones-bottom-bar.md). On a phone Cookbooks is under More in the bottom bar, and its pages mark More.

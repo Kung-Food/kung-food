@@ -189,7 +189,7 @@ describe('opening a recipe', () => {
   it('on a 390 px window shows ingredients, method and notes as tabs, with the bottom bar visible', async () => {
     const app = await openRecipe(390, 390)
     expect([...app.root.querySelectorAll('main [role="tab"]')].map((t) => t.textContent?.trim())).toEqual(['Ingredients', 'Instructions'])
-    expect([...app.root.querySelectorAll('[data-shell="phone"] nav a')].map((a) => a.getAttribute('aria-label') ?? a.textContent?.trim())).toEqual(['Tonight', 'Recipes', 'Plan', 'Pantry', 'Shopping'])
+    expect(app.root.querySelector('[data-shell="phone"] nav a[aria-current="page"]')?.textContent?.trim()).toBe('Recipes')
   })
 
   it('says so when there is no such recipe', async () => {

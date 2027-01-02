@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { RouterLink, useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import AppIcon from './AppIcon.vue'
 import type { AppIconName } from './icons'
+import { formatTally, getNavItemClasses, isUnder } from './navItemLook'
 
 const props = withDefaults(
   defineProps<{
@@ -22,16 +23,13 @@ const props = withDefaults(
   { layout: 'inline' },
 )
 
-const formatTally = (tally = 0) => (tally <= 0 ? '' : tally > 99 ? '99+' : String(tally))
 const badgeText = computed(() => formatTally(props.badge))
 const countText = computed(() => formatTally(props.count))
 
 const route = useRoute()
 const router = useRouter()
 const current = computed(() =>
-  [router.resolve(props.to).path, ...(props.alsoUnder ?? [])].some(
-    (base) => route.path === base || (!props.exact && route.path.startsWith(`${base}/`)),
-  ),
+  [router.resolve(props.to).path, ...(props.alsoUnder ?? [])].some((base) => (props.exact ? route.path === base : isUnder(route.path, base))),
 )
 </script>
 
@@ -41,15 +39,7 @@ const current = computed(() =>
       :href="href"
       :aria-current="current ? 'page' : undefined"
       :aria-label="accessibleName"
-      class="relative flex items-center no-underline"
-      :class="[
-        layout === 'stacked'
-          ? 'min-h-13 min-w-11 flex-col justify-center gap-1 rounded-xl px-1 py-1.5 text-xs font-semibold'
-          : 'min-h-(--kf-target) min-w-(--kf-target) gap-3 rounded-[0.625rem] px-3 py-1 text-[0.9375rem]',
-        current
-          ? 'bg-bar-current font-semibold text-bar-current-ink'
-          : ['text-bar-ink hover:bg-white/10', layout === 'inline' ? 'font-medium' : ''],
-      ]"
+      :class="getNavItemClasses(layout, current)"
       @click="navigate"
     >
       <slot name="icon"><AppIcon v-if="icon" :name="icon" :class="['shrink-0', layout === 'stacked' ? 'size-5.5' : 'size-5']" /></slot>

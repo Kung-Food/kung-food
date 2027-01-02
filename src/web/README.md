@@ -46,7 +46,7 @@ Something that polls (an import, a photo being made) stops when the page is hidd
 ## Adding a feature
 
 1. Add the endpoint to the API and run `./build.ps1 Test-Web --update-golden` once, then `./build.ps1 Generate-Api` so `src/api/generated/` follows `openapi.json`.
-2. Make `src/features/<feature>/` with a source, a composable, the pure logic and the components, and a page in `src/pages/` with its route. Add a navigation entry in `layout/navItems.ts` if people should reach it from the shell.
+2. Make `src/features/<feature>/` with a source, a composable, the pure logic and the components, and a page in `src/pages/` with its route. Add a navigation entry in `layout/navItems.ts` if people should reach it from the shell: in the side bar, and on a phone in the bottom bar or under its More.
 3. Write the Vitest specs first, beside the code ([hard rule 2](../../CLAUDE.md#hard-rules)); take expected amounts from the golden fixtures, not from the code under test.
 4. Use the `ui/` wrappers. If a control is missing, add a wrapper.
 5. Record why in an ADR and update the item's file in `doc/plans/roadmap/` in the same change (hard rule 6).

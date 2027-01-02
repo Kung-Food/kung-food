@@ -33,6 +33,7 @@ Phase 4, item 11. [Epic 543](https://github.com/Kung-Food/kung-food/issues/543),
 - Slice 19: the admin pages in blue with their own bars, what needs a look first, and one side panel for each household or account ([ADR 0186](../../decisions/0186-admin-in-blue-with-what-needs-a-look-first.md), issue 579).
 - Slice 19: Limits in place of Settings, and the log as sentences ([ADR 0186](../../decisions/0186-admin-in-blue-with-what-needs-a-look-first.md)).
 - After it: a member chooses Tonight, Recipes or Shopping as the page the app opens on, saved on their account ([ADR 0219](../../decisions/0219-a-member-chooses-the-start-page.md), issue 649).
+- After it: the phone's bottom bar starts with Recipes and ends with More, a menu with Cookbooks, Menus, Pantry and Account ([ADR 0685](../../decisions/0685-more-in-the-phones-bottom-bar.md), issue 685).
 
 ## Not built
 

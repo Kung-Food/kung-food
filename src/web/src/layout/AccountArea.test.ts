@@ -40,22 +40,24 @@ afterEach(() => {
 })
 
 describe('the phone shell', () => {
-  it('has five tabs, Tonight first, no You tab and no signed-in block on the page', async () => {
+  it('has no You tab and no signed-in block on the page', async () => {
     stubViewport(390)
     const app = await mountRoutedApp('/recipes', signedIn, true)
-    const tabs = [...nav(app.root).querySelectorAll('a')]
 
-    expect(tabs.map((a) => a.querySelector('span:last-child')?.textContent?.trim())).toEqual([
-      'Tonight',
-      'Recipes',
-      'Plan',
-      'Pantry',
-      'Shopping',
-    ])
+    expect(accountLink(app.root)).toBeNull()
     expect(app.root.querySelector('main')!.textContent).not.toContain('Signed in as')
     expect(app.root.querySelector('main [aria-label="Account"]')).toBeNull()
     expect(app.button('Sign out')).toBeUndefined()
     expect(app.root.querySelector('[aria-label="Theme"]')).toBeNull()
+    app.stop()
+  })
+
+  it('has only the You tab for a suspended household, with no More', async () => {
+    stubViewport(390)
+    const app = await mountRoutedApp('/recipes', buildSuspendedRoutes(casey), true)
+    await vi.waitFor(() => expect(accountLink(app.root)).not.toBeNull())
+
+    expect([...nav(app.root).querySelectorAll('a, button')]).toEqual([accountLink(app.root)])
     app.stop()
   })
 

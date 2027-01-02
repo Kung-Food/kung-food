@@ -4,7 +4,7 @@ using static Microsoft.Playwright.Assertions;
 
 namespace KungFood.Acceptance.Screens;
 
-/// <summary>The "More for ..." menus that hold the less used actions of a recipe, a cookbook or a line.</summary>
+/// <summary>The "More" menus: the less used actions of a recipe, a cookbook or a line, and the other places of a phone's bottom bar.</summary>
 public static class MoreMenu
 {
     public static async Task OpenAsync(Device device, ILocator scope, string menu)

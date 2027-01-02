@@ -13,10 +13,14 @@ public sealed class PantryScreen(Device device)
 
     public async Task OpenAsync()
     {
-        await device
-            .Page.GetByRole(AriaRole.Link, new() { Name = "Pantry", Exact = true })
-            .Locator("visible=true")
-            .ClickAsync();
+        var navigation = device.Page.GetByRole(AriaRole.Navigation, new() { Name = "Main" });
+        var link = navigation.GetByRole(AriaRole.Link, new() { Name = "Pantry", Exact = true });
+        var more = navigation.GetByRole(AriaRole.Button, new() { Name = "More", Exact = true });
+        await Expect(link.Or(more)).ToBeVisibleAsync();
+        if (await more.IsVisibleAsync())
+            await MoreMenu.ChooseAsync(device, navigation, "More", "Pantry");
+        else
+            await link.ClickAsync();
         await Expect(device.Page).ToHaveURLAsync(new Regex("/pantry$"));
         await Expect(Page).ToBeVisibleAsync();
     }

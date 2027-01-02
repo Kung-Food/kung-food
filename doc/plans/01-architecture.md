@@ -263,13 +263,13 @@ To add an icon, add `'lucide:<name>'` to `appIcons` in `src/ui/icons.ts`. A name
 
 ### App shell
 
-`src/layout/AppShell.vue` holds the skip link, the one `nav` landmark, `main` and the router view. Its arrangement follows the window: at 64 rem and wider the navigation is a left sidebar, below that a bottom bar padded for `env(safe-area-inset-*)` (the page sets `viewport-fit=cover`). Only one of the two is rendered, chosen by `matchMedia` in `ui/useMediaQuery`, so assistive technology sees a single navigation. The destinations are in `src/layout/navItems.ts`; the bottom bar has fewer, with cookbooks under Recipes and menus under Plan. `/` redirects to `/recipes`. Inside a page, `AppPanels` measures its own box with a `ResizeObserver` (`useContainerWidth`), so it adapts to the room the shell leaves it rather than to the window. Pages do not render their own `main`.
+`src/layout/AppShell.vue` holds the skip link, the one `nav` landmark, `main` and the router view. Its arrangement follows the window: at 64 rem and wider the navigation is a left sidebar, below that a bottom bar padded for `env(safe-area-inset-*)` (the page sets `viewport-fit=cover`). Only one of the two is rendered, chosen by `matchMedia` in `ui/useMediaQuery`, so assistive technology sees a single navigation. The destinations are in `src/layout/navItems.ts`; the bottom bar has fewer, and its More (`src/layout/MoreTab.vue`) opens a menu with the rest. `/` redirects to `/recipes`. Inside a page, `AppPanels` measures its own box with a `ResizeObserver` (`useContainerWidth`), so it adapts to the room the shell leaves it rather than to the window. Pages do not render their own `main`.
 
 ### Wrappers
 
 The wrappers in `src/web/src/ui/` are `AppButton`, `AppField`, `AppSegmentedControl`, `AppChip`, `AppTabs` and `AppSidePanel` (plus `AppIcon`, `AppAccordion` and `AppRoot`). Each wraps one Nuxt UI component: Button, FormField with Input, RadioGroup, Badge, Tabs and Slideover (a bottom sheet on a phone, a side panel on a desktop). Slideover is used rather than Drawer because Drawer's underlying library blocks auto-focus, so keyboard focus stayed behind the overlay.
 
-Two more wrappers serve the app shell: `AppNavItem` (a router link with an icon and label that sets `aria-current="page"` on its destination and on pages beneath it) and `AppPanels` (columns when its own container is wide enough, tabs when it is not). Both are in the `/ui` gallery.
+Three more wrappers serve the app shell: `AppNavItem` (a router link with an icon and label that sets `aria-current="page"` on its destination and on pages beneath it), `AppNavButton` (a button that looks the same, for More) and `AppPanels` (columns when its own container is wide enough, tabs when it is not). All are in the `/ui` gallery.
 
 A wrapper exposes only the props, events and slots the app needs now, with its own types (for example `AppButton` takes `variant: 'primary' | 'secondary' | 'quiet'`, not Nuxt UI's colour and variant pair). It never re-exports Nuxt UI's prop surface. Need something new? Add it to the wrapper, with a test.
 

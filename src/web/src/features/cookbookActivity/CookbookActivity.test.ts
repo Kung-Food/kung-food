@@ -4,6 +4,7 @@ import { clearOffline } from '@/features/offline/offlineStore'
 import { cook } from '@/test/authFakes'
 import { chooseFromMenu, findMenuButton } from '@/test/menus'
 import { stubContainerWidth } from '@/test/containerWidth'
+import { findMoreTab, openMoreMenu } from '@/test/moreMenu'
 import { mountRoutedApp } from '@/test/mountRoutedApp'
 import { household, householdId, soup } from '@/test/recipeFakes'
 import { stubViewport } from '@/test/viewport'
@@ -113,9 +114,14 @@ describe('what is new in cookbooks', () => {
     expect(readText(app.root.querySelector('nav a[aria-label="Cookbooks, 3 new"] [data-nav-badge]'))).toBe('3')
   })
 
-  it('shows the total on Recipes in the phone bar, which leads to the cookbooks', async () => {
+  it('shows the total on More in the phone bar and on Cookbooks in its menu', async () => {
     const app = await open('/recipes', 375)
-    await vi.waitFor(() => expect(app.root.querySelector('nav a[aria-label="Recipes, 3 new in cookbooks"]')).not.toBeNull())
+    await vi.waitFor(() => expect(findMoreTab(app.root).getAttribute('aria-label')).toBe('More, 3 new in cookbooks'))
+    expect([...app.root.querySelectorAll('[data-nav-badge]')].map(readText)).toEqual(['3'])
+
+    const cookbooks = (await openMoreMenu(app.root))[0]!
+    expect(cookbooks.getAttribute('aria-label')).toBe('Cookbooks, 3 new')
+    expect(readText(cookbooks.querySelector('[data-menu-badge]'))).toBe('3')
   })
 
   it('puts a line above the recipe list on a phone that leads to the cookbooks', async () => {

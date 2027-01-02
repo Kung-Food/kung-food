@@ -15,6 +15,7 @@ import AppInfo from '@/ui/AppInfo.vue'
 import AppLongRows from '@/ui/AppLongRows.vue'
 import AppMenu from '@/ui/AppMenu.vue'
 import AppMeter from '@/ui/AppMeter.vue'
+import AppNavButton from '@/ui/AppNavButton.vue'
 import AppNavItem from '@/ui/AppNavItem.vue'
 import AppPanels from '@/ui/AppPanels.vue'
 import AppPhoto from '@/ui/AppPhoto.vue'
@@ -362,6 +363,7 @@ const longRows = Array.from({ length: 1000 }, (_, at) => ({ id: String(at), name
       <div class="kf-on-bar flex max-w-md gap-2 bg-bar p-2">
         <AppNavItem class="flex-1" label="Plan" to="/ui" icon="lucide:calendar-days" layout="stacked" />
         <AppNavItem class="flex-1" label="Pantry" to="/pantry" icon="lucide:refrigerator" layout="stacked" :badge="3" accessible-name="Pantry, 3 new" />
+        <AppNavButton class="flex-1" label="More" icon="lucide:ellipsis" />
       </div>
       <div class="kf-on-bar max-w-xs space-y-1 bg-bar p-2">
         <AppNavItem label="Recipes" to="/recipes" icon="lucide:book-open" :badge="120" accessible-name="Recipes, 120 new" />
