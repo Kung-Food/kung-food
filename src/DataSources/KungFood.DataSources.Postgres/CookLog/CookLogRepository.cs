@@ -25,6 +25,29 @@ internal sealed class CookLogRepository(KungFoodDbContext db) : ICookLogReposito
             cancellationToken
         );
 
+    public async Task<IReadOnlyList<Domain.CookLog.CookLogEntry>> ListByRecipeIdsAsync(
+        Guid householdId,
+        IReadOnlyCollection<Guid> recipeIds,
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (recipeIds.Count == 0)
+            return [];
+        var asked = recipeIds.ToArray();
+        return await db.RunInHouseholdAsync(
+            householdId,
+            async () =>
+            {
+                var rows = await db
+                    .CookLogEntries.AsNoTracking()
+                    .Where(e => e.HouseholdId == householdId && asked.Contains(e.RecipeId))
+                    .ToListAsync(cancellationToken);
+                return await ComposeAsync(householdId, rows, cancellationToken);
+            },
+            cancellationToken
+        );
+    }
+
     public Task<Domain.CookLog.CookLogEntry?> FindAsync(
         Guid householdId,
         Guid recipeId,

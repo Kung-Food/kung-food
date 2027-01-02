@@ -9,7 +9,7 @@ internal static class HouseholdMapping
             [
                 .. row
                     .Members.OrderBy(m => m.Role)
-                    .ThenBy(m => m.Account.DisplayName, StringComparer.CurrentCultureIgnoreCase)
+                    .ThenBy(m => m.Account.DisplayName, StringComparer.InvariantCultureIgnoreCase)
                     .ThenBy(m => m.AccountId)
                     .Select(m => new Domain.Households.Member(
                         m.AccountId,

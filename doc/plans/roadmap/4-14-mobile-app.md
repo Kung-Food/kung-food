@@ -7,6 +7,7 @@ It has its own repository, [Kung-Food/mobile](https://github.com/Kung-Food/mobil
 
 - `/api` accepts the app's sign-in: the client `kungfood-app`, its consent page, the phones on `/account`, and the actions that stay in a browser ([ADR 0678](../../decisions/0678-the-api-accepts-the-mobile-apps-sign-in.md)).
 - `GET /api/server` says the product and the API levels. A check for changes that break a released app is in `Test-Web`, and is skipped until there is a copy to compare with ([ADR 0680](../../decisions/0680-a-server-says-its-api-level.md)).
+- A stamp for each recipe and an endpoint that gives many recipes at once, so that a phone keeps a copy of a household's recipes ([ADR 0689](../../decisions/0689-a-stamp-for-each-recipe.md)).
 
 ## Not built
 

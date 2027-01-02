@@ -1,5 +1,7 @@
+using KungFood.Domain.CookLog;
 using KungFood.Domain.Eaters;
 using KungFood.Domain.Foods;
+using KungFood.Domain.RecipePhotos;
 using KungFood.Domain.Recipes;
 using KungFood.Repositories;
 
@@ -18,6 +20,22 @@ internal static class RecipeReading
         recipe
             .WithKnownFoods(await foods.GetAsync(cancellationToken))
             .WithHouseholdWeights(await weights.ListAsync(householdId, cancellationToken));
+
+    /// <summary>The recipe as its page shows it: its foods annotated, with its photo and the summary of its cook log entries.</summary>
+    public static Recipe ComposePageRecipe(
+        Recipe found,
+        FoodCatalogue catalogue,
+        IReadOnlyList<Eater> roster,
+        IReadOnlyList<HouseholdFoodWeight> weights,
+        IReadOnlyList<LineFood> foodsToCheck,
+        RecipePhoto? photo,
+        IEnumerable<CookLogEntry> cookLog
+    ) =>
+        AnnotateFoods(found, catalogue, roster, weights, foodsToCheck) with
+        {
+            Photo = photo,
+            CookLog = CookLogRules.Summarise(cookLog),
+        };
 
     /// <summary>The recipe with the catalogue's foods on its lines, weighed by <paramref name="weights"/>, and those of <paramref name="foodsToCheck"/> that an eater of the roster does not eat marked.</summary>
     public static Recipe AnnotateFoods(

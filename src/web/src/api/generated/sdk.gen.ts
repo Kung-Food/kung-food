@@ -384,9 +384,15 @@ import type {
   ListRecipeCommentsData,
   ListRecipeCommentsErrors,
   ListRecipeCommentsResponses,
+  ListRecipeCopiesData,
+  ListRecipeCopiesErrors,
+  ListRecipeCopiesResponses,
   ListRecipesData,
   ListRecipesErrors,
   ListRecipesResponses,
+  ListRecipeStampsData,
+  ListRecipeStampsErrors,
+  ListRecipeStampsResponses,
   ListRecipeTagsData,
   ListRecipeTagsErrors,
   ListRecipeTagsResponses,
@@ -4297,6 +4303,44 @@ export const createRecipe = <ThrowOnError extends boolean = true>(
       ...options.headers,
     },
   });
+
+/**
+ * Lists every recipe of the household with its stamp.
+ *
+ * A stamp covers what the copy of the recipe holds for the signed-in person, so a client that keeps copies reads again only
+ * the recipes whose stamp differs from the one it has. A release of the server may change every stamp.
+ */
+export const listRecipeStamps = <ThrowOnError extends boolean = true>(
+  options: Options<ListRecipeStampsData, ThrowOnError>,
+): RequestResult<
+  ListRecipeStampsResponses,
+  ListRecipeStampsErrors,
+  ThrowOnError
+> =>
+  (options.client ?? client).get<
+    ListRecipeStampsResponses,
+    ListRecipeStampsErrors,
+    ThrowOnError
+  >({ url: "/api/households/{householdId}/recipes/stamps", ...options });
+
+/**
+ * Reads many recipes at once, each with its stamp.
+ *
+ * `recipe` is what reading the recipe answers, and `listing` its item in the recipe list for the signed-in person.
+ * An id the household does not have is left out.
+ */
+export const listRecipeCopies = <ThrowOnError extends boolean = true>(
+  options: Options<ListRecipeCopiesData, ThrowOnError>,
+): RequestResult<
+  ListRecipeCopiesResponses,
+  ListRecipeCopiesErrors,
+  ThrowOnError
+> =>
+  (options.client ?? client).get<
+    ListRecipeCopiesResponses,
+    ListRecipeCopiesErrors,
+    ThrowOnError
+  >({ url: "/api/households/{householdId}/recipes/copies", ...options });
 
 /**
  * Lists the tags in use on the household's recipes.

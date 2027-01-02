@@ -137,6 +137,13 @@ internal static class Problems
         "The search text (`q` of `GET .../recipes`) is longer than 200 characters once trimmed (`RecipeRules.SearchMaxLength`). Nothing is searched. A blank `q` is not refused: it lists every recipe."
     );
 
+    internal static readonly Problem RecipeCopiesTooMany = new(
+        "urn:kungfood:problem:recipe-copies-too-many",
+        "Too many recipes at once",
+        StatusCodes.Status400BadRequest,
+        "`GET .../recipes/copies` was asked for more than 50 different recipes (`RecipeRules.CopiesMax`). None are read."
+    );
+
     internal static readonly Problem RecipeTagInvalid = new(
         "urn:kungfood:problem:recipe-tag-invalid",
         "A tag is not valid",

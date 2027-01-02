@@ -15,6 +15,13 @@ public interface ICookLogRepository
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The entries of all of those recipes with their verdicts, in one read, in no promised order.</summary>
+    Task<IReadOnlyList<CookLogEntry>> ListByRecipeIdsAsync(
+        Guid householdId,
+        IReadOnlyCollection<Guid> recipeIds,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The entry with its verdicts, or null when the household has none with that id on that recipe.</summary>
     Task<CookLogEntry?> FindAsync(
         Guid householdId,

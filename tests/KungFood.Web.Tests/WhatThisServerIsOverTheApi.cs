@@ -5,7 +5,7 @@ namespace KungFood.Web.Tests;
 /// <summary>What anyone is told about this server, so that an app can tell whether it works here.</summary>
 public class WhatThisServerIsOverTheApi
 {
-    private const string Answer = """{"product":"kung-food","apiLevel":1,"oldestAppLevel":1}""";
+    private const string Answer = """{"product":"kung-food","apiLevel":2,"oldestAppLevel":1}""";
 
     private static async Task ExpectTheAnswer(HttpResponseMessage response)
     {

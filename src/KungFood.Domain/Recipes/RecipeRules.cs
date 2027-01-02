@@ -18,6 +18,9 @@ public static class RecipeRules
     public const int SearchMaxLength = 200;
     public const int SearchResultLimit = 200;
 
+    /// <summary>The most recipes one request may ask copies of by id.</summary>
+    public const int CopiesMax = 50;
+
     public static readonly Rational YieldAmountMax = 100_000;
 
     public static string CleanTitle(string? title) => (title ?? "").Trim();

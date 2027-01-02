@@ -900,6 +900,7 @@ public class RecipesOverTheApi
     [Arguments("ListRecipes", "recipe-search-too-long", 400, null, null)]
     [Arguments("ListRecipes", "recipe-tag-filter-too-many", 400, null, null)]
     [Arguments("ListRecipes", "no-such-cookbook", 404, null, null)]
+    [Arguments("ListRecipeCopies", "recipe-copies-too-many", 400, null, null)]
     [Arguments("RenameRecipeTag", "tag-name-invalid", 400, null, "blank")]
     [Arguments("RenameRecipeTag", "tag-name-invalid", 400, null, "has-comma")]
     [Arguments("RenameRecipeTag", "no-such-tag", 404, null, null)]
@@ -1004,6 +1005,8 @@ public class RecipesOverTheApi
             "DeleteRecipe",
             "RecordRecipeView",
             "SuggestRecipeTags",
+            "ListRecipeStamps",
+            "ListRecipeCopies",
         ];
 
     private static HttpRequestMessage BuildRequest(string endpoint)
@@ -1013,6 +1016,8 @@ public class RecipesOverTheApi
         {
             "ListRecipes" => (HttpMethod.Get, Root, null),
             "ListRecipeTags" => (HttpMethod.Get, $"{Root}/tags", null),
+            "ListRecipeStamps" => (HttpMethod.Get, $"{Root}/stamps", null),
+            "ListRecipeCopies" => (HttpMethod.Get, $"{Root}/copies?id={RecipeId}", null),
             "SuggestRecipeTags" => (
                 HttpMethod.Post,
                 $"{Root}/tag-suggestions",
@@ -1064,6 +1069,10 @@ public class RecipesOverTheApi
                 site.Bus.WhenInvokedMessageOf<SuggestRecipeTags>()
                     .RespondWith(Result.Fail<IReadOnlyList<SuggestedRecipeTag>>(refusal));
                 break;
+            case "ListRecipeCopies":
+                site.Bus.WhenInvokedMessageOf<ListRecipeCopies>()
+                    .RespondWith(Result.Fail<IReadOnlyList<RecipeCopy>>(refusal));
+                break;
             case "GetRecipe":
                 site.Bus.WhenInvokedMessageOf<GetRecipe>()
                     .RespondWith(Result.Fail<Recipe>(refusal));
@@ -1110,6 +1119,7 @@ public class RecipesOverTheApi
             "recipe-tag-filter-too-many" => new TooManyTagFilters(),
             "no-such-cookbook" => new NoSuchCookbook(),
             "no-such-tag" => new NoSuchTag(),
+            "recipe-copies-too-many" => new TooManyRecipeCopies(),
             "tag-name-invalid" => new TagNameInvalid(
                 reason == "blank" ? TagProblem.Blank : TagProblem.HasComma
             ),

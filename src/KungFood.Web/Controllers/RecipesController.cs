@@ -9,6 +9,7 @@ using KungFood.Web.Mapping;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.Extensions.Options;
 using Wolverine;
 
 namespace KungFood.Web.Controllers;
@@ -17,7 +18,7 @@ namespace KungFood.Web.Controllers;
 [ApiController]
 [Route("/api/households/{householdId:guid}/recipes")]
 [Authorize(Policy = HouseholdMemberPolicy.Name)]
-public sealed class RecipesController(IMessageBus bus) : ControllerBase
+public sealed class RecipesController(IMessageBus bus, IOptions<JsonOptions> json) : ControllerBase
 {
     /// <summary>Lists the household's recipes, or searches them.</summary>
     /// <remarks>
@@ -64,6 +65,76 @@ public sealed class RecipesController(IMessageBus bus) : ControllerBase
         return listed.IsSuccess
             ? Ok((IReadOnlyList<RecipeListItem>)[.. listed.Value.Select(r => r.ToListItem())])
             : ToRefusal(listed);
+    }
+
+    /// <summary>Lists every recipe of the household with its stamp.</summary>
+    /// <remarks>
+    /// A stamp covers what the copy of the recipe holds for the signed-in person, so a client that keeps copies reads again only
+    /// the recipes whose stamp differs from the one it has. A release of the server may change every stamp.
+    /// </remarks>
+    /// <param name="householdId">The household's id.</param>
+    /// <response code="200">The stamps, last saved first, then by id.</response>
+    /// <response code="401">Nobody is signed in.</response>
+    /// <response code="404">There is no such household, or the signed-in account is not a member of it.</response>
+    [HttpGet("stamps", Name = "ListRecipeStamps")]
+    [ProducesResponseType<IReadOnlyList<RecipeStampItem>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, Problems.ContentType)]
+    public async Task<ActionResult<IReadOnlyList<RecipeStampItem>>> ListStamps(
+        Guid householdId,
+        CancellationToken cancellationToken
+    )
+    {
+        var read = await bus.InvokeAsync<Result<IReadOnlyList<RecipeCopy>>>(
+            new ListRecipeCopies(HttpContext.GetCaller()),
+            cancellationToken
+        );
+        return read.IsSuccess
+            ? Ok(
+                (IReadOnlyList<RecipeStampItem>)
+                    [
+                        .. read.Value.Select(copy =>
+                        {
+                            var detail = copy.ToDetail(json.Value.JsonSerializerOptions);
+                            return new RecipeStampItem(detail.Id, detail.Stamp);
+                        }),
+                    ]
+            )
+            : ToRefusal(read);
+    }
+
+    /// <summary>Reads many recipes at once, each with its stamp.</summary>
+    /// <remarks>
+    /// `recipe` is what reading the recipe answers, and `listing` its item in the recipe list for the signed-in person.
+    /// An id the household does not have is left out.
+    /// </remarks>
+    /// <param name="householdId">The household's id.</param>
+    /// <param name="id">A recipe's id; repeat it for several, at most 50 different ones.</param>
+    /// <response code="200">The recipes in the order asked, each once; empty when none is asked for.</response>
+    /// <response code="400">More than 50 different ids were given, or one is not an id.</response>
+    /// <response code="401">Nobody is signed in.</response>
+    /// <response code="404">There is no such household, or the signed-in account is not a member of it.</response>
+    [HttpGet("copies", Name = "ListRecipeCopies")]
+    [ProducesResponseType<IReadOnlyList<RecipeCopyDetail>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, Problems.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, Problems.ContentType)]
+    public async Task<ActionResult<IReadOnlyList<RecipeCopyDetail>>> ListCopies(
+        Guid householdId,
+        [FromQuery] Guid[]? id,
+        CancellationToken cancellationToken
+    )
+    {
+        var read = await bus.InvokeAsync<Result<IReadOnlyList<RecipeCopy>>>(
+            new ListRecipeCopies(HttpContext.GetCaller(), id ?? []),
+            cancellationToken
+        );
+        return read.IsSuccess
+            ? Ok(
+                (IReadOnlyList<RecipeCopyDetail>)
+                    [.. read.Value.Select(c => c.ToDetail(json.Value.JsonSerializerOptions))]
+            )
+            : ToRefusal(read);
     }
 
     /// <summary>Lists the tags in use on the household's recipes.</summary>
@@ -428,6 +499,13 @@ public sealed class RecipesController(IMessageBus bus) : ControllerBase
                     Problems.RecipeTagFilterTooMany.Status,
                     Problems.RecipeTagFilterTooMany.CreateProblemDetails(
                         $"A list can be filtered by at most {RecipeTags.FilterMax} tags."
+                    )
+                );
+            case TooManyRecipeCopies:
+                return StatusCode(
+                    Problems.RecipeCopiesTooMany.Status,
+                    Problems.RecipeCopiesTooMany.CreateProblemDetails(
+                        $"At most {RecipeRules.CopiesMax} recipes can be read at once."
                     )
                 );
             case NoSuchCookbook:

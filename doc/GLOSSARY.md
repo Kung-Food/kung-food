@@ -48,6 +48,7 @@ The words this project uses, each with one meaning. Plans and code use these nam
 | Cart | The ticked items of the shopping list ([ADR 0177](decisions/0177-the-shopping-list-by-type-or-by-dinner.md)). |
 | Cook mode | A full-screen layout for cooking, one step at a time ([ADR 0039](decisions/0039-cook-mode.md)). |
 | Copy (of a shared recipe) | A copy of a shared recipe saved into your household, with the other household's name and a link to the original. The two are separate afterwards ([ADR 0096](decisions/0096-saving-a-copy-of-a-shared-recipe.md)). |
+| Stamp (of a recipe) | A short hash of what a phone keeps of a recipe for one person, its page and its item in the list, which differs when any of that does ([ADR 0689](decisions/0689-a-stamp-for-each-recipe.md)). What the phone keeps is not a Copy (of a shared recipe), which is a new recipe, nor the Device copy, which is of the shopping list. |
 | Ingredient group | A named section of ingredients ("Marinade", "Sauce"). A recipe with no sections has one unnamed group. |
 | Ingredient line | One ingredient in a recipe: original text, quantity, unit, food, note, optional flag. The original text is always kept. |
 | Ingredient line parser | The Kitchen engine function that reads free text into quantity, unit, food and note, with no AI. |
