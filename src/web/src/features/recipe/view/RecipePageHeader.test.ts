@@ -13,7 +13,7 @@ import { stubViewport } from '@/test/viewport'
 import { readText } from '@/test/queries'
 
 const base = `/api/households/${householdId}`
-const online = (detail: RecipeDetail = soup, extra: Record<string, () => Response> = {}) => ({
+const online = (detail: RecipeDetail = soup, extra: Record<string, () => Response | Promise<Response>> = {}) => ({
   'GET /api/auth/me': () => Response.json(cook),
   'GET /api/households': () => Response.json([household]),
   [`GET ${base}/recipes/${soupId}`]: () => Response.json(detail),
@@ -30,7 +30,7 @@ function close(app: { stop: () => void; unmount: () => void }) {
   app.unmount()
 }
 
-async function open(detail: RecipeDetail = soup, extra: Record<string, () => Response> = {}, width = 1120) {
+async function open(detail: RecipeDetail = soup, extra: Record<string, () => Response | Promise<Response>> = {}, width = 1120) {
   stubViewport(width + 240)
   stubContainerWidth(width)
   const app = await mountRoutedApp(`/recipes/${soupId}`, online(detail, extra), true)
@@ -130,6 +130,19 @@ describe('the buttons on a recipe', () => {
     cancel.click()
     await vi.waitFor(() => expect(document.body.querySelector('[role="dialog"]')).toBeNull())
     await vi.waitFor(() => expect(document.activeElement).toBe(trigger))
+  })
+
+  it('keep the menu entries in place while the cookbooks load, with Cookbooks off until then', async () => {
+    let answerCookbooks!: (answer: Response) => void
+    const app = await open(soup, { [`GET ${base}/cookbooks`]: () => new Promise<Response>((resolve) => (answerCookbooks = resolve)) })
+    await openMenu(moreForThisRecipe(app))
+    const before = findMenuEntries().map((entry) => readText(entry))
+    expect(before).toContain('Cookbooks')
+    expect(findEntryNamed('Cookbooks')!.hasAttribute('data-disabled')).toBe(true)
+
+    answerCookbooks(Response.json([]))
+    await vi.waitFor(() => expect(findEntryNamed('Cookbooks')!.hasAttribute('data-disabled')).toBe(false))
+    expect(findMenuEntries().map((entry) => readText(entry))).toEqual(before)
   })
 
   it('open the cookbooks dialog from the menu and give focus back to the menu button when it closes', async () => {

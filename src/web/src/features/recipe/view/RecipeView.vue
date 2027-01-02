@@ -127,7 +127,7 @@ const menu = computed<MenuItem[]>(() => {
   const items: MenuItem[] = [{ label: 'I cooked this', icon: 'lucide:check', disabled: blocked.value, data: { 'data-cooked-this': '' }, onSelect: () => history.value?.showForm() }]
   if (!roomy.value) items.push({ label: 'Add to shopping', icon: 'lucide:shopping-cart', disabled: blocked.value, data: { 'data-add-to-shopping': '' }, onSelect: () => shopping.value?.show() })
   items.push({ label: 'Edit', icon: 'lucide:pencil', to: `/recipes/${props.recipe.id}/edit`, data: { 'data-recipe-edit': '' } })
-  if (!props.offline && cookbooks.loaded) items.push({ label: 'Cookbooks', icon: 'lucide:book-open', data: { 'data-recipe-cookbooks-open': '' }, onSelect: () => (cookbooks.open = true) })
+  if (!props.offline) items.push({ label: 'Cookbooks', icon: 'lucide:book-open', disabled: !cookbooks.loaded, data: { 'data-recipe-cookbooks-open': '' }, onSelect: () => (cookbooks.open = true) })
   if (!shareHasRoom.value) items.push({ label: 'Share', icon: 'lucide:share-2', disabled: blocked.value, data: { 'data-recipe-share-item': '' }, onSelect: () => (sharing.value = true) })
   items.push({ label: 'Versions', icon: 'lucide:history', to: `/recipes/${props.recipe.id}/history`, data: { 'data-recipe-history': '' } })
   if (address)
