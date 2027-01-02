@@ -40,7 +40,7 @@ export function useRecipeCookbooks(recipeId: string, title: string, offline: boo
       all.value = every
       loaded.value = true
     } catch {
-      // The control stays hidden when the cookbooks cannot be read.
+      // The control stays off when the cookbooks cannot be read.
     }
   }
   void load()
