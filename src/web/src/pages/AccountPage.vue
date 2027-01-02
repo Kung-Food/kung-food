@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, provide, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import type { EaterDetail } from '@/api'
 import { type AccountPanel, buildPanelKey } from '@/features/account/accountPanel'
 import AccountRow from '@/features/account/AccountRow.vue'
@@ -43,7 +43,6 @@ import { useSignInMethodsStore } from '@/features/session/useSignInMethodsStore'
 import { loadStorageUsed } from '@/features/storage/storageSource'
 import { formatStorageUsed } from '@/features/storage/storageText'
 import AppButton from '@/ui/AppButton.vue'
-import AppIcon from '@/ui/AppIcon.vue'
 import AppInfo from '@/ui/AppInfo.vue'
 import AppSidePanel from '@/ui/AppSidePanel.vue'
 import AppThemeToggle from '@/ui/AppThemeToggle.vue'
@@ -252,17 +251,7 @@ onMounted(async () => {
   <div ref="root" class="max-w-[67rem] px-4 py-4 md:px-6 md:py-6 lg:px-10">
     <header class="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
       <div class="min-w-0 flex-1 basis-40 sm:basis-56">
-        <div class="flex items-center gap-1">
-          <RouterLink
-            v-if="!wide && !household.suspended"
-            to="/tonight"
-            aria-label="Tonight"
-            class="kf-hit -ml-2.5 flex size-11 shrink-0 items-center justify-center rounded-full"
-          >
-            <AppIcon name="lucide:chevron-left" class="size-6" aria-hidden="true" />
-          </RouterLink>
-          <h1 class="font-heading text-[1.75rem] leading-tight font-bold sm:text-[2.25rem] lg:text-[2.75rem]">Account</h1>
-        </div>
+        <h1 class="font-heading text-[1.75rem] leading-tight font-bold sm:text-[2.25rem] lg:text-[2.75rem]">Account</h1>
         <p v-if="session.account" class="[overflow-wrap:anywhere] text-ink-muted">
           <template v-if="wide">{{ session.account.displayName }}, </template>{{ session.account.email }}
         </p>

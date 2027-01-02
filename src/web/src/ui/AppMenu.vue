@@ -4,6 +4,7 @@ import UDropdownMenu from '@nuxt/ui/components/DropdownMenu.vue'
 import type { DropdownMenuItem } from '@nuxt/ui'
 import AppIconButton from './AppIconButton.vue'
 import type { AppIconName } from './icons'
+import { formatTally } from './navItemLook'
 
 export interface MenuItem {
   label: string
@@ -15,6 +16,11 @@ export interface MenuItem {
   /** Makes the item a menu item checkbox that says whether it is on; choosing the one that is on does nothing. */
   checked?: boolean
   to?: string
+  /** Marks the link of the page that is shown. */
+  current?: boolean
+  /** A count of what is new there, hidden from assistive technology: give `accessibleName` with it. */
+  badge?: number
+  accessibleName?: string
   external?: boolean
   download?: boolean
   /** Hooks for the journeys, such as `{ 'data-recipe-edit': '' }`. */
@@ -46,6 +52,10 @@ const entries = computed<DropdownMenuItem[]>(() => {
     to: item.to,
     external: item.external,
     download: item.download,
+    badge: formatTally(item.badge),
+    active: item.current,
+    'aria-current': item.current ? 'page' : undefined,
+    'aria-label': item.accessibleName,
     disabled: item.disabled,
     color: item.danger ? 'error' : undefined,
     // A menu checkbox does not pass attributes on, so its hooks go on the words.
@@ -77,5 +87,8 @@ const entries = computed<DropdownMenuItem[]>(() => {
   >
     <slot name="trigger"><AppIconButton icon="lucide:ellipsis" :label="label" /></slot>
     <template #item-label="{ item }"><span v-bind="item.hooks">{{ item.label }}</span></template>
+    <template v-if="items.some((item) => item.badge)" #item-trailing="{ item }">
+      <span v-if="item.badge" aria-hidden="true" class="rounded-full bg-mark px-1.5 text-xs leading-5 font-semibold text-mark-ink tabular-nums" data-menu-badge>{{ item.badge }}</span>
+    </template>
   </UDropdownMenu>
 </template>

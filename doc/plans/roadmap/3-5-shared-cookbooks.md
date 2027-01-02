@@ -28,7 +28,7 @@ Phase 3, item 5. [Epic 27](https://github.com/Kung-Food/kung-food/issues/27). Ro
 - What's new (first called Activity), on a cookbook that another household has or reads, opens the newest 50 entries, online only ([ADR 0099](../../decisions/0099-activity-of-a-shared-cookbook.md), issue 374).
 - An entry of What's new is a recipe added, changed or commented on, with who, from which household and when, and the comment's text, read from what is kept ([ADR 0099](../../decisions/0099-activity-of-a-shared-cookbook.md)).
 - In What's new a household that reads sees what happened since it accepted; each person's own mark makes entries of another household new or not ([ADR 0099](../../decisions/0099-activity-of-a-shared-cookbook.md)).
-- The count of new entries shows on the cookbook's tile, on Cookbooks in the side bar, on Recipes in the phone's bottom bar and as a line on the phone's recipe list ([ADR 0099](../../decisions/0099-activity-of-a-shared-cookbook.md)).
+- The count of new entries shows on the cookbook's tile, on Cookbooks in the side bar, on More in the phone's bottom bar and as a line on the phone's recipe list ([ADR 0099](../../decisions/0099-activity-of-a-shared-cookbook.md), [ADR 0685](../../decisions/0685-more-in-the-phones-bottom-bar.md)).
 - The list of a shared cookbook says that the household already has a copy, and the join page lets an account with several households choose one ([ADR 0188](../../decisions/0188-a-shared-cookbook-in-the-apps-look.md), issue 587).
 
 ## Not built

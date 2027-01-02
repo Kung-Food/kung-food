@@ -5,7 +5,7 @@ import HouseholdDeletionNotices from '@/features/household/HouseholdDeletionNoti
 import SuspendedHousehold from '@/features/household/SuspendedHousehold.vue'
 import { useHouseholdStore } from '@/features/household/useHouseholdStore'
 import { useCookbookActivity } from '@/features/cookbookActivity/useCookbookActivity'
-import { formatNavAccessibleName, formatTabAccessibleName } from '@/features/cookbookActivity/cookbookActivityText'
+import { formatNavAccessibleName } from '@/features/cookbookActivity/cookbookActivityText'
 import { useCookbooksAndTagsStore } from '@/features/recipe/tags/useCookbooksAndTagsStore'
 import { useShoppingCount } from '@/features/shopping/useShoppingCount'
 import { onHouseholdChanged } from '@/features/household/householdChange'
@@ -16,8 +16,9 @@ import { usePublishedHeight } from '@/ui/usePublishedHeight'
 import { useAppToast } from '@/ui/useAppToast'
 import AccountLink from './AccountLink.vue'
 import BaoMark from './BaoMark.vue'
+import MoreTab from './MoreTab.vue'
 import SideBarCookbooks from './SideBarCookbooks.vue'
-import { sideNavItems, tabNavItems } from './navItems'
+import { adminNavItem, sideNavItems, tabNavItems } from './navItems'
 import { useMediaQuery } from '@/ui/useMediaQuery'
 
 const desktop = useMediaQuery('(min-width: 64rem)')
@@ -66,13 +67,7 @@ function decorateSideItem(item: (typeof sideNavItems)[number]) {
   return item
 }
 
-// The total of what is new in cookbooks shows on Cookbooks at the side, and on Recipes in the tab bar, where cookbooks sit.
 const sideItems = computed(() => sideNavItems.map(decorateSideItem))
-const tabItems = computed(() =>
-  tabNavItems.map((item) =>
-    item.to === '/recipes' ? { ...item, badge: activity.total, accessibleName: activity.total > 0 ? formatTabAccessibleName(item.label, activity.total) : undefined } : item,
-  ),
-)
 </script>
 
 <template>
@@ -102,7 +97,7 @@ const tabItems = computed(() =>
       </template>
       <div v-else class="flex-1" />
       <div class="flex flex-col gap-[3px] border-t border-bar-line pt-2">
-        <AppNavItem v-if="session.isInstanceAdmin" to="/admin" label="Admin" icon="lucide:shield" layout="inline" />
+        <AppNavItem v-if="session.isInstanceAdmin" v-bind="adminNavItem" layout="inline" />
         <div class="grid [&_a:not([aria-current])]:text-white">
           <AccountLink layout="row" />
         </div>
@@ -137,9 +132,10 @@ const tabItems = computed(() =>
       class="kf-on-bar fixed inset-x-0 bottom-0 z-10 grid auto-cols-fr grid-flow-col bg-bar px-[max(0.5rem,env(safe-area-inset-left))] pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
     >
       <template v-if="!household.suspended">
-        <AppNavItem v-for="item in tabItems" :key="item.to" v-bind="item" layout="stacked" />
+        <AppNavItem v-for="item in tabNavItems" :key="item.to" v-bind="item" layout="stacked" />
+        <MoreTab />
       </template>
-      <!-- A suspended household has no Tonight, which is where the account is reached otherwise. -->
+      <!-- A suspended household has nothing else to reach, so the account stands alone. -->
       <AccountLink v-else layout="tab" />
     </nav>
   </div>

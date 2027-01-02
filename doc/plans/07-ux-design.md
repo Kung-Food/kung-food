@@ -7,7 +7,7 @@ Mock-ups: https://claude.ai/artifact/Te3FPQ1fXSwoW2atW5vnfP (a design canvas, pr
 ## Layout principles, whichever direction wins
 
 1. **Desktop shows three things at once**: ingredients, method, and context (photo, verdicts, pantry fit, this week). Nothing is hidden behind tabs that fits on screen.
-2. **Phone uses tabs within a recipe** (Ingredients, Instructions, Notes) and a bottom bar for the five places you go while standing in a kitchen: Tonight, Recipes, Plan, Pantry, Shopping.
+2. **Phone uses tabs within a recipe** (Ingredients, Instructions, Notes) and a bottom bar for the places you go most, Recipes, Tonight, Plan and Shopping, with the rest under More ([ADR 0685](../decisions/0685-more-in-the-phones-bottom-bar.md)).
 3. **Ingredient groups are visible structure**, with a heading per group and steps labelled by the group they belong to.
 4. **Scale and unit controls sit on the ingredient panel**, in one row: servings and units in view, the factors and "scale by ingredient" in a menu ([ADR 0160](../decisions/0160-one-scale-and-units-row.md)).
 5. **Pantry status is on every ingredient line**: have, substitute available, buy. Status is a labelled chip, never colour alone.
@@ -54,7 +54,7 @@ Saffron means caution, the avatar and the "new in cookbooks" mark, and cook mode
 
 ### App shell
 
-- Window 64 rem (1024 px) and wider: a dark green side bar of 14.5 rem with the mark and name, the destinations (Tonight, Recipes, Cookbooks, Plan, Menus, Pantry, Shopping), the Cookbooks group, and Admin and the account at its foot. Shopping shows how many items are left to buy. Narrower: a dark green bottom bar with Tonight, Recipes, Plan, Pantry and Shopping as icon over label, padded for the device's safe areas.
+- Window 64 rem (1024 px) and wider: a dark green side bar of 14.5 rem with the mark and name, the destinations (Tonight, Recipes, Cookbooks, Plan, Menus, Pantry, Shopping), the Cookbooks group, and Admin and the account at its foot. Shopping shows how many items are left to buy. Narrower: a dark green bottom bar with Recipes, Tonight, Plan, Shopping and More as icon over label, padded for the device's safe areas. More opens a menu with Cookbooks, Menus, Pantry, Admin for a server admin, and Account.
 - The current destination has `aria-current="page"` and semibold text on a pale ground, so it never relies on colour alone. A recipe page keeps Recipes current.
 - Recipe panels follow their container, not the window: from 900 px of content width two columns that share the width 2 to 3, the ingredients (at least 20 rem, kept in view while the page scrolls) and the instructions with the notes under them; tabs (Ingredients, Instructions and, when there are notes, Notes) below. At 1360 px the sidebar leaves about 1120 px, so two columns; at 390 px, tabs with the bottom bar showing. See [ADR 0086](../decisions/0086-ingredients-first-and-one-line-editor.md).
 - A "Skip to content" link is the first focus stop and moves focus to `main`.
@@ -94,7 +94,7 @@ The light tokens live in `src/web/src/theme.css`, the single source. Role names 
 - Register is one form: a passkey, or a password after "Use a password instead". A new account going nowhere in particular lands on `/welcome`.
 - Offline, also when the browser reports the connection dropped, the ways are off with the reason and "Try again"; they come back once the server has said what it offers.
 - Every password field has a "Show password" button.
-- The signed-in shell has one account entry: a row with the member's avatar and name at the foot of the sidebar (desktop), or, on a phone, a round avatar at the top right of Tonight (a suspended household, which has no Tonight, keeps a You tab). Both open the account page, which holds Start page, Theme and Sign out.
+- The signed-in shell has an account entry: a row with the member's avatar and name at the foot of the sidebar (desktop), or, on a phone, Account under More in the bottom bar, with a round avatar at the top right of Tonight as a shortcut (a suspended household has only a You tab). Each opens the account page, which holds Start page, Theme and Sign out.
 - Fields are labelled, an error is tied to its field (`aria-invalid`, described by the message) and focus moves to the first invalid field. A problem that belongs to no field shows as a toast ([ADR 0163](../decisions/0163-toasts-for-what-an-action-led-to.md)). Notices that are not errors, such as "You are offline", use the caution tone and `role="status"`.
 - `AppAlert` uses the chip tones, so its text pairs are the chip pairs already checked by `check:contrast`; it adds no new pairing. An alert always has an icon and words, never colour alone.
 - Screenshots: `doc/screenshots/568-sign-in/`.

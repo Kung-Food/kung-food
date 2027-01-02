@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cook, makeProblemResponse, stubPasskeyBrowser } from '@/test/authFakes'
+import { openMoreMenu } from '@/test/moreMenu'
 import { mountRoutedApp } from '@/test/mountRoutedApp'
 import { stubViewport } from '@/test/viewport'
 
@@ -89,11 +90,14 @@ describe('the Admin link', () => {
     expect(findAllAdminLinks(app.root)).toHaveLength(0)
   })
 
-  it('is not in the phone tab bar', async () => {
+  it.each([
+    ['above Account for an instance admin', ana, ['Cookbooks', 'Menus', 'Pantry', 'Admin', 'Account']],
+    ['not there for anyone else', ben, ['Cookbooks', 'Menus', 'Pantry', 'Account']],
+  ])('under More on a phone is %s', async (_name, account, expected) => {
     stubViewport(390)
-    const app = await open('/recipes', buildSignedInRoutes(ana), true)
+    const app = await open('/recipes', buildSignedInRoutes(account), true)
 
-    expect(findAllAdminLinks(sideBar(app.root))).toHaveLength(0)
+    expect((await openMoreMenu(app.root)).map((entry) => entry.textContent?.trim())).toEqual(expected)
   })
 })
 

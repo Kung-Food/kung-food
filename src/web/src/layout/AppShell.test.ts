@@ -5,10 +5,11 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { routes } from '@/router'
 import { mountApp } from '@/test/mountApp'
+import { findMoreTab, openMoreMenu } from '@/test/moreMenu'
 import { stubViewport } from '@/test/viewport'
 import AppShell from './AppShell.vue'
 
-const tabs = ['Tonight', 'Recipes', 'Plan', 'Pantry', 'Shopping']
+const tabs = ['Recipes', 'Tonight', 'Plan', 'Shopping', 'More']
 const side = ['Tonight', 'Recipes', 'Cookbooks', 'Plan', 'Menus', 'Pantry', 'Shopping']
 
 async function mountShell(width: number, path = '/recipes') {
@@ -18,9 +19,9 @@ async function mountShell(width: number, path = '/recipes') {
   const wrapper = mountApp(() => h(AppShell), { plugins: [createPinia(), router] })
   await flushPromises()
   const nav = () => wrapper.root.querySelector<HTMLElement>('nav[aria-label="Main"]')
-  const findAllLinks = () => [...(nav()?.querySelectorAll('a') ?? [])]
+  const findAllDestinations = () => [...(nav()?.querySelectorAll<HTMLElement>('a, button') ?? [])]
   const main = () => wrapper.root.querySelector('main')!
-  return { viewport, router, wrapper, nav, findAllLinks, main }
+  return { viewport, router, wrapper, nav, findAllDestinations, main }
 }
 
 afterEach(() => {
@@ -32,38 +33,33 @@ describe.each([
   ['phone', 390],
 ])('AppShell on %s', (_name, width) => {
   it('has one navigation landmark listing its destinations in order', async () => {
-    const { wrapper, findAllLinks } = await mountShell(width)
+    const { wrapper, findAllDestinations } = await mountShell(width)
     expect(wrapper.root.querySelectorAll('nav')).toHaveLength(1)
-    expect(findAllLinks().map((a) => a.textContent?.trim())).toEqual(width >= 1024 ? side : tabs)
+    expect(findAllDestinations().map((a) => a.textContent?.trim())).toEqual(width >= 1024 ? side : tabs)
   })
 
   it('marks only the current destination', async () => {
-    const { findAllLinks } = await mountShell(width, '/pantry')
-    const current = findAllLinks().filter((a) => a.getAttribute('aria-current') === 'page')
-    expect(current.map((a) => a.textContent?.trim())).toEqual(['Pantry'])
+    const { findAllDestinations } = await mountShell(width, '/shopping')
+    const current = findAllDestinations().filter((a) => a.hasAttribute('aria-current'))
+    expect(current.map((a) => a.textContent?.trim())).toEqual(['Shopping'])
   })
 
   it('keeps Recipes marked on a recipe page', async () => {
-    const { findAllLinks } = await mountShell(width, '/recipes/any-recipe')
-    expect(findAllLinks()[1]!.getAttribute('aria-current')).toBe('page')
-  })
-
-  it('marks Cookbooks in the side bar, and Recipes in the bottom bar, on a cookbook page', async () => {
-    const { findAllLinks } = await mountShell(width, '/cookbooks/any-cookbook')
-    const current = findAllLinks().filter((a) => a.getAttribute('aria-current') === 'page')
-    expect(current.map((a) => a.textContent?.trim())).toEqual([width >= 1024 ? 'Cookbooks' : 'Recipes'])
+    const { findAllDestinations } = await mountShell(width, '/recipes/any-recipe')
+    const recipes = findAllDestinations().find((a) => a.textContent?.trim() === 'Recipes')!
+    expect(recipes.getAttribute('aria-current')).toBe('page')
   })
 
   it('changes the main content when a destination is activated', async () => {
-    const { findAllLinks, main, router } = await mountShell(width)
+    const { findAllDestinations, main, router } = await mountShell(width)
     expect(main().querySelector('h1')?.textContent).toBe('Recipes')
-    const plan = findAllLinks().find((a) => a.textContent?.trim() === 'Plan')!
+    const plan = findAllDestinations().find((a) => a.textContent?.trim() === 'Plan')!
     plan.click()
     await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/plan'))
     await flushPromises()
     expect(main().querySelector('h1')?.textContent).toMatch(/^Plan, /)
     expect(plan.getAttribute('aria-current')).toBe('page')
-    expect(findAllLinks()[0]!.hasAttribute('aria-current')).toBe(false)
+    expect(findAllDestinations().filter((a) => a.hasAttribute('aria-current'))).toEqual([plan])
   })
 
   it('offers a skip link that moves focus to the main content', async () => {
@@ -100,8 +96,34 @@ describe('AppShell arrangement', () => {
     expect(nav()!.querySelector('[aria-current="page"]')?.textContent?.trim()).toBe('Plan')
   })
 
-  it('marks Plan as the current tab on a phone under menus', async () => {
-    const { nav } = await mountShell(390, '/menus')
-    expect(nav()!.querySelector('[aria-current="page"]')?.textContent?.trim()).toBe('Plan')
+  it('marks Cookbooks in the side bar on a cookbook page', async () => {
+    const { nav } = await mountShell(1280, '/cookbooks/any-cookbook')
+    expect(nav()!.querySelector('[aria-current="page"]')?.textContent?.trim()).toBe('Cookbooks')
+  })
+})
+
+describe('More in the bottom bar', () => {
+  it('opens a menu of the other places, and choosing one goes there', async () => {
+    const { wrapper, router, main } = await mountShell(390)
+    const entries = await openMoreMenu(wrapper.root)
+    expect(entries.map((entry) => entry.textContent?.trim())).toEqual(['Cookbooks', 'Menus', 'Pantry', 'Account'])
+
+    entries[2]!.click()
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/pantry'))
+    await vi.waitFor(() => expect(document.body.querySelector('[role="menu"]')).toBeNull())
+    await vi.waitFor(() => expect(main().querySelector('h1')?.textContent).toBe('Pantry'))
+  })
+
+  it.each([
+    ['/cookbooks/any-cookbook', 'Cookbooks'],
+    ['/menus', 'Menus'],
+    ['/pantry', 'Pantry'],
+    ['/account', 'Account'],
+  ])('is the only tab marked on %s, and marks %s in its menu', async (path, label) => {
+    const { wrapper, findAllDestinations } = await mountShell(390, path)
+    expect(findAllDestinations().filter((a) => a.hasAttribute('aria-current'))).toEqual([findMoreTab(wrapper.root)])
+
+    const entries = await openMoreMenu(wrapper.root)
+    expect(entries.filter((entry) => entry.getAttribute('aria-current') === 'page').map((entry) => entry.textContent?.trim())).toEqual([label])
   })
 })

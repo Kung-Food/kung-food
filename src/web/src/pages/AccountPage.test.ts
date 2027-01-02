@@ -201,16 +201,12 @@ describe('account page', () => {
     expect(readValue(app, 'usage')).toBe('Needs a connection')
   })
 
-  it('offers no way back for a suspended household, and one on a phone otherwise', async () => {
+  it('names the account by its email on a phone, with no way back to Tonight', async () => {
     stubViewport(390)
     const app = await openLoaded()
-    expect(app.root.querySelector('main header a[aria-label="Tonight"]')?.getAttribute('href')).toBe('/tonight')
+    expect(app.root.querySelector('main header a[href="/tonight"]')).toBeNull()
     expect(app.root.querySelector('main header')!.textContent).not.toContain('Cook, cook@example.com')
     expect(app.root.querySelector('main header')!.textContent).toContain('cook@example.com')
-
-    const suspended = await open('/account', { 'GET /api/households': () => Response.json([{ ...household, suspended: true }]) })
-    await vi.waitFor(() => expect(suspended.root.querySelector('[data-account-row="household"]')).not.toBeNull())
-    await vi.waitFor(() => expect(suspended.root.querySelector('main header a[aria-label="Tonight"]')).toBeNull())
   })
 
   it('says Google is linked after coming back from linking, and not again on a reload', async () => {

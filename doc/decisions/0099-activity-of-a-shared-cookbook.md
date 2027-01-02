@@ -38,3 +38,5 @@ Cooked and rated entries (a reader is not given the cook log), an entry for a re
 3. **Marking seen when the sheet opens, before the entries are read.** The mark could pass entries the person never saw.
 
 Added later: the button and panel are called What's new, an entry about a comment on a shared recipe opens its comments, and a card says New for a recipe added, see [0188](0188-a-shared-cookbook-in-the-apps-look.md).
+
+Added later: see [0685](0685-more-in-the-phones-bottom-bar.md). On a phone the total is on More in the bottom bar, not on Recipes.

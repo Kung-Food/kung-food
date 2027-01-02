@@ -476,12 +476,11 @@ describe('to use and to buy', () => {
 })
 
 describe('the account on a phone', () => {
-  it('is one press away, with five tabs and no You tab', async () => {
+  it('is one press away through the picture', async () => {
     const app = await open({}, 390)
     await waitForTitle(app, 'Nothing planned')
 
     expect(app.root.querySelector('a[aria-label="Your account, Cook"]')!.getAttribute('href')).toBe('/account')
-    expect([...app.root.querySelectorAll('nav[aria-label="Main"] a')].map((a) => a.textContent!.trim())).toEqual(['Tonight', 'Recipes', 'Plan', 'Pantry', 'Shopping'])
   })
 })
 

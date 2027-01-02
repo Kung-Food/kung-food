@@ -263,7 +263,7 @@ To add an icon, add `'lucide:<name>'` to `appIcons` in `src/ui/icons.ts`. A name
 
 ### App shell
 
-`src/layout/AppShell.vue` holds the skip link, the one `nav` landmark, `main` and the router view. Its arrangement follows the window: at 64 rem and wider the navigation is a left sidebar, below that a bottom bar padded for `env(safe-area-inset-*)` (the page sets `viewport-fit=cover`). Only one of the two is rendered, chosen by `matchMedia` in `ui/useMediaQuery`, so assistive technology sees a single navigation. The destinations are in `src/layout/navItems.ts`; the bottom bar has fewer, with cookbooks under Recipes and menus under Plan. `/` redirects to `/recipes`. Inside a page, `AppPanels` measures its own box with a `ResizeObserver` (`useContainerWidth`), so it adapts to the room the shell leaves it rather than to the window. Pages do not render their own `main`.
+`src/layout/AppShell.vue` holds the skip link, the one `nav` landmark, `main` and the router view. Its arrangement follows the window: at 64 rem and wider the navigation is a left sidebar, below that a bottom bar padded for `env(safe-area-inset-*)` (the page sets `viewport-fit=cover`). Only one of the two is rendered, chosen by `matchMedia` in `ui/useMediaQuery`, so assistive technology sees a single navigation. The destinations are in `src/layout/navItems.ts`; the bottom bar has fewer, and its More (`src/layout/MoreTab.vue`) opens a menu with the rest. `/` redirects to `/recipes`. Inside a page, `AppPanels` measures its own box with a `ResizeObserver` (`useContainerWidth`), so it adapts to the room the shell leaves it rather than to the window. Pages do not render their own `main`.
 
 ### Wrappers
 
