@@ -52,6 +52,15 @@ describe('the phone shell', () => {
     app.stop()
   })
 
+  it('has only the You tab for a suspended household, with no More', async () => {
+    stubViewport(390)
+    const app = await mountRoutedApp('/recipes', buildSuspendedRoutes(casey), true)
+    await vi.waitFor(() => expect(accountLink(app.root)).not.toBeNull())
+
+    expect([...nav(app.root).querySelectorAll('a, button')]).toEqual([accountLink(app.root)])
+    app.stop()
+  })
+
   it('names the tab with the member, and shows an avatar of initials that is hidden from assistive tech', async () => {
     stubViewport(390)
     const app = await mountRoutedApp('/recipes', buildSuspendedRoutes(casey), true)

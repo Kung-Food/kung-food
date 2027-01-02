@@ -86,7 +86,7 @@ const entries = computed<DropdownMenuItem[]>(() => {
     }"
   >
     <slot name="trigger"><AppIconButton icon="lucide:ellipsis" :label="label" /></slot>
-    <template #item-label="{ item }"><span v-bind="item.hooks">{{ item.label }}</span></template>
+    <template #item-label="{ item }"><span v-bind="item.hooks" :class="{ 'font-semibold': item['aria-current'] }">{{ item.label }}</span></template>
     <template v-if="items.some((item) => item.badge)" #item-trailing="{ item }">
       <span v-if="item.badge" aria-hidden="true" class="rounded-full bg-mark px-1.5 text-xs leading-5 font-semibold text-mark-ink tabular-nums" data-menu-badge>{{ item.badge }}</span>
     </template>

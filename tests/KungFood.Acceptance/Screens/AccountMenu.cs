@@ -25,7 +25,7 @@ public sealed class AccountMenu(Device device)
     public Task ShouldShowAccountPageAsync(string name) =>
         Expect(device.Page.GetByRole(AriaRole.Main)).ToContainTextAsync(name);
 
-    /// <summary>A phone has a link to the account on Tonight only, and an entry under More, so this goes there when the page has none.</summary>
+    /// <summary>Goes to Tonight when the page has no link to the account, as on a phone.</summary>
     private async Task ShowAccountLinkAsync()
     {
         var navigation = device.Page.GetByRole(AriaRole.Navigation, new() { Name = "Main" });
