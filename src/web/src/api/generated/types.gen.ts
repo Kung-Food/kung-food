@@ -4362,6 +4362,28 @@ export type RecipeCookbookItem = {
 };
 
 /**
+ * Everything a client needs to keep one recipe.
+ */
+export type RecipeCopyDetail = {
+  /**
+   * The recipe's id.
+   */
+  id: string;
+  /**
+   * Opaque. The same as long as `recipe` and `listing` are.
+   */
+  stamp: string;
+  /**
+   * What reading the recipe answers.
+   */
+  recipe: RecipeDetail;
+  /**
+   * The recipe's item in the recipe list, for the signed-in person.
+   */
+  listing: RecipeListItem;
+};
+
+/**
  * Whose recipe a copy was made from. Set when the copy is saved; later edits never change it, and nothing ties it to the other household, so it stays when the original is gone.
  */
 export type RecipeCopyOriginDetail = {
@@ -4770,6 +4792,20 @@ export type RecipeRestore = {
  * Where a recipe came from.
  */
 export type RecipeSourceKind = "Url" | "Text" | "File" | "Assistant";
+
+/**
+ * A recipe and the stamp of its copy.
+ */
+export type RecipeStampItem = {
+  /**
+   * The recipe's id.
+   */
+  id: string;
+  /**
+   * Opaque. The same as long as the recipe's copy is the same.
+   */
+  stamp: string;
+};
 
 /**
  * A tag in use in a household.
@@ -13554,6 +13590,87 @@ export type CreateRecipeResponses = {
 
 export type CreateRecipeResponse =
   CreateRecipeResponses[keyof CreateRecipeResponses];
+
+export type ListRecipeStampsData = {
+  body?: never;
+  path: {
+    /**
+     * The household's id.
+     */
+    householdId: string;
+  };
+  query?: never;
+  url: "/api/households/{householdId}/recipes/stamps";
+};
+
+export type ListRecipeStampsErrors = {
+  /**
+   * Nobody is signed in.
+   */
+  401: ProblemDetails;
+  /**
+   * There is no such household, or the signed-in account is not a member of it.
+   */
+  404: ProblemDetails;
+};
+
+export type ListRecipeStampsError =
+  ListRecipeStampsErrors[keyof ListRecipeStampsErrors];
+
+export type ListRecipeStampsResponses = {
+  /**
+   * The stamps, last saved first, then by id.
+   */
+  200: Array<RecipeStampItem>;
+};
+
+export type ListRecipeStampsResponse =
+  ListRecipeStampsResponses[keyof ListRecipeStampsResponses];
+
+export type ListRecipeCopiesData = {
+  body?: never;
+  path: {
+    /**
+     * The household's id.
+     */
+    householdId: string;
+  };
+  query?: {
+    /**
+     * A recipe's id; repeat it for several, at most 50 different ones.
+     */
+    id?: Array<string>;
+  };
+  url: "/api/households/{householdId}/recipes/copies";
+};
+
+export type ListRecipeCopiesErrors = {
+  /**
+   * More than 50 different ids were given, or one is not an id.
+   */
+  400: ProblemDetails;
+  /**
+   * Nobody is signed in.
+   */
+  401: ProblemDetails;
+  /**
+   * There is no such household, or the signed-in account is not a member of it.
+   */
+  404: ProblemDetails;
+};
+
+export type ListRecipeCopiesError =
+  ListRecipeCopiesErrors[keyof ListRecipeCopiesErrors];
+
+export type ListRecipeCopiesResponses = {
+  /**
+   * The recipes in the order asked, each once; empty when none is asked for.
+   */
+  200: Array<RecipeCopyDetail>;
+};
+
+export type ListRecipeCopiesResponse =
+  ListRecipeCopiesResponses[keyof ListRecipeCopiesResponses];
 
 export type ListRecipeTagsData = {
   body?: never;

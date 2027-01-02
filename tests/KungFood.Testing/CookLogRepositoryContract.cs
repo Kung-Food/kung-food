@@ -41,6 +41,8 @@ public abstract class CookLogRepositoryContract
             .That(await repository.ListForPlannedMealsAsync(household, [Guid.NewGuid()]))
             .IsEmpty();
         await Assert.That(await repository.ListForPlannedMealsAsync(household, [])).IsEmpty();
+        await Assert.That(await repository.ListByRecipeIdsAsync(household, [recipe])).IsEmpty();
+        await Assert.That(await repository.ListByRecipeIdsAsync(household, [])).IsEmpty();
         await Assert.That(await repository.ListLastCookedAsync(household)).IsEmpty();
         await Assert.That(await repository.ListRecentVerdictsAsync(household)).IsEmpty();
     }
@@ -557,6 +559,7 @@ public abstract class CookLogRepositoryContract
         await Assert.That(await repository.ListAsync(other, soup)).IsEmpty();
         await Assert.That(await repository.FindAsync(other, soup, entry.Id)).IsNull();
         await Assert.That(await repository.ListForPlannedMealsAsync(other, [meal])).IsEmpty();
+        await Assert.That(await repository.ListByRecipeIdsAsync(other, [soup])).IsEmpty();
         await Assert.That(await repository.ListLastCookedAsync(other)).IsEmpty();
         await Assert.That(await repository.ListRecentVerdictsAsync(other)).IsEmpty();
         await Assert.That(replaced).IsFalse();

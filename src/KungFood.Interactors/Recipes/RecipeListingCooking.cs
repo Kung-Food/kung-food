@@ -1,4 +1,5 @@
 using KungFood.Domain.CookLog;
+using KungFood.Domain.Eaters;
 using KungFood.Domain.Recipes;
 using KungFood.Interactors.Eaters;
 using KungFood.Repositories;
@@ -16,6 +17,22 @@ internal static class RecipeListingCooking
         IHouseholdRepository households,
         IEaterRepository eaters,
         CancellationToken cancellationToken
+    ) =>
+        await AddCookingAsync(
+            householdId,
+            listed,
+            await EaterRoster.ReadAsync(householdId, households, eaters, cancellationToken),
+            cookLog,
+            cancellationToken
+        );
+
+    /// <summary>The listings, each with when it was last cooked and the newest verdict of each eater of the roster.</summary>
+    public static async Task<IReadOnlyList<RecipeListing>> AddCookingAsync(
+        Guid householdId,
+        IReadOnlyList<RecipeListing> listed,
+        IReadOnlyList<Eater> roster,
+        ICookLogRepository cookLog,
+        CancellationToken cancellationToken
     )
     {
         var lastCooked = (
@@ -23,7 +40,7 @@ internal static class RecipeListingCooking
         ).ToDictionary(c => c.RecipeId, c => c.LastCookedOn);
         var verdicts = CookLogRules.ListNewestVerdicts(
             await cookLog.ListRecentVerdictsAsync(householdId, cancellationToken),
-            await EaterRoster.ReadAsync(householdId, households, eaters, cancellationToken)
+            roster
         );
         return
         [

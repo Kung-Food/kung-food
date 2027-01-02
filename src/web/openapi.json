@@ -13357,6 +13357,142 @@
         }
       }
     },
+    "/api/households/{householdId}/recipes/stamps": {
+      "get": {
+        "tags": [
+          "Recipes"
+        ],
+        "summary": "Lists every recipe of the household with its stamp.",
+        "description": "A stamp covers what the copy of the recipe holds for the signed-in person, so a client that keeps copies reads again only\nthe recipes whose stamp differs from the one it has. A release of the server may change every stamp.",
+        "operationId": "ListRecipeStamps",
+        "parameters": [
+          {
+            "name": "householdId",
+            "in": "path",
+            "description": "The household\u0027s id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The stamps, last saved first, then by id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecipeStampItem"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nobody is signed in.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such household, or the signed-in account is not a member of it.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/households/{householdId}/recipes/copies": {
+      "get": {
+        "tags": [
+          "Recipes"
+        ],
+        "summary": "Reads many recipes at once, each with its stamp.",
+        "description": "\u0060recipe\u0060 is what reading the recipe answers, and \u0060listing\u0060 its item in the recipe list for the signed-in person.\nAn id the household does not have is left out.",
+        "operationId": "ListRecipeCopies",
+        "parameters": [
+          {
+            "name": "householdId",
+            "in": "path",
+            "description": "The household\u0027s id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "description": "A recipe\u0027s id; repeat it for several, at most 50 different ones.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The recipes in the order asked, each once; empty when none is asked for.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecipeCopyDetail"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "More than 50 different ids were given, or one is not an id.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nobody is signed in.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such household, or the signed-in account is not a member of it.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/households/{householdId}/recipes/tags": {
       "get": {
         "tags": [
@@ -25136,6 +25272,35 @@
         },
         "description": "A cookbook a recipe is in."
       },
+      "RecipeCopyDetail": {
+        "required": [
+          "id",
+          "stamp",
+          "recipe",
+          "listing"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The recipe\u0027s id.",
+            "format": "uuid"
+          },
+          "stamp": {
+            "type": "string",
+            "description": "Opaque. The same as long as \u0060recipe\u0060 and \u0060listing\u0060 are."
+          },
+          "recipe": {
+            "description": "What reading the recipe answers.",
+            "$ref": "#/components/schemas/RecipeDetail"
+          },
+          "listing": {
+            "description": "The recipe\u0027s item in the recipe list, for the signed-in person.",
+            "$ref": "#/components/schemas/RecipeListItem"
+          }
+        },
+        "description": "Everything a client needs to keep one recipe."
+      },
       "RecipeCopyOriginDetail": {
         "required": [
           "householdName",
@@ -25932,6 +26097,25 @@
         "type": "string",
         "description": "Where a recipe came from.",
         "default": "Url"
+      },
+      "RecipeStampItem": {
+        "required": [
+          "id",
+          "stamp"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The recipe\u0027s id.",
+            "format": "uuid"
+          },
+          "stamp": {
+            "type": "string",
+            "description": "Opaque. The same as long as the recipe\u0027s copy is the same."
+          }
+        },
+        "description": "A recipe and the stamp of its copy."
       },
       "RecipeTagItem": {
         "required": [

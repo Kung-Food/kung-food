@@ -3,7 +3,6 @@ using KungFood.Application.Cookbooks;
 using KungFood.Application.RecipePhotos;
 using KungFood.Application.Recipes;
 using KungFood.Domain.Blobs;
-using KungFood.Domain.CookLog;
 using KungFood.Domain.Recipes;
 using KungFood.Interactors.Eaters;
 using KungFood.Interactors.Storage;
@@ -59,32 +58,18 @@ public static class RecipeHandlers
         var byRecipe = (await photos.ListAsync(householdId, cancellationToken)).ToDictionary(p =>
             p.RecipeId
         );
-        var cookbookIds = (
-            await cookbooks.ListMembershipsAsync(householdId, cancellationToken)
-        ).ToLookup(m => m.RecipeId, m => m.CookbookId);
-        var viewed = await views.ListTimesAsync(
-            householdId,
-            query.Caller.AccountId,
-            cancellationToken
+        return Result.Ok(
+            await RecipeListingDetails.AddDetailsAsync(
+                query.Caller,
+                listed,
+                byRecipe,
+                await EaterRoster.ReadAsync(householdId, households, eaters, cancellationToken),
+                cookLog,
+                cookbooks,
+                views,
+                cancellationToken
+            )
         );
-        var cooked = await RecipeListingCooking.AddCookingAsync(
-            householdId,
-            listed,
-            cookLog,
-            households,
-            eaters,
-            cancellationToken
-        );
-        return Result.Ok<IReadOnlyList<RecipeListing>>([
-            .. cooked.Select(r =>
-                r with
-                {
-                    Photo = byRecipe.GetValueOrDefault(r.Id),
-                    CookbookIds = cookbookIds.Contains(r.Id) ? [.. cookbookIds[r.Id]] : null,
-                    LastViewedAt = viewed.TryGetValue(r.Id, out var at) ? at : null,
-                }
-            ),
-        ]);
     }
 
     public static async Task<Result<DateTimeOffset>> Handle(
@@ -137,19 +122,15 @@ public static class RecipeHandlers
             cancellationToken
         );
         return Result.Ok(
-            RecipeReading.AnnotateFoods(
+            RecipeReading.ComposePageRecipe(
                 found,
                 await foods.GetAsync(cancellationToken),
                 roster,
                 await weights.ListAsync(householdId, cancellationToken),
-                foodsToCheck.GetValueOrDefault(found.Id, [])
-            ) with
-            {
-                Photo = await photos.FindAsync(householdId, query.RecipeId, cancellationToken),
-                CookLog = CookLogRules.Summarise(
-                    await cookLog.ListAsync(householdId, query.RecipeId, cancellationToken)
-                ),
-            }
+                foodsToCheck.GetValueOrDefault(found.Id, []),
+                await photos.FindAsync(householdId, query.RecipeId, cancellationToken),
+                await cookLog.ListAsync(householdId, query.RecipeId, cancellationToken)
+            )
         );
     }
 
