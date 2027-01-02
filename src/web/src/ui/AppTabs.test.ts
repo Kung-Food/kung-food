@@ -60,4 +60,16 @@ describe('AppTabs', () => {
     findAllTabs()[2]!.dispatchEvent(new MouseEvent('mousedown', { button: 0, bubbles: true }))
     expect(model.value).toBe('notes')
   })
+
+  it('scrolls a row of tabs wider than the page to put the chosen tab in the middle', async () => {
+    const { findAllTabs, wrapper } = mountTabs()
+    await flushPromises()
+    const list = wrapper.root.querySelector<HTMLElement>('[role="tablist"]')!
+    Object.defineProperty(list, 'clientWidth', { value: 300 })
+    Object.defineProperty(findAllTabs()[2]!, 'offsetLeft', { value: 280 })
+    Object.defineProperty(findAllTabs()[2]!, 'offsetWidth', { value: 100 })
+    findAllTabs()[2]!.dispatchEvent(new MouseEvent('mousedown', { button: 0, bubbles: true }))
+    await flushPromises()
+    expect(list.scrollLeft).toBe(180)
+  })
 })
